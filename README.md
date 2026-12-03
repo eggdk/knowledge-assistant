@@ -2,6 +2,11 @@
 
 BUAA course project: an embeddable knowledge-base Q&A assistant.
 
+## 本地使用与记录
+
+- [启动和使用前端](apps/web/README.md#本地使用)包含前后端启动命令，以及从导入资料到提问和提交反馈的步骤。
+- [查看反馈与记录](apps/web/README.md#记录在哪里)说明「待补充问题」入口、完整回答记录的查询方式和本地存储位置。
+
 New to this repository? Start with the Chinese
 [project architecture map](docs/learning/00-project-architecture.md), then follow the
 [A-role learning path from zero](docs/learning/00-from-zero-to-current.md).
@@ -18,10 +23,13 @@ grounded answer from those passages when a backend `DASHSCOPE_API_KEY` is
 configured. It checks that cited passages came from the retrieval result;
 answer correctness still needs evaluation. The widget supports streamed answers,
 up to three previous user questions for simple follow-ups, and expandable source
-passages. Answer feedback buttons save a helpful/unhelpful rating to the backend.
-Document detail/download, direct QA entries, and the review list have backend APIs,
-with their pages still to be connected. Agent Insight integration
-remains future work. When no model key is set, the widget shows retrieved passages.
+passages. Users can rate an answer directly or add an optional comment. Completed
+conversations and saved feedback can be restored after refreshing the same browser tab.
+The file management page supports document preview and version downloads, QA entry
+and editing with version checks, and review of insufficient or negatively rated answers.
+The companion Agent Insight checkout loads the widget from a configured assistant URL
+and knowledge-base ID. See the [host setup](apps/web/README.md#agent-insight-接入说明).
+When no model key is set, the widget shows retrieved passages.
 For a capped three-question real-model check on public Agent Insight docs,
 follow [the Qwen smoke-test lesson](docs/learning/10-real-qwen-smoke.md).
 

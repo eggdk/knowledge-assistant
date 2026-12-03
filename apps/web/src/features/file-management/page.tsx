@@ -3,10 +3,18 @@ import { createBase, listBases, listDocuments } from './api'
 import { Icon, Modal, Status } from './components'
 import { ImportDialog } from './import-dialog'
 import { DeleteDialog } from './delete-dialog'
-import { FILE_FORMATS, fileName, fileTypeLabel, formatSize, formatTime, PAGE_SIZE } from './model'
+import { DetailDialog } from './detail-dialog'
+import { QaDialog } from './qa-dialog'
+import { ReviewPanel } from './review-panel'
+import { FILE_FORMATS, fileName, formatSize, formatTime, PAGE_SIZE } from './model'
 import type { FileRecord, FileStatus, FileType, KnowledgeBase } from './types'
 
-type Overlay = { kind: 'create' } | { kind: 'import' } | { kind: 'detail' | 'delete'; file: FileRecord } | null
+type Overlay =
+  | { kind: 'create' | 'import' }
+  | { kind: 'detail' | 'delete'; file: FileRecord }
+  | { kind: 'qa'; question: string; file?: FileRecord }
+  | null
+const isQaPair = (file: FileRecord) => /^qa\/[a-f0-9]{32}\.txt$/.test(file.path)
 const message = (error: unknown) =>
   error instanceof Error ? error.message : '操作失败，请稍后重试。'
 
@@ -113,6 +121,7 @@ export function FileManagement() {
   const [type, setType] = useState<FileType | ''>('')
   const [status, setStatus] = useState<FileStatus | ''>('')
   const [page, setPage] = useState(1)
+  const [review, setReview] = useState(false)
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [notice, setNotice] = useState('')
 
@@ -177,6 +186,7 @@ export function FileManagement() {
   const loading = baseLoading || (!!kb && (fileLoading || loadedKbId !== kbId))
   const error = baseError || (loadedKbId === kbId ? fileError : '')
   const canUpload = !!kb && !loading && !error
+  const canManage = !!kb && !baseLoading && !baseError
   const searchableCount = currentFiles.filter((file) => file.searchable).length
   const filtered = currentFiles
     .filter(
@@ -208,12 +218,12 @@ export function FileManagement() {
     clearFilters()
     setNotice('')
   }
-  async function afterImport() {
+  async function afterImport(resetFilters = true) {
     setFileLoading(true)
     setFileError('')
     try {
       setFiles(await listDocuments(kbId))
-      clearFilters()
+      if (resetFilters) clearFilters()
       setLoadedKbId(kbId)
     } catch (reason) {
       setFileError(message(reason))
@@ -221,6 +231,19 @@ export function FileManagement() {
     } finally {
       setFileLoading(false)
     }
+  }
+
+  async function afterQaSaved(searchable: boolean, result: 'created' | 'updated' | 'unchanged') {
+    const saved = result === 'unchanged'
+      ? '问答对内容未变，已保留原版本'
+      : `${result === 'created' ? '已录入问答对' : '已更新问答对'}，${searchable ? '内容可检索' : '待建立文本块'}`
+    try {
+      await afterImport(result === 'created')
+      setNotice(saved)
+    } catch {
+      setNotice(`${saved}。文件列表刷新失败，请手动刷新。`)
+    }
+    close()
   }
 
   async function afterDelete(file: FileRecord) {
@@ -268,6 +291,19 @@ export function FileManagement() {
             </h1>
             <p>整理知识来源，让每一份资料都有迹可循。</p>
           </div>
+          <div className="fm-workspace-actions">
+            <button className="fm-button" disabled={!canManage && !review} onClick={() => setReview(!review)}>
+              {review ? '返回文件列表' : '待补充问题'}
+            </button>
+            <button
+              className="fm-button fm-primary"
+              disabled={!canManage}
+              onClick={() => setOverlay({ kind: 'qa', question: '' })}
+            >
+              <Icon name="plus" size={16} />
+              录入问答对
+            </button>
+          </div>
         </div>
         <section className="fm-workspace" aria-label="当前知识库">
           <div className="fm-workspace-title">
@@ -311,7 +347,7 @@ export function FileManagement() {
               setBaseRefresh((value) => value + 1)
             }}
           >
-            刷新列表
+            {review ? '刷新知识库' : '刷新列表'}
           </button>
           <div className="fm-workspace-divider" />
           <div className="fm-workspace-description">
@@ -319,7 +355,7 @@ export function FileManagement() {
             本地后端存储<p>知识库和文件在刷新后保留</p>
           </div>
         </section>
-        <div className="fm-demo-banner">
+        <div className="fm-demo-banner" hidden={review && !baseLoading && !baseError}>
           <Icon name="info" size={18} />
           <span>
             <strong>{baseLoading ? '正在连接' : baseError ? '连接异常' : '本地后端'}</strong>
@@ -331,7 +367,14 @@ export function FileManagement() {
           </span>
           <span className="fm-demo-label">LOCAL</span>
         </div>
-        <section className="fm-stats" aria-label="知识库文件统计">
+        {review && kb && canManage && (
+          <ReviewPanel
+            key={kb.id}
+            kbId={kb.id}
+            onRecord={(question) => setOverlay({ kind: 'qa', question })}
+          />
+        )}
+        <section className="fm-stats" aria-label="知识库文件统计" hidden={review}>
           {[
             {
               label: '文件总数',
@@ -367,7 +410,7 @@ export function FileManagement() {
             </div>
           ))}
         </section>
-        <section className="fm-list-card" aria-labelledby="file-list-heading" aria-busy={loading}>
+        <section className="fm-list-card" aria-labelledby="file-list-heading" aria-busy={loading} hidden={review}>
           <div className="fm-list-heading">
             <h2 id="file-list-heading">
               全部文件 <span>{loading || error ? '—' : currentFiles.length}</span>
@@ -497,7 +540,7 @@ export function FileManagement() {
                         </div>
                       </td>
                       <td>
-                        <span className="fm-type-tag">{file.type || '其他'}</span>
+                        <span className="fm-type-tag">{isQaPair(file) ? '问答对' : file.type || '其他'}</span>
                       </td>
                       <td className="fm-cell-muted" title="后端暂未提供文件大小">
                         {formatSize(file.size)}
@@ -508,6 +551,14 @@ export function FileManagement() {
                       </td>
                       <td>
                         <div className="fm-row-actions">
+                          {isQaPair(file) && <>
+                            <button
+                              className="fm-text-button"
+                              aria-label={`编辑问答对 ${fileName(file.path)}`}
+                              onClick={() => setOverlay({ kind: 'qa', file, question: '' })}
+                            >编辑</button>
+                            <span aria-hidden="true" />
+                          </>}
                           <button
                             className="fm-text-button"
                             aria-label={`查看 ${fileName(file.path)} 详情`}
@@ -630,9 +681,9 @@ export function FileManagement() {
             </nav>
           </footer>
         </section>
-        <p className="fm-bottom-note">
+        <p className="fm-bottom-note" hidden={review}>
           <Icon name="info" size={14} />
-          可检索表示当前版本已有文本块，不代表模型已配置或回答一定正确；文件大小暂未提供。
+          可检索表示当前版本已有文本块；原件大小可在文件详情中查看。
         </p>
       </main>
       <div className="fm-notice" role="status" aria-live="polite">
@@ -680,47 +731,22 @@ export function FileManagement() {
         />
       )}
       {overlay?.kind === 'detail' && (
-        <Modal title="文件详情" description="后端保存的当前版本信息" side onClose={close}>
-          <div className="fm-dialog-body">
-            <div className="fm-detail-title">
-              <span
-                className={`fm-file-icon fm-file-${overlay.file.type?.toLowerCase() ?? 'unknown'}`}
-              >
-                <Icon name="files" size={26} />
-              </span>
-              <h3>{fileName(overlay.file.path)}</h3>
-            </div>
-            <Status searchable={overlay.file.searchable} />
-            <dl className="fm-detail-list">
-              {[
-                ['所属知识库', kb?.name || overlay.file.kbId],
-                ['文件 ID', overlay.file.id],
-                ['相对路径', overlay.file.path],
-                ['文件类型', fileTypeLabel(overlay.file.type)],
-                ['文件大小', '后端暂未提供'],
-                ['导入时间', formatTime(overlay.file.importedAt)],
-                ['当前版本', `v${overlay.file.versionNo}`],
-                ['SHA-256', overlay.file.sha256],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="fm-inline-note">
-              <Icon name="info" size={18} />
-              <span>
-                展示已保存的元信息；原文预览暂未开放。需要更新时，可重新上传同路径文件；删除可在文件列表中操作。
-              </span>
-            </div>
-          </div>
-          <footer className="fm-dialog-footer">
-            <button className="fm-button" onClick={close}>
-              关闭
-            </button>
-          </footer>
-        </Modal>
+        <DetailDialog file={overlay.file} kbName={kb?.name || overlay.file.kbId} onClose={close} />
+      )}
+      {overlay?.kind === 'qa' && kb && (
+        <QaDialog
+          kbId={kb.id}
+          kbName={kb.name}
+          file={overlay.file}
+          initialQuestion={overlay.question}
+          onClose={close}
+          onSaved={afterQaSaved}
+          onRefresh={() => {
+            close()
+            setFileRefresh((value) => value + 1)
+          }}
+          onViewText={(file) => setOverlay({ kind: 'detail', file })}
+        />
       )}
     </>
   )

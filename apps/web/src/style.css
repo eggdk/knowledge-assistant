@@ -27,17 +27,20 @@ button:focus-visible, textarea:focus-visible { outline: 3px solid #88b7ff; outli
 .answer-bubble { padding: 12px; border: 1px solid #e5ebf4; border-radius: 12px 12px 12px 2px; color: #294263; background: #fbfdff; }
 .answer-bubble > p { margin: 7px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .answer-status { color: #5b769c; font-size: 11px; font-weight: 700; }
-.answer-feedback { margin-top: 12px; padding-top: 8px; border-top: 1px solid #e5ebf4; }
-.feedback-actions { display: flex; gap: 8px; }
-.feedback-actions button { padding: 5px 9px; border: 1px solid #dfe8f3; border-radius: 6px; background: white; color: #536a87; cursor: pointer; font-size: 12px; }
-.feedback-actions button[aria-pressed="true"] { border-color: #276be8; color: #2468d5; background: #edf4ff; }
-.feedback-actions button:disabled { opacity: .6; cursor: wait; }
-.feedback-status { margin: 6px 0 0; color: #657b98; font-size: 11px; }
 .sources { margin-top: 12px; border-top: 1px solid #e5ebf4; padding-top: 8px; }
 .sources summary { cursor: pointer; color: #2468d5; font-weight: 600; }
 .source { padding: 9px 0; border-bottom: 1px solid #edf1f7; }
 .source strong { font-size: 11px; overflow-wrap: anywhere; }
 .source p { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #536a87; }
+.answer-feedback { margin-top: 10px; padding-top: 9px; border-top: 1px solid #e5ebf4; }
+.feedback-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.feedback-actions button { padding: 3px 9px; border: 1px solid #dce8f8; border-radius: 6px; background: #fff; color: #285b9c; font-size: 12px; cursor: pointer; }
+.feedback-actions button:hover:enabled, .feedback-actions button[aria-pressed="true"] { border-color: #a5c6f4; background: #e9f1ff; }
+.feedback-actions button:disabled { opacity: .6; cursor: wait; }
+.feedback-actions span { color: #536a87; font-size: 11px; }
+.answer-feedback label { display: block; margin-top: 8px; color: #4c617c; font-size: 12px; }
+.answer-feedback textarea { display: block; margin: 5px 0 8px; padding: 6px 8px; border: 1px solid #dce8f8; border-radius: 6px; background: #fff; }
+.answer-feedback > p { margin: 8px 0 0; }
 .response-notice, .response-error { font-size: 12px; line-height: 1.5; }
 .response-notice { color: #657b98; }
 .response-error { padding: 9px 11px; border-radius: 8px; color: #a32929; background: #fff1f1; }

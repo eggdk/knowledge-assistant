@@ -1,23 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Ref } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AnswerFeedback, submitFeedback } from './answer-feedback'
-import type { FeedbackRating } from './answer-feedback'
+import { AnswerFeedback } from './answer-feedback'
+import type { FeedbackState } from './answer-feedback'
+import { putAnswerFeedback } from './feedback-api'
+import type { Feedback } from './feedback-api'
+import { loadConversation, saveConversation } from './conversation'
+import type { Reply, Source } from './conversation'
 import './style.css'
 
 type IconName = 'chat' | 'close' | 'spark' | 'send' | 'book'
-type Source = { label?: string; relative_path: string; start_line: number; end_line: number; content: string }
-type Reply = {
-  question: string
+type FinalAnswer = {
   answer: string
-  status: 'generated' | 'not_generated' | 'insufficient_evidence'
-  sources: Source[]
-  answerId?: string
-  feedback?: FeedbackRating
-  feedbackPending?: boolean
-  feedbackError?: string
+  answer_status: 'generated' | 'insufficient_evidence'
+  citations: Source[]
+  answer_id?: string
 }
-type FinalAnswer = { answer_id?: string; answer: string; answer_status: 'generated' | 'insufficient_evidence'; citations: Source[] }
 
 async function postQuestion(path: string, question: string, history: string[], signal: AbortSignal): Promise<Response> {
   return fetch(path, {
@@ -113,6 +111,7 @@ function getHostOrigin(): string | null {
 
 const hostOrigin = getHostOrigin()
 const kbId = new URLSearchParams(window.location.search).get('kbId')?.trim() || null
+const storageKey = kbId ? `knowledge-assistant:conversation:v1:${JSON.stringify([hostOrigin, kbId])}` : null
 const messageType = 'knowledge-assistant:state'
 
 function Launcher({ open, buttonRef, onToggle }: { open: boolean; buttonRef: Ref<HTMLButtonElement>; onToggle: () => void }) {
@@ -149,20 +148,21 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (question: string) 
   </div>
 }
 
-function ChatPanel({ closeButtonRef, onClose, replies, onReply, onReset, onFeedback }: {
+function ChatPanel({ closeButtonRef, onClose, replies, storageError, onReply, onFeedback, onReset }: {
   closeButtonRef: Ref<HTMLButtonElement>
   onClose: () => void
   replies: Reply[]
+  storageError: boolean
   onReply: (reply: Reply) => void
+  onFeedback: (answerId: string, feedback: Feedback) => Promise<boolean>
   onReset: () => void
-  onFeedback: (answerId: string, rating: FeedbackRating) => void
 }) {
   const [pending, setPending] = useState<{ question: string; answer: string } | null>(null)
   const [error, setError] = useState('')
   const content = useRef<HTMLElement>(null)
   const request = useRef<AbortController | null>(null)
 
-  useEffect(() => { content.current?.scrollTo({ top: content.current.scrollHeight, behavior: pending ? 'instant' : 'smooth' }) }, [replies, pending, error])
+  useEffect(() => { content.current?.scrollTo({ top: content.current.scrollHeight, behavior: pending ? 'instant' : 'smooth' }) }, [replies.length, pending, error, storageError])
   useEffect(() => () => request.current?.abort(), [])
 
   async function send(question: string) {
@@ -207,12 +207,12 @@ function ChatPanel({ closeButtonRef, onClose, replies, onReply, onReset, onFeedb
               <p>{source.content}</p>
             </div>)}
           </details>}
-          {reply.answerId && <AnswerFeedback
-            rating={reply.feedback}
-            busy={!!reply.feedbackPending}
-            error={reply.feedbackError}
-            onRate={(rating) => onFeedback(reply.answerId!, rating)}
-          />}
+          {reply.answerId && (
+            <AnswerFeedback
+              state={reply.feedback}
+              onSubmit={(feedback) => onFeedback(reply.answerId!, feedback)}
+            />
+          )}
         </div>
       </div>)}
       {pending && <div className="exchange">
@@ -223,6 +223,7 @@ function ChatPanel({ closeButtonRef, onClose, replies, onReply, onReset, onFeedb
         </div>
       </div>}
       {error && <p className="response-error" role="alert">{error}</p>}
+      {storageError && <p className="response-notice">浏览器无法保存最新对话，刷新后可能丢失。</p>}
     </main>
     <Composer busy={!!pending} onSend={send} />
   </section>
@@ -230,11 +231,17 @@ function ChatPanel({ closeButtonRef, onClose, replies, onReply, onReset, onFeedb
 
 function App() {
   const [open, setOpen] = useState(false)
-  const [replies, setReplies] = useState<Reply[]>([])
+  const [replies, setReplies] = useState(() => loadConversation(storageKey))
+  const [storageError, setStorageError] = useState(false)
   const [conversation, setConversation] = useState(0)
-  const feedbackRequests = useRef(new Set<string>())
   const launcher = useRef<HTMLButtonElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
+  const savingFeedback = useRef(new Set<string>())
+
+  // Persist before the updated conversation is visible, including when the user resets it.
+  useLayoutEffect(() => {
+    setStorageError(!saveConversation(storageKey, replies))
+  }, [replies])
 
   useEffect(() => {
     if (hostOrigin && window.parent !== window) {
@@ -263,26 +270,32 @@ function App() {
     requestAnimationFrame(() => launcher.current?.focus())
   }
 
-  async function rateAnswer(answerId: string, rating: FeedbackRating) {
-    if (!kbId || feedbackRequests.current.has(answerId)) return
+  async function submitFeedback(answerId: string, feedback: Feedback) {
+    if (!kbId || savingFeedback.current.has(answerId)) return false
     const reply = replies.find((item) => item.answerId === answerId)
-    if (!reply || (reply.feedback === rating && !reply.feedbackError)) return
-    feedbackRequests.current.add(answerId)
-    setReplies((previous) => previous.map((item) => item.answerId === answerId
-      ? { ...item, feedbackPending: true, feedbackError: undefined } : item))
+    if (!reply) return false
+    const saved = reply.feedback?.saved
+    if (saved?.rating === feedback.rating && saved.comment === feedback.comment && !reply.feedback?.error) return true
+    const setFeedback = (state: FeedbackState) => {
+      setReplies((previous) => previous.map((reply) =>
+        reply.answerId === answerId ? { ...reply, feedback: state } : reply,
+      ))
+    }
+    savingFeedback.current.add(answerId)
+    setFeedback({ saved, pending: true })
     try {
-      await submitFeedback(kbId, answerId, rating)
-      setReplies((previous) => previous.map((item) => item.answerId === answerId
-        ? { ...item, feedback: rating, feedbackPending: false, feedbackError: undefined } : item))
+      await putAnswerFeedback(kbId, answerId, feedback)
+      setFeedback({ saved: feedback })
+      return true
     } catch (reason) {
-      let error = '反馈提交失败，请重试。'
-      if (reason instanceof TypeError) error = '无法连接后端，请检查连接后重试。'
-      else if (reason instanceof Error && reason.name === 'TimeoutError') error = '反馈提交超时，请重试。'
-      else if (reason instanceof Error) error = reason.message
-      setReplies((previous) => previous.map((item) => item.answerId === answerId
-        ? { ...item, feedbackPending: false, feedbackError: error } : item))
+      const offline = '无法确认反馈已保存，请检查连接后重试。'
+      let error = offline
+      if (reason instanceof Error && reason.name === 'TimeoutError') error = '反馈提交超时，请重试。'
+      else if (reason instanceof Error && !(reason instanceof TypeError || reason instanceof DOMException)) error = reason.message
+      setFeedback({ saved, error })
+      return false
     } finally {
-      feedbackRequests.current.delete(answerId)
+      savingFeedback.current.delete(answerId)
     }
   }
 
@@ -297,8 +310,9 @@ function App() {
       closeButtonRef={closeButton}
       onClose={hide}
       replies={replies}
+      storageError={storageError}
       onReply={(reply) => setReplies((previous) => [...previous, reply])}
-      onFeedback={(answerId, rating) => { void rateAnswer(answerId, rating) }}
+      onFeedback={submitFeedback}
       onReset={() => {
         setReplies([])
         setConversation((previous) => previous + 1)

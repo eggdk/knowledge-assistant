@@ -65,6 +65,91 @@ try {
   }
   await assert.rejects(api.deleteDocument('kb', 'doc'), /无法连接本地后端/)
 
+  const controller = new AbortController()
+  const document = { id: 'doc?b', kbId: 'kb/a' }
+  const detail = {
+    id: document.id,
+    relative_path: 'manual.txt',
+    version_no: 2,
+    imported_at: '2026-11-18T09:00:00+00:00',
+    sha256: 'digest',
+    content: '提取文本',
+    original_available: false,
+    original_size_bytes: null,
+  }
+  globalThis.fetch = async (path, options) => {
+    sent = { path, options }
+    return Response.json(detail)
+  }
+  const current = await api.getDocumentDetail(document, null, controller.signal)
+  assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/documents/doc%3Fb')
+  assert.equal(current.content, detail.content)
+  assert.equal(current.originalAvailable, false)
+  await assert.rejects(api.getDocumentDetail(document, 1, controller.signal), /数据格式异常/)
+  assert.ok(sent.path.endsWith('?version_no=1'))
+
+  globalThis.fetch = async (path, options) => {
+    sent = { path, options }
+    return new Response('original', { headers: { 'Content-Type': 'application/octet-stream' } })
+  }
+  const original = await api.downloadDocument(document, 2, controller.signal)
+  assert.ok(sent.path.endsWith('/download?version_no=2'))
+  assert.equal(await original.text(), 'original')
+  globalThis.fetch = async () => new Response('<html>', { headers: { 'Content-Type': 'text/html' } })
+  await assert.rejects(api.downloadDocument(document, 2, controller.signal), /数据格式异常/)
+
+  globalThis.fetch = async (path, options) => {
+    sent = { path, options }
+    return Response.json({ status: 'created', document_id: 'qa_doc', searchable: true }, { status: 201 })
+  }
+  assert.equal(await api.createQaPair('kb/a', '问题', '答案'), true)
+  assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/qa-pairs')
+  assert.equal(sent.options.method, 'POST')
+  assert.deepEqual(JSON.parse(sent.options.body), { question: '问题', answer: '答案' })
+
+  const qaFile = { ...document, id: 'qa/doc' }
+  const qa = { document_id: qaFile.id, version_no: 2, question: '原问题', answer: '原答案' }
+  globalThis.fetch = async (path, options) => {
+    sent = { path, options }
+    return Response.json(qa)
+  }
+  const entry = await api.getQaPair(qaFile, controller.signal)
+  assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/qa-pairs/qa%2Fdoc')
+  assert.deepEqual(entry, { question: qa.question, answer: qa.answer, versionNo: 2 })
+
+  for (const status of ['updated', 'unchanged']) {
+    globalThis.fetch = async (path, options) => {
+      sent = { path, options }
+      return Response.json({ ...qa, status, searchable: true })
+    }
+    const result = await api.updateQaPair(qaFile, { question: '原问题', answer: '新版答案' }, entry.versionNo)
+    assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/qa-pairs/qa%2Fdoc')
+    assert.equal(sent.options.method, 'PUT')
+    assert.deepEqual(JSON.parse(sent.options.body), { question: '原问题', answer: '新版答案', expected_version_no: 2 })
+    assert.deepEqual(result, { status, searchable: true })
+  }
+  globalThis.fetch = async () => Response.json({ detail: { current_version_no: 3 } }, { status: 409 })
+  await assert.rejects(api.updateQaPair(qaFile, qa, 2), (error) => api.getConflictVersion(error) === 3)
+  globalThis.fetch = async () => Response.json({ detail: 'not found' }, { status: 404 })
+  await assert.rejects(api.getQaPair(qaFile, controller.signal), /刷新文件列表/)
+
+  globalThis.fetch = async (path, options) => {
+    sent = { path, options }
+    return Response.json([{
+      answer_id: 'ans_1', question: '原问题', created_at: detail.imported_at,
+      rating: 'unhelpful', comment: '备注',
+      response: { answer: '历史回答', answer_status: 'generated', citations: [{
+        label: 'S1', relative_path: 'manual.txt', version_no: 1, start_line: 1, end_line: 2,
+        content: '引用原文',
+      }] },
+    }])
+  }
+  const [record] = await api.listReviewRecords('kb/a', 11, 10, controller.signal)
+  assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/answer-records?needs_review=true&limit=11&offset=10')
+  assert.equal(record.rating, 'unhelpful')
+  assert.equal(record.citations[0].version, 1)
+  assert.equal(record.comment, '备注')
+
   const upload = candidate('folder/nested/manual.docx')
   globalThis.fetch = async (path, options) => {
     sent = { path, options }
@@ -104,4 +189,4 @@ try {
   if (originalWindow === undefined) delete globalThis.window
   else globalThis.window = originalWindow
 }
-console.log('文件管理回归检查通过：格式、大小、路径、204 删除、失败响应、目录文件名及逐文件结果')
+console.log('文件管理回归检查通过：导入与删除、版本详情与下载、问答对和待补充问题')

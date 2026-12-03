@@ -117,6 +117,13 @@ a {
   gap: 24px;
   margin-bottom: 27px;
 }
+.fm-main > [hidden] {
+  display: none;
+}
+.fm-workspace-actions {
+  display: flex;
+  gap: 10px;
+}
 .fm-eyebrow {
   color: #8091aa;
   letter-spacing: 0.17em;
@@ -571,6 +578,7 @@ a {
 }
 .fm-row-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -1038,6 +1046,125 @@ a {
   color: #596d8a;
   font-size: 13px;
   overflow-wrap: anywhere;
+}
+.fm-version-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: #344a68;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fm-version-field select {
+  width: auto;
+}
+.fm-detail-error .fm-error {
+  margin-bottom: 10px;
+}
+.fm-preview-label {
+  margin: 20px 0 8px;
+  font-size: 13px;
+}
+.fm-document-preview {
+  max-height: 45vh;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid #e4eaf3;
+  border-radius: 7px;
+  background: #f7f9fc;
+  color: #344a68;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fm-qa-fields > div + div {
+  margin-top: 16px;
+}
+.fm-qa-fields textarea {
+  display: block;
+  margin-top: 6px;
+  resize: vertical;
+  font: inherit;
+  font-weight: 400;
+}
+.fm-qa-fields textarea:focus-visible {
+  outline: 2px solid #76a9f6;
+  outline-offset: 1px;
+}
+.fm-qa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fm-review-panel {
+  margin-top: 16px;
+}
+.fm-review-state {
+  padding: 14px 24px 24px;
+  color: #52637b;
+}
+.fm-review-state.fm-error-text {
+  color: #a32929;
+}
+.fm-review-list {
+  margin: 0;
+  padding: 0 24px;
+  list-style: none;
+}
+.fm-review-list > li + li {
+  border-top: 1px solid #e4eaf3;
+}
+.fm-review-item {
+  padding: 18px 0;
+}
+.fm-review-meta,
+.fm-review-question {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fm-review-meta time {
+  color: #647591;
+  font-size: 12px;
+}
+.fm-review-question {
+  justify-content: space-between;
+}
+.fm-review-question h3,
+.fm-review-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fm-review-question h3 {
+  min-width: 0;
+  margin: 10px 0;
+  font-size: 16px;
+}
+.fm-review-text {
+  margin: 8px 0;
+  line-height: 1.65;
+}
+.fm-review-answer summary {
+  color: #2468d5;
+  cursor: pointer;
+  font-size: 13px;
+}
+.fm-review-citation {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-left: 2px solid #c3d7f8;
+  background: #f7f9fc;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.fm-review-pagination {
+  justify-content: flex-end;
+  gap: 12px;
 }
 .fm-notice {
   position: fixed;

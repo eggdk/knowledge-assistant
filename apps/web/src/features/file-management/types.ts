@@ -15,6 +15,38 @@ export type FileRecord = {
   sha256: string
 }
 
+export type DocumentDetail = {
+  path: string
+  versionNo: number
+  importedAt: string
+  sha256: string
+  content: string
+  originalAvailable: boolean
+  originalSize: number | null
+}
+
+export type QaFields = { question: string; answer: string }
+export type QaPair = QaFields & { versionNo: number }
+export type QaUpdate = { status: 'updated' | 'unchanged'; searchable: boolean }
+
+export type ReviewRecord = {
+  id: string
+  question: string
+  answer: string
+  insufficientEvidence: boolean
+  rating: 'helpful' | 'unhelpful' | null
+  comment: string | null
+  createdAt: string
+  citations: {
+    label: string
+    path: string
+    version: number
+    startLine: number
+    endLine: number
+    content: string
+  }[]
+}
+
 export type ImportCandidate = {
   id: string
   path: string
