@@ -27,7 +27,9 @@ from app.answer_records import list_answer_records, save_answer, set_feedback
 from app.knowledge_store import (
     create_knowledge_base,
     delete_document,
+    DocumentVersionConflict,
     get_document_version,
+    get_qa_pair_fields,
     import_document,
     knowledge_base_exists,
     list_document_records,
@@ -96,15 +98,27 @@ class QAPairView(FileUploadResult):
     document_id: str
 
 
+class UpdateQAPairRequest(QAPairRequest):
+    expected_version_no: int | None = Field(default=None, ge=1)
+
+
+class QAPairDetailView(QAPairRequest):
+    document_id: str
+    relative_path: str
+    version_no: int
+
+
 def _save_qa_pair(
     database_path: Path, kb_id: str, relative_path: str, request: QAPairRequest,
     document_id: str | None = None,
+    expected_version_no: int | None = None,
 ) -> QAPairView:
     # Plain text prevents administrator-entered Markdown from changing section boundaries.
     content = f"问题：\n{request.question}\n\n回答：\n{request.answer}\n"
     result = import_document(
         database_path, kb_id, relative_path, content.encode("utf-8"), retain_original=True,
         require_active_document_id=document_id,
+        expected_version_no=expected_version_no, qa_pair=(request.question, request.answer),
     )
     return QAPairView(
         document_id=result.document_id, relative_path=result.relative_path,
@@ -123,7 +137,7 @@ def create_qa_pair(
 
 @router.put("/{kb_id}/qa-pairs/{document_id}", response_model=QAPairView)
 def update_qa_pair(
-    kb_id: str, document_id: str, request: QAPairRequest,
+    kb_id: str, document_id: str, request: UpdateQAPairRequest,
     database_path: Annotated[Path, Depends(get_database_path)],
 ) -> QAPairView:
     document = _require_document(database_path, kb_id, document_id)
@@ -131,9 +145,39 @@ def update_qa_pair(
     if not (relative_path.startswith("qa/") and relative_path.endswith(".txt")):
         raise HTTPException(status_code=422, detail="This document is not a QA-pair entry")
     try:
-        return _save_qa_pair(database_path, kb_id, relative_path, request, document_id)
+        return _save_qa_pair(database_path, kb_id, relative_path, request, document_id, request.expected_version_no)
+    except DocumentVersionConflict as exc:
+        raise HTTPException(status_code=409, detail={
+            "message": str(exc), "current_version_no": exc.current_version_no,
+        }) from exc
     except LookupError as exc:
         raise HTTPException(status_code=404, detail="QA entry was deleted before saving") from exc
+
+
+@router.get("/{kb_id}/qa-pairs/{document_id}", response_model=QAPairDetailView)
+def get_qa_pair(
+    kb_id: str, document_id: str,
+    database_path: Annotated[Path, Depends(get_database_path)],
+    version_no: Annotated[int | None, Query(ge=1)] = None,
+) -> QAPairDetailView:
+    document = _require_document(database_path, kb_id, document_id, version_no)
+    if not (document["relative_path"].startswith("qa/") and document["relative_path"].endswith(".txt")):
+        raise HTTPException(status_code=422, detail="This document is not a QA-pair entry")
+    fields = get_qa_pair_fields(database_path, document_id, document["version_no"])
+    if fields is None:
+        # Earlier releases retained only the canonical text. Do not guess ambiguous splits.
+        content = document["content"]
+        separator = "\n\n回答：\n"
+        if not content.startswith("问题：\n") or content.count(separator) != 1:
+            raise HTTPException(status_code=409, detail="Legacy entry needs manual review; open the document text")
+        question, answer = content[len("问题：\n"):].split(separator)
+        fields = (question.strip(), answer.strip())
+        if not fields[0] or not fields[1] or len(fields[0]) > 1000 or len(fields[1]) > 10000:
+            raise HTTPException(status_code=409, detail="Legacy entry needs manual review; open the document text")
+    return QAPairDetailView(
+        document_id=document_id, relative_path=document["relative_path"],
+        version_no=document["version_no"], question=fields[0], answer=fields[1],
+    )
 
 
 class BatchUploadResponse(BaseModel):

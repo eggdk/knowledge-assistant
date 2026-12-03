@@ -1,10 +1,13 @@
 """Direct knowledge entries must use the same retrieval and version lifecycle."""
 
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from fastapi.testclient import TestClient
 
 from app.config import get_database_path
-from app.knowledge_store import delete_document
+from app.knowledge_store import delete_document, import_document
 from app.main import app
 
 
@@ -73,3 +76,87 @@ def test_edit_does_not_restore_entry_deleted_during_request(client, monkeypatch)
     response = client.put(base + "/qa-pairs/" + entry["document_id"], json={"question": "Q", "answer": "B"})
     assert response.status_code == 404
     assert client.get(base + "/documents").json() == []
+
+
+def test_structured_qa_read_preserves_multiline_fields_and_history(client):
+    kb_id = client.post("/api/knowledge-bases", json={"name": "测试"}).json()["id"]
+    base = f"/api/knowledge-bases/{kb_id}"
+    entry = {"question": "解释这个标记\n\n回答：\n的作用", "answer": "多行答案\n\n回答：\n也是正文"}
+    created = client.post(base + "/qa-pairs", json=entry).json()
+    url = base + "/qa-pairs/" + created["document_id"]
+    detail = client.get(url)
+    assert detail.status_code == 200
+    assert detail.json()["question"] == entry["question"]
+    assert detail.json()["answer"] == entry["answer"]
+    changed = {**entry, "answer": "新的答案", "expected_version_no": 1}
+    assert client.put(url, json=changed).json()["version_no"] == 2
+    assert client.get(url + "?version_no=1").json()["answer"] == entry["answer"]
+    assert client.get(url).json()["answer"] == "新的答案"
+    assert client.get(url + "?version_no=0").status_code == 422
+    assert client.get(url + "?version_no=3").status_code == 404
+    other = client.post("/api/knowledge-bases", json={"name": "另一个库"}).json()["id"]
+    assert client.get(f"/api/knowledge-bases/{other}/qa-pairs/{created['document_id']}").status_code == 404
+    client.delete(base + "/documents/" + created["document_id"])
+    assert client.get(url).status_code == 404
+
+
+def test_old_text_entries_remain_readable_and_backfill_on_unchanged_save(client):
+    database = app.dependency_overrides[get_database_path]()
+    kb_id = client.post("/api/knowledge-bases", json={"name": "旧资料"}).json()["id"]
+    result = import_document(database, kb_id, "qa/legacy.txt", "问题：\nQ\n\n回答：\nA\n".encode(), retain_original=True)
+    url = f"/api/knowledge-bases/{kb_id}/qa-pairs/{result.document_id}"
+    assert client.get(url).json()["question"] == "Q"
+    assert client.get(url).json()["answer"] == "A"
+    response = client.put(url, json={"question": "Q", "answer": "A", "expected_version_no": 1})
+    assert response.json()["status"] == "unchanged"
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("SELECT question, answer FROM qa_pair_versions").fetchall() == [("Q", "A")]
+    ambiguous = import_document(database, kb_id, "qa/ambiguous.txt", "问题：\nQ\n\n回答：\nA\n\n回答：\nB\n".encode(), retain_original=True)
+    assert client.get(f"/api/knowledge-bases/{kb_id}/qa-pairs/{ambiguous.document_id}").status_code == 409
+    assert client.get(f"/api/knowledge-bases/{kb_id}/documents/{ambiguous.document_id}").status_code == 200
+
+
+def test_stale_concurrent_editor_cannot_overwrite_newer_answer(client):
+    kb_id = client.post("/api/knowledge-bases", json={"name": "并发编辑"}).json()["id"]
+    created = client.post(f"/api/knowledge-bases/{kb_id}/qa-pairs", json={"question": "Q", "answer": "A"}).json()
+    url = f"/api/knowledge-bases/{kb_id}/qa-pairs/{created['document_id']}"
+
+    def edit(answer):
+        return client.put(url, json={"question": "Q", "answer": answer, "expected_version_no": 1})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(edit, ["B", "C"]))
+    assert sorted(response.status_code for response in responses) == [200, 409]
+    conflict = next(response for response in responses if response.status_code == 409)
+    assert conflict.json()["detail"]["current_version_no"] == 2
+    assert client.get(url).json()["version_no"] == 2
+    assert client.put(url, json={"question": "Q", "answer": "D", "expected_version_no": 0}).status_code == 422
+
+
+def test_identical_text_with_different_field_boundaries_creates_new_version(client):
+    kb_id = client.post("/api/knowledge-bases", json={"name": "字段边界"}).json()["id"]
+    first = {"question": "Q", "answer": "A\n\n回答：\nB"}
+    created = client.post(f"/api/knowledge-bases/{kb_id}/qa-pairs", json=first).json()
+    url = f"/api/knowledge-bases/{kb_id}/qa-pairs/{created['document_id']}"
+    second = {"question": "Q\n\n回答：\nA", "answer": "B", "expected_version_no": 1}
+    assert client.put(url, json=second).json()["version_no"] == 2
+    assert client.get(url).json()["question"] == second["question"]
+    assert client.get(url + "?version_no=1").json()["question"] == first["question"]
+
+
+def test_structured_fields_and_text_roll_back_together_on_failed_edit(client, monkeypatch):
+    from app import knowledge_store
+
+    kb_id = client.post("/api/knowledge-bases", json={"name": "事务测试"}).json()["id"]
+    created = client.post(f"/api/knowledge-bases/{kb_id}/qa-pairs", json={"question": "Q", "answer": "A"}).json()
+    url = f"/api/knowledge-bases/{kb_id}/qa-pairs/{created['document_id']}"
+
+    def fail_metadata(*args):
+        raise sqlite3.IntegrityError("injected write failure")
+
+    monkeypatch.setattr(knowledge_store, "_insert_qa_fields", fail_metadata)
+    with pytest.raises(sqlite3.IntegrityError):
+        client.put(url, json={"question": "Q", "answer": "B", "expected_version_no": 1})
+    assert client.get(url).json()["answer"] == "A"
+    assert client.get(url).json()["version_no"] == 1
+    assert client.get(url + "?version_no=2").status_code == 404

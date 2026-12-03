@@ -64,6 +64,14 @@ CREATE TABLE IF NOT EXISTS document_chunks (
         REFERENCES document_versions(document_id, version_no),
     UNIQUE(document_id, version_no, strategy_version, chunk_no)
 );
+CREATE TABLE IF NOT EXISTS qa_pair_versions (
+    document_id TEXT NOT NULL,
+    version_no INTEGER NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    PRIMARY KEY(document_id, version_no),
+    FOREIGN KEY(document_id, version_no) REFERENCES document_versions(document_id, version_no)
+);
 CREATE INDEX IF NOT EXISTS idx_chunks_kb_version
     ON document_chunks(kb_id, document_id, version_no, strategy_version);
 CREATE TABLE IF NOT EXISTS answer_records (
@@ -93,6 +101,14 @@ class ImportResult:
     version_no: int
     searchable: bool
     document_id: str
+
+
+class DocumentVersionConflict(ValueError):
+    """The editor used an outdated version of a document."""
+
+    def __init__(self, current_version_no: int | None):
+        super().__init__("Document changed since it was opened; reload before saving")
+        self.current_version_no = current_version_no
 
 
 @dataclass(frozen=True)
@@ -207,6 +223,23 @@ def validate_relative_path(relative_path: str) -> None:
         raise ValueError("Document path must be a safe relative POSIX path")
 
 
+def get_qa_pair_fields(database_path: Path, document_id: str, version_no: int) -> tuple[str, str] | None:
+    with _connect(database_path) as connection:
+        return connection.execute(
+            "SELECT question, answer FROM qa_pair_versions WHERE document_id = ? AND version_no = ?",
+            (document_id, version_no),
+        ).fetchone()
+
+
+def _insert_qa_fields(connection: sqlite3.Connection, document_id: str, version_no: int, qa_pair: tuple[str, str] | None) -> None:
+    if qa_pair is not None:
+        connection.execute(
+            """INSERT INTO qa_pair_versions (document_id, version_no, question, answer)
+               VALUES (?, ?, ?, ?) ON CONFLICT(document_id, version_no) DO NOTHING""",
+            (document_id, version_no, *qa_pair),
+        )
+
+
 def _insert_chunks(
     connection: sqlite3.Connection,
     kb_id: str,
@@ -253,6 +286,8 @@ def import_document(
     *,
     retain_original: bool,
     require_active_document_id: str | None = None,
+    expected_version_no: int | None = None,
+    qa_pair: tuple[str, str] | None = None,
 ) -> ImportResult:
     """Import one selected file; only a successful parse changes active data."""
     validate_relative_path(relative_path)
@@ -285,7 +320,18 @@ def import_document(
             if active is None:
                 raise LookupError("Document was deleted before the edit could be saved")
 
-        if existing is not None and existing[2] == digest:
+        if expected_version_no is not None and (existing is None or existing[1] != expected_version_no):
+            raise DocumentVersionConflict(existing[1] if existing is not None else None)
+
+        same_qa_fields = True
+        if existing is not None and qa_pair is not None:
+            saved_qa = connection.execute(
+                "SELECT question, answer FROM qa_pair_versions WHERE document_id = ? AND version_no = ?",
+                (existing[0], existing[1]),
+            ).fetchone()
+            same_qa_fields = saved_qa is None or saved_qa == qa_pair
+
+        if existing is not None and existing[2] == digest and same_qa_fields:
             has_chunks = connection.execute(
                 """SELECT 1 FROM document_chunks
                    WHERE document_id = ? AND version_no = ?
@@ -304,6 +350,7 @@ def import_document(
             connection.execute(
                 "DELETE FROM document_deletions WHERE document_id = ?", (existing[0],)
             )
+            _insert_qa_fields(connection, existing[0], existing[1], qa_pair)
             return ImportResult(relative_path, "unchanged", existing[1], bool(chunks), existing[0])
 
         if existing is None:
@@ -335,6 +382,7 @@ def import_document(
             ),
         )
         _insert_chunks(connection, kb_id, document_id, version_no, chunks)
+        _insert_qa_fields(connection, document_id, version_no, qa_pair)
         if existing is not None:
             connection.execute(
                 "UPDATE documents SET active_version_no = ? WHERE id = ?",
