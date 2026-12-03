@@ -4,7 +4,7 @@
 
 [从零学习路线](00-from-zero-to-current.md) · [最新接口交接与联调记录](../2026-11-18-backend-handoff.md) · [前端说明](../../apps/web/README.md)
 
-下一批页面、两人分工与工时估算见[12 月 3 日对接任务与排期](../2026-12-03-team-handoff-and-schedule.md)。
+双方已完成能力、待完成需求与接口对接见[12 月 3 日双方进度与需求清单](../2026-12-03-team-progress-and-requirements.md)。
 
 ## 我们在做什么
 

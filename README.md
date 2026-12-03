@@ -6,8 +6,8 @@ New to this repository? Start with the Chinese
 [project architecture map](docs/learning/00-project-architecture.md), then follow the
 [A-role learning path from zero](docs/learning/00-from-zero-to-current.md).
 For the current backend handoff, read the [November 18 update](docs/2026-11-18-backend-handoff.md).
-For the remaining frontend work, API details, and completion estimate, read the
-[December 3 team handoff](docs/2026-12-03-team-handoff-and-schedule.md).
+For both sides' completed work, remaining requirements, and API handoff, read the
+[team progress checklist](docs/2026-12-03-team-progress-and-requirements.md).
 
 This repository has a **local directory import and file-upload API**, a
 traceable keyword retrieval baseline, and an embeddable web widget connected to

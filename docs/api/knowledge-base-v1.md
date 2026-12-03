@@ -6,7 +6,7 @@ Base URL when running locally: `http://127.0.0.1:8000`. Interactive API page: `/
 
 2026-11-18 新增文档详情、版本原件下载、问答对录入和反馈记录。端点、字段、前端对接步骤见[三轮后端交接说明](../2026-11-18-backend-handoff.md)。
 
-2026-12-03 补齐 GET /api/knowledge-bases/{kb_id}/qa-pairs/{document_id}，返回分开的 question、answer 和 version_no。PUT 更新支持可选 expected_version_no，版本冲突返回 409。旧调用不带该字段时沿用原行为。完整页面诉求、错误处理与验收步骤见[双方对接任务与排期](../2026-12-03-team-handoff-and-schedule.md)。
+2026-12-03 补齐 GET /api/knowledge-bases/{kb_id}/qa-pairs/{document_id}，返回分开的 question、answer 和 version_no。PUT 更新支持可选 expected_version_no，版本冲突返回 409。旧调用不带该字段时沿用原行为。双方进度、页面诉求、错误处理与验收步骤见[双方进度与需求清单](../2026-12-03-team-progress-and-requirements.md)。
 
 | Action | Method and path | Request | Response |
 |---|---|---|---|
