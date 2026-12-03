@@ -25,6 +25,10 @@ export function fileName(path: string): string {
   return path.split('/').pop() || path
 }
 
+export function isQaPair(path: string): boolean {
+  return /^qa\/[a-f0-9]{32}\.txt$/.test(path)
+}
+
 export function fileType(path: string): FileType | null {
   const name = fileName(path)
   const extension = name.includes('.') ? name.split('.').pop()?.toLowerCase() : null

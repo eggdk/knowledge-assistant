@@ -5,16 +5,22 @@ import { ImportDialog } from './import-dialog'
 import { DeleteDialog } from './delete-dialog'
 import { DetailDialog } from './detail-dialog'
 import { QaDialog } from './qa-dialog'
+import { QaListRow } from './qa-list-row'
 import { ReviewPanel } from './review-panel'
-import { FILE_FORMATS, fileName, formatSize, formatTime, PAGE_SIZE } from './model'
+import { FILE_FORMATS, fileName, formatSize, formatTime, isQaPair, PAGE_SIZE } from './model'
 import type { FileRecord, FileStatus, FileType, KnowledgeBase } from './types'
 
 type Overlay =
   | { kind: 'create' | 'import' }
-  | { kind: 'detail' | 'delete'; file: FileRecord }
+  | { kind: 'detail'; file: FileRecord }
+  | { kind: 'delete'; file: FileRecord; question?: string }
   | { kind: 'qa'; question: string; file?: FileRecord }
   | null
-const isQaPair = (file: FileRecord) => /^qa\/[a-f0-9]{32}\.txt$/.test(file.path)
+const views = [
+  { id: 'files', label: '上传文件' },
+  { id: 'qa', label: '问答对' },
+  { id: 'review', label: '待补充问题' },
+] as const
 const message = (error: unknown) =>
   error instanceof Error ? error.message : '操作失败，请稍后重试。'
 
@@ -121,7 +127,7 @@ export function FileManagement() {
   const [type, setType] = useState<FileType | ''>('')
   const [status, setStatus] = useState<FileStatus | ''>('')
   const [page, setPage] = useState(1)
-  const [review, setReview] = useState(false)
+  const [view, setView] = useState<(typeof views)[number]['id']>('files')
   const [overlay, setOverlay] = useState<Overlay>(null)
   const [notice, setNotice] = useState('')
 
@@ -182,13 +188,17 @@ export function FileManagement() {
   }, [kbId, baseLoading, baseError, fileRefresh])
 
   const kb = bases.find((base) => base.id === kbId)
-  const currentFiles = files.filter((file) => file.kbId === kbId)
+  const showQa = view === 'qa'
+  const review = view === 'review'
+  const itemLabel = showQa ? '问答对' : '文件'
+  const currentDocuments = files.filter((file) => file.kbId === kbId)
+  const currentItems = currentDocuments.filter((file) => isQaPair(file.path) === showQa)
   const loading = baseLoading || (!!kb && (fileLoading || loadedKbId !== kbId))
   const error = baseError || (loadedKbId === kbId ? fileError : '')
   const canUpload = !!kb && !loading && !error
   const canManage = !!kb && !baseLoading && !baseError
-  const searchableCount = currentFiles.filter((file) => file.searchable).length
-  const filtered = currentFiles
+  const searchableCount = currentItems.filter((file) => file.searchable).length
+  const filtered = currentItems
     .filter(
       (file) =>
         file.path.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()) &&
@@ -241,7 +251,7 @@ export function FileManagement() {
       await afterImport(result === 'created')
       setNotice(saved)
     } catch {
-      setNotice(`${saved}。文件列表刷新失败，请手动刷新。`)
+      setNotice(`${saved}。问答对列表刷新失败，请手动刷新。`)
     }
     close()
   }
@@ -255,7 +265,7 @@ export function FileManagement() {
       setFiles(await listDocuments(file.kbId))
       setLoadedKbId(file.kbId)
       close()
-      setNotice(`已删除「${fileName(file.path)}」，同路径重新上传可恢复`)
+      setNotice(isQaPair(file.path) ? '已删除问答对' : `已删除「${fileName(file.path)}」，同路径重新上传可恢复`)
     } catch (reason) {
       setFileError(message(reason))
       throw reason
@@ -275,7 +285,7 @@ export function FileManagement() {
             知识助手
           </a>
           <span className="fm-breadcrumb">/</span>
-          <span className="fm-breadcrumb-label">文件管理</span>
+          <span className="fm-breadcrumb-label">知识库管理</span>
           <a className="fm-back-link" href={chatHref}>
             <Icon name="arrow" size={15} />
             前往问答演示
@@ -287,22 +297,9 @@ export function FileManagement() {
           <div>
             <div className="fm-eyebrow">KNOWLEDGE WORKSPACE</div>
             <h1>
-              文件管理 <span className="fm-prototype-tag">本地知识库</span>
+              知识库管理 <span className="fm-prototype-tag">本地知识库</span>
             </h1>
             <p>整理知识来源，让每一份资料都有迹可循。</p>
-          </div>
-          <div className="fm-workspace-actions">
-            <button className="fm-button" disabled={!canManage && !review} onClick={() => setReview(!review)}>
-              {review ? '返回文件列表' : '待补充问题'}
-            </button>
-            <button
-              className="fm-button fm-primary"
-              disabled={!canManage}
-              onClick={() => setOverlay({ kind: 'qa', question: '' })}
-            >
-              <Icon name="plus" size={16} />
-              录入问答对
-            </button>
           </div>
         </div>
         <section className="fm-workspace" aria-label="当前知识库">
@@ -355,7 +352,22 @@ export function FileManagement() {
             本地后端存储<p>知识库和文件在刷新后保留</p>
           </div>
         </section>
-        <div className="fm-demo-banner" hidden={review && !baseLoading && !baseError}>
+        <nav className="fm-management-nav" aria-label="知识库管理入口">
+          {views.map(({ id, label }) => (
+            <button
+              className="fm-button"
+              key={id}
+              aria-pressed={view === id}
+              disabled={id === 'review' && !canManage && !review}
+              onClick={() => {
+                if (view === id) return
+                setView(id)
+                clearFilters()
+              }}
+            >{label}</button>
+          ))}
+        </nav>
+        <div className="fm-demo-banner" hidden={view !== 'files' && !baseLoading && !baseError}>
           <Icon name="info" size={18} />
           <span>
             <strong>{baseLoading ? '正在连接' : baseError ? '连接异常' : '本地后端'}</strong>
@@ -374,11 +386,11 @@ export function FileManagement() {
             onRecord={(question) => setOverlay({ kind: 'qa', question })}
           />
         )}
-        <section className="fm-stats" aria-label="知识库文件统计" hidden={review}>
+        <section className="fm-stats" aria-label="知识库文件统计" hidden={view !== 'files'}>
           {[
             {
               label: '文件总数',
-              value: currentFiles.length,
+              value: currentItems.length,
               icon: 'files' as const,
               style: 'blue',
               hint: '当前知识库已保存的文件',
@@ -392,7 +404,7 @@ export function FileManagement() {
             },
             {
               label: '待建立文本块',
-              value: currentFiles.length - searchableCount,
+              value: currentItems.length - searchableCount,
               icon: 'alert' as const,
               style: 'amber',
               hint: '可重新导入文件以更新检索状态',
@@ -413,12 +425,12 @@ export function FileManagement() {
         <section className="fm-list-card" aria-labelledby="file-list-heading" aria-busy={loading} hidden={review}>
           <div className="fm-list-heading">
             <h2 id="file-list-heading">
-              全部文件 <span>{loading || error ? '—' : currentFiles.length}</span>
+              {showQa ? '全部问答对' : '全部文件'} <span>{loading || error ? '—' : currentItems.length}</span>
             </h2>
-            <span className="fm-sort-note">按导入时间从新到旧</span>
+            <span className="fm-sort-note">按{showQa ? '更新时间' : '导入时间'}从新到旧</span>
           </div>
           <div className="fm-filters">
-            <div className="fm-search">
+            {!showQa && <div className="fm-search">
               <Icon name="search" size={18} />
               <input
                 aria-label="搜索文件名或路径"
@@ -442,8 +454,8 @@ export function FileManagement() {
                   <Icon name="close" size={15} />
                 </button>
               )}
-            </div>
-            <label className="fm-select-filter">
+            </div>}
+            {!showQa && <label className="fm-select-filter">
               类型
               <select
                 aria-label="文件类型"
@@ -461,7 +473,7 @@ export function FileManagement() {
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
             <label className="fm-select-filter">
               状态
               <select
@@ -484,13 +496,13 @@ export function FileManagement() {
               </button>
             )}
             <button
-              id="add-files"
-              disabled={!canUpload}
+              id={showQa ? 'add-qa' : 'add-files'}
+              disabled={showQa ? !canManage : !canUpload}
               className="fm-button fm-primary fm-add-button"
-              onClick={() => setOverlay({ kind: 'import' })}
+              onClick={() => setOverlay(showQa ? { kind: 'qa', question: '' } : { kind: 'import' })}
             >
               <Icon name="plus" size={18} />
-              添加文件
+              {showQa ? '录入问答对' : '添加文件'}
             </button>
           </div>
           <div className="fm-table-wrap">
@@ -498,17 +510,17 @@ export function FileManagement() {
               <colgroup>
                 <col className="fm-col-name" />
                 <col className="fm-col-type" />
-                <col className="fm-col-size" />
+                {!showQa && <col className="fm-col-size" />}
                 <col className="fm-col-time" />
                 <col className="fm-col-status" />
                 <col className="fm-col-actions" />
               </colgroup>
               <thead>
                 <tr>
-                  <th scope="col">文件名 / 相对路径</th>
-                  <th scope="col">类型</th>
-                  <th scope="col">文件大小</th>
-                  <th scope="col">导入时间</th>
+                  <th scope="col">{showQa ? '问题' : '文件名 / 相对路径'}</th>
+                  <th scope="col">{showQa ? '版本' : '类型'}</th>
+                  {!showQa && <th scope="col">文件大小</th>}
+                  <th scope="col">{showQa ? '更新时间' : '导入时间'}</th>
                   <th scope="col">检索状态</th>
                   <th scope="col">操作</th>
                 </tr>
@@ -516,7 +528,15 @@ export function FileManagement() {
               <tbody>
                 {!loading &&
                   !error &&
-                  visible.map((file) => (
+                  visible.map((file) => showQa ? (
+                    <QaListRow
+                      key={`${file.id}:${file.versionNo}`}
+                      file={file}
+                      onEdit={() => setOverlay({ kind: 'qa', file, question: '' })}
+                      onDetail={() => setOverlay({ kind: 'detail', file })}
+                      onDelete={(question) => setOverlay({ kind: 'delete', file, question })}
+                    />
+                  ) : (
                     <tr key={file.id}>
                       <td>
                         <div className="fm-file-cell">
@@ -540,7 +560,7 @@ export function FileManagement() {
                         </div>
                       </td>
                       <td>
-                        <span className="fm-type-tag">{isQaPair(file) ? '问答对' : file.type || '其他'}</span>
+                        <span className="fm-type-tag">{file.type || '其他'}</span>
                       </td>
                       <td className="fm-cell-muted" title="后端暂未提供文件大小">
                         {formatSize(file.size)}
@@ -551,14 +571,6 @@ export function FileManagement() {
                       </td>
                       <td>
                         <div className="fm-row-actions">
-                          {isQaPair(file) && <>
-                            <button
-                              className="fm-text-button"
-                              aria-label={`编辑问答对 ${fileName(file.path)}`}
-                              onClick={() => setOverlay({ kind: 'qa', file, question: '' })}
-                            >编辑</button>
-                            <span aria-hidden="true" />
-                          </>}
                           <button
                             className="fm-text-button"
                             aria-label={`查看 ${fileName(file.path)} 详情`}
@@ -601,41 +613,41 @@ export function FileManagement() {
             </div>
           ) : loading ? (
             <div className="fm-empty" role="status">
-              <h3>正在读取文件…</h3>
+              <h3>正在读取{itemLabel}…</h3>
               <p>请稍候，正在连接本地后端。</p>
             </div>
           ) : (
             visible.length === 0 && (
               <div className="fm-empty">
                 <span className="fm-empty-icon">
-                  <Icon name={currentFiles.length ? 'search' : 'folder'} size={32} />
+                  <Icon name={currentItems.length ? 'search' : 'folder'} size={32} />
                 </span>
                 <h3>
                   {!kb
                     ? '先创建一个知识库'
-                    : currentFiles.length
-                      ? '没有找到匹配的文件'
-                      : '从第一份资料开始'}
+                    : currentItems.length
+                      ? `没有找到匹配的${itemLabel}`
+                      : showQa ? '还没有问答对' : '从第一份资料开始'}
                 </h3>
                 <p>
                   {!kb
-                    ? '创建知识库后，即可上传并保存你的资料。'
-                    : currentFiles.length
-                      ? '试试其他关键词，或清除筛选条件。'
-                      : '添加 MD、TXT、DOCX、XLSX 或文本型 PDF 文件，开始整理这个知识库。'}
+                    ? `创建知识库后，即可${showQa ? '录入问答对' : '上传并保存你的资料'}。`
+                    : currentItems.length
+                      ? '试试清除筛选条件。'
+                      : showQa ? '录入的问题和答案会参与当前知识库检索。' : '添加 MD、TXT、DOCX、XLSX 或文本型 PDF 文件，开始整理这个知识库。'}
                 </p>
-                <button
-                  className={`fm-button ${currentFiles.length ? '' : 'fm-primary'}`}
+                {(!kb || currentItems.length > 0 || !showQa) && <button
+                  className={`fm-button ${currentItems.length ? '' : 'fm-primary'}`}
                   onClick={
                     !kb
                       ? () => setOverlay({ kind: 'create' })
-                      : currentFiles.length
+                      : currentItems.length
                         ? clearFilters
                         : () => setOverlay({ kind: 'import' })
                   }
                 >
-                  {!kb ? '新建知识库' : currentFiles.length ? '清除筛选' : '添加文件'}
-                </button>
+                  {!kb ? '新建知识库' : currentItems.length ? '清除筛选' : '添加文件'}
+                </button>}
               </div>
             )
           )}
@@ -646,8 +658,8 @@ export function FileManagement() {
                 : error
                   ? '数据读取失败'
                   : hasFilters
-                    ? `找到 ${filtered.length} 个文件 · 共 ${currentFiles.length} 个`
-                    : `共 ${currentFiles.length} 个文件`}
+                    ? `找到 ${filtered.length} 个${itemLabel} · 共 ${currentItems.length} 个`
+                    : `共 ${currentItems.length} 个${itemLabel}`}
               {!loading && !error && filtered.length > 0 && (
                 <span className="fm-footer-range">
                   显示 {(currentPage - 1) * PAGE_SIZE + 1}–
@@ -655,7 +667,7 @@ export function FileManagement() {
                 </span>
               )}
             </span>
-            <nav className="fm-pagination" aria-label="文件列表分页">
+            <nav className="fm-pagination" aria-label={`${itemLabel}列表分页`}>
               <button
                 className="fm-page-arrow"
                 aria-label="上一页"
@@ -681,7 +693,7 @@ export function FileManagement() {
             </nav>
           </footer>
         </section>
-        <p className="fm-bottom-note" hidden={review}>
+        <p className="fm-bottom-note" hidden={view !== 'files'}>
           <Icon name="info" size={14} />
           可检索表示当前版本已有文本块；原件大小可在文件详情中查看。
         </p>
@@ -718,7 +730,7 @@ export function FileManagement() {
         <ImportDialog
           kbId={kbId}
           kbName={kb.name}
-          existing={currentFiles}
+          existing={currentDocuments}
           onClose={close}
           onImported={afterImport}
         />
@@ -726,6 +738,7 @@ export function FileManagement() {
       {overlay?.kind === 'delete' && (
         <DeleteDialog
           file={overlay.file}
+          question={overlay.question}
           onClose={close}
           onDeleted={() => afterDelete(overlay.file)}
         />

@@ -116,6 +116,9 @@ try {
   const entry = await api.getQaPair(qaFile, controller.signal)
   assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/qa-pairs/qa%2Fdoc')
   assert.deepEqual(entry, { question: qa.question, answer: qa.answer, versionNo: 2 })
+  assert.deepEqual(await api.getQaPair(qaFile, controller.signal, 2), entry)
+  assert.equal(sent.path, '/api/knowledge-bases/kb%2Fa/qa-pairs/qa%2Fdoc?version_no=2')
+  await assert.rejects(api.getQaPair(qaFile, controller.signal, 1), /数据格式异常/)
 
   for (const status of ['updated', 'unchanged']) {
     globalThis.fetch = async (path, options) => {

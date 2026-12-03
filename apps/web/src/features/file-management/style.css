@@ -120,9 +120,16 @@ a {
 .fm-main > [hidden] {
   display: none;
 }
-.fm-workspace-actions {
+.fm-management-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  margin: 16px 0 20px;
+}
+.fm-management-nav .fm-button[aria-pressed='true'] {
+  color: #245fc5;
+  background: #edf4ff;
+  border-color: #c5d8fa;
 }
 .fm-eyebrow {
   color: #8091aa;
@@ -472,6 +479,17 @@ a {
 }
 .fm-table tbody tr:hover {
   background: #fbfdff;
+}
+.fm-qa-question {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #2b3c54;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 .fm-file-cell {
   display: flex;

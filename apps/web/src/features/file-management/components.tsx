@@ -111,6 +111,7 @@ export function Modal({
       const target = [
         opener,
         document.getElementById('add-files'),
+        document.getElementById('add-qa'),
         document.querySelector<HTMLElement>('.fm-create-button:not(:disabled)'),
       ].find((element) => element?.isConnected && !element.matches(':disabled'))
       target?.focus()

@@ -218,9 +218,11 @@ function qaPairPath(file: FileRecord) {
   return `${BASE_PATH}/${encodeURIComponent(file.kbId)}/qa-pairs/${encodeURIComponent(file.id)}`
 }
 
-export async function getQaPair(file: FileRecord, signal: AbortSignal): Promise<QaPair> {
-  const data = await request(qaPairPath(file), { signal, notFound: QA_NOT_FOUND })
+export async function getQaPair(file: FileRecord, signal: AbortSignal, version?: number): Promise<QaPair> {
+  const query = version === undefined ? '' : `?version_no=${version}`
+  const data = await request(`${qaPairPath(file)}${query}`, { signal, notFound: QA_NOT_FOUND })
   if (!isObject(data) || data.document_id !== file.id || !positiveInteger(data.version_no) ||
+    (version !== undefined && data.version_no !== version) ||
     typeof data.question !== 'string' || typeof data.answer !== 'string') throw new ApiError(BAD_RESPONSE)
   return { question: data.question, answer: data.answer, versionNo: data.version_no }
 }
