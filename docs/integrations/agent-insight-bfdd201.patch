@@ -1,0 +1,27 @@
+diff --git a/src/app/(main)/layout.tsx b/src/app/(main)/layout.tsx
+--- a/src/app/(main)/layout.tsx
++++ b/src/app/(main)/layout.tsx
+@@ -3,2 +3,3 @@
++import Script from 'next/script';
+ import { AppSidebar } from '@/components/shell/AppSidebar';
+ import { useSidebar } from '@/lib/client/sidebar-context';
+@@ -6,2 +7,4 @@
+ export default function MainLayout({ children }: { children: React.ReactNode }) {
++    const embedUrl = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_EMBED_URL?.trim();
++    const knowledgeBaseId = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_KB_ID?.trim();
+     const { isCollapsed } = useSidebar();
+@@ -21,6 +24,14 @@
+             }}>
+                 {children}
+             </main>
++            {embedUrl && knowledgeBaseId && (
++                <Script
++                    id="knowledge-assistant-loader"
++                    src={embedUrl}
++                    strategy="afterInteractive"
++                    data-kb-id={knowledgeBaseId}
++                />
++            )}
+         </div>
+     );
+ }
