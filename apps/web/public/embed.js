@@ -3,6 +3,9 @@
 
   var script = document.currentScript;
   if (!script || !script.src) return;
+  var mountInParent = script.dataset.mountInParent === 'true';
+  var container = mountInParent ? script.parentElement : null;
+  if (mountInParent && !container) return;
   var widgetUrl = new URL('widget.html', script.src);
   var widgetOrigin = widgetUrl.origin;
   var hostOrigin = window.location.origin;
@@ -13,6 +16,7 @@
   if (kbId) widgetUrl.searchParams.set('kbId', kbId);
 
   function mount() {
+    if (container && (!script.isConnected || script.parentElement !== container)) return;
     if (document.getElementById('knowledge-assistant-embed')) return;
     var host = document.createElement('div');
     host.id = 'knowledge-assistant-embed';
@@ -34,6 +38,18 @@
     frame.src = widgetUrl.href;
     frame.allowTransparency = 'true';
     shadow.append(style, frame);
+    var pageObserver;
+    function sendPage() {
+      var page = container.dataset.knowledgePage;
+      frame.contentWindow.postMessage({
+        type: 'knowledge-assistant:page',
+        page: page === 'trace' || page === 'experiments' ? page : 'general'
+      }, widgetOrigin);
+    }
+    if (container && 'knowledgePage' in container.dataset) {
+      pageObserver = new MutationObserver(sendPage);
+      pageObserver.observe(container, { attributes: true, attributeFilter: ['data-knowledge-page'] });
+    }
     function receiveMessage(event) {
       if (event.origin !== widgetOrigin || event.source !== frame.contentWindow) return;
       var data = event.data;
@@ -41,16 +57,19 @@
       host.toggleAttribute('data-open', data.open);
       host.style.setProperty('width', data.open ? 'min(380px, calc(100vw - 32px))' : '64px', 'important');
       host.style.setProperty('height', data.open ? 'min(600px, calc(100vh - 32px))' : '64px', 'important');
+      if (pageObserver) sendPage();
     }
     window.addEventListener('message', receiveMessage);
     host.addEventListener('knowledge-assistant:dispose', function () {
       window.removeEventListener('message', receiveMessage);
+      if (pageObserver) pageObserver.disconnect();
       host.remove();
     }, { once: true });
     frame.addEventListener('load', function () {
       frame.contentWindow.postMessage({ type: 'knowledge-assistant:state', open: false }, widgetOrigin);
+      if (pageObserver) sendPage();
     });
-    document.body.appendChild(host);
+    (container || document.body).appendChild(host);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });

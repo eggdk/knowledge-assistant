@@ -7,21 +7,30 @@ import { putAnswerFeedback } from './feedback-api'
 import type { Feedback } from './feedback-api'
 import { loadConversation, saveConversation } from './conversation'
 import type { Reply, Source } from './conversation'
+import { isPageContext, pageLabels } from './page-context'
+import type { PageContext } from './page-context'
 import './style.css'
 
 type IconName = 'chat' | 'close' | 'spark' | 'send' | 'book'
 type FinalAnswer = {
   answer: string
-  answer_status: 'generated' | 'insufficient_evidence'
+  answer_status: Exclude<Reply['status'], 'not_generated'>
   citations: Source[]
-  answer_id?: string
+  answer_id?: string | null
 }
 
-async function postQuestion(path: string, question: string, history: string[], signal: AbortSignal): Promise<Response> {
+const answerLabels: Record<Reply['status'], string> = {
+  generated: '千问生成的回答',
+  not_generated: '尚未生成答案',
+  insufficient_evidence: '资料不足',
+  needs_clarification: '需要确认场景',
+}
+
+async function postQuestion(path: string, body: string, signal: AbortSignal): Promise<Response> {
   return fetch(path, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question, history }),
+    body,
     signal,
   })
 }
@@ -63,26 +72,27 @@ async function readAnswerStream(response: Response, onDelta: (text: string) => v
   }
 }
 
-async function ask(question: string, history: string[], onDelta: (text: string) => void, signal: AbortSignal): Promise<Reply> {
+async function ask(question: string, history: string[], pageContext: PageContext | undefined, onDelta: (text: string) => void, signal: AbortSignal): Promise<Reply> {
   const path = `/api/knowledge-bases/${encodeURIComponent(kbId!)}`
-  const answerResponse = await postQuestion(`${path}/answers/stream`, question, history, signal)
+  const body = JSON.stringify({ question, history, page_context: pageContext })
+  const answerResponse = await postQuestion(`${path}/answers/stream`, body, signal)
   if (answerResponse.ok) {
     const data = await readAnswerStream(answerResponse, onDelta)
     return {
-      question, answer: data.answer, status: data.answer_status, sources: data.citations,
+      question, pageContext, answer: data.answer, status: data.answer_status, sources: data.citations,
       answerId: typeof data.answer_id === 'string' && data.answer_id.trim() ? data.answer_id : undefined,
     }
   }
   if (answerResponse.status !== 503) throw new Error(await readError(answerResponse))
 
   // The model key may be absent during local development. Retrieval still works.
-  const retrievalResponse = await postQuestion(`${path}/questions`, question, history, signal)
+  const retrievalResponse = await postQuestion(`${path}/questions`, body, signal)
   if (!retrievalResponse.ok) throw new Error(await readError(retrievalResponse))
-  const data = await retrievalResponse.json() as { matches: Source[] }
+  const data = await retrievalResponse.json() as { matches: Source[]; answer: string | null; answer_status: 'not_generated' | 'needs_clarification' }
   return {
-    question,
-    answer: data.matches.length ? '尚未生成答案。以下是知识库中检索到的相关原文：' : '尚未生成答案，也没有找到相关原文。',
-    status: 'not_generated',
+    question, pageContext,
+    answer: data.answer ?? (data.matches.length ? '尚未生成答案。以下是知识库中检索到的相关原文：' : '尚未生成答案，也没有找到相关原文。'),
+    status: data.answer_status ?? 'not_generated',
     sources: data.matches,
   }
 }
@@ -128,7 +138,7 @@ function WelcomeState() {
   </div>
 }
 
-function Composer({ busy, onSend }: { busy: boolean; onSend: (question: string) => void }) {
+function Composer({ busy, onSend, pageContext }: { busy: boolean; onSend: (question: string) => void; pageContext?: PageContext }) {
   const [draft, setDraft] = useState('')
   function submit() {
     const question = draft.trim()
@@ -138,6 +148,7 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (question: string) 
   }
   return <div className="composer">
     <label htmlFor="question">你的问题</label>
+    {pageContext && <p className="preview-note" role="status">当前页面提示：{pageLabels[pageContext]}</p>}
     <div className="input-box">
       <textarea id="question" rows={2} maxLength={1000} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => {
         if (event.key === 'Enter' && event.ctrlKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit() }
@@ -148,11 +159,12 @@ function Composer({ busy, onSend }: { busy: boolean; onSend: (question: string) 
   </div>
 }
 
-function ChatPanel({ closeButtonRef, onClose, replies, storageError, onReply, onFeedback, onReset }: {
+function ChatPanel({ closeButtonRef, onClose, replies, storageError, pageContext, onReply, onFeedback, onReset }: {
   closeButtonRef: Ref<HTMLButtonElement>
   onClose: () => void
   replies: Reply[]
   storageError: boolean
+  pageContext?: PageContext
   onReply: (reply: Reply) => void
   onFeedback: (answerId: string, feedback: Feedback) => Promise<boolean>
   onReset: () => void
@@ -172,8 +184,12 @@ function ChatPanel({ closeButtonRef, onClose, replies, storageError, onReply, on
     setPending({ question, answer: '' })
     setError('')
     try {
-      const history = replies.slice(-3).map((reply) => reply.question)
-      const reply = await ask(question, history, (text) => {
+      const history: string[] = []
+      for (const reply of replies.slice(-3).reverse()) {
+        if (reply.pageContext !== pageContext) break
+        history.unshift(reply.question)
+      }
+      const reply = await ask(question, history, pageContext, (text) => {
         if (!controller.signal.aborted) setPending((previous) => previous && { ...previous, answer: previous.answer + text })
       }, controller.signal)
       if (!controller.signal.aborted) onReply(reply)
@@ -198,7 +214,7 @@ function ChatPanel({ closeButtonRef, onClose, replies, storageError, onReply, on
       {replies.map((reply, index) => <div className="exchange" key={index}>
         <p className="question-bubble">{reply.question}</p>
         <div className="answer-bubble">
-          <span className="answer-status">{reply.status === 'generated' ? '千问生成的回答' : reply.status === 'not_generated' ? '尚未生成答案' : '资料不足'}</span>
+          <span className="answer-status">{answerLabels[reply.status]}</span>
           <p>{reply.answer}</p>
           {reply.sources.length > 0 && <details className="sources" open={reply.status === 'not_generated'}>
             <summary>查看引用原文（{reply.sources.length}）</summary>
@@ -225,12 +241,13 @@ function ChatPanel({ closeButtonRef, onClose, replies, storageError, onReply, on
       {error && <p className="response-error" role="alert">{error}</p>}
       {storageError && <p className="response-notice">浏览器无法保存最新对话，刷新后可能丢失。</p>}
     </main>
-    <Composer busy={!!pending} onSend={send} />
+    <Composer busy={!!pending} onSend={send} pageContext={pageContext} />
   </section>
 }
 
 function App() {
   const [open, setOpen] = useState(false)
+  const [pageContext, setPageContext] = useState<PageContext>()
   const [replies, setReplies] = useState(() => loadConversation(storageKey))
   const [storageError, setStorageError] = useState(false)
   const [conversation, setConversation] = useState(0)
@@ -253,8 +270,12 @@ function App() {
     function receive(event: MessageEvent) {
       if (!hostOrigin || event.origin !== hostOrigin || event.source !== window.parent) return
       const data: unknown = event.data
-      if (!data || typeof data !== 'object' || !('type' in data) || data.type !== messageType || !('open' in data) || typeof data.open !== 'boolean') return
-      setOpen(data.open)
+      if (!data || typeof data !== 'object' || !('type' in data)) return
+      if (data.type === 'knowledge-assistant:page' && 'page' in data && isPageContext(data.page)) {
+        setPageContext(data.page)
+      } else if (data.type === messageType && 'open' in data && typeof data.open === 'boolean') {
+        setOpen(data.open)
+      }
     }
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
@@ -311,6 +332,7 @@ function App() {
       onClose={hide}
       replies={replies}
       storageError={storageError}
+      pageContext={pageContext}
       onReply={(reply) => setReplies((previous) => [...previous, reply])}
       onFeedback={submitFeedback}
       onReset={() => {

@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.answer_generation import GeneratedAnswer
 from app.config import get_database_path
+from app.import_service import import_directory
 from app.main import app
 
 
@@ -34,10 +35,58 @@ def _base_with_document(http: TestClient) -> str:
     return kb_id
 
 
+def test_page_context_round_trip(client, monkeypatch):
+    kb_id = client.post("/api/knowledge-bases", json={"name": "Agent Insight"}).json()["id"]
+    docs = Path(__file__).resolve().parents[3] / "evals" / "agent_insight" / "docs"
+    outcomes = import_directory(app.dependency_overrides[get_database_path](), kb_id, docs, retain_original=False)
+    assert outcomes and all(result.status != "failed" for result in outcomes)
+    base = f"/api/knowledge-bases/{kb_id}"
+    short = "超时了就是失败吗？"
+    trace_text = "超时只表示这段时间没有收到新数据"
+    experiment_text = "达到上限仍未结束时，本次 Trace 生成按超时失败处理"
+
+    def retrieve(question, **context):
+        response = client.post(f"{base}/questions", json={"question": question, **context})
+        assert response.status_code == 200
+        return response.json()
+
+    assert retrieve(short)["answer_status"] == "not_generated"
+    assert trace_text in retrieve(short, page_context="trace")["matches"][0]["content"]
+    assert any(experiment_text in hit["content"] for hit in retrieve(short, page_context="experiments")["matches"])
+    explicit = "实验生成 Trace 时超过 Agent 单次执行上限，是否按超时失败处理？"
+    assert experiment_text in retrieve(explicit, page_context="trace")["matches"][0]["content"]
+    health = "模型注册的手动健康检查连接测试超时在哪里改？"
+    assert retrieve(health, page_context="trace")["matches"] == retrieve(health)["matches"]
+    assert retrieve(short, page_context="general")["answer_status"] == "needs_clarification"
+    assert client.post(f"{base}/questions", json={"question": short, "page_context": "/trace/abc"}).status_code == 422
+
+    monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
+    payload = {"question": short, "page_context": "general"}
+    answer = client.post(f"{base}/answers", json=payload).json()
+    assert answer["answer_status"] == "needs_clarification" and answer["answer_id"] is None
+    clarification = client.post(f"{base}/answers/stream", json=payload)
+    assert '"answer_status": "needs_clarification"' in clarification.text
+
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "mocked")
+
+    async def generate(question, hits, *, history, topic):
+        assert question == short and history == []
+        assert topic == "实验生成 Trace 时的 Agent 执行上限"
+        evidence = next((index, hit) for index, hit in enumerate(hits, 1) if experiment_text in hit.chunk.content)
+        index, hit = evidence
+        yield GeneratedAnswer("按超时失败处理。", "generated", [hit], [f"S{index}"])
+
+    monkeypatch.setattr("app.api_routes.stream_answer", generate)
+    response = client.post(f"{base}/answers/stream", json={**payload, "page_context": "experiments"})
+    assert response.status_code == 200
+    assert '"answer_status": "generated"' in response.text and experiment_text in response.text
+
+
 def test_answer_returns_model_text_and_current_source(client, monkeypatch) -> None:
     kb_id = _base_with_document(client)
 
-    def fake_generation(question, hits, *, history):
+    def fake_generation(question, hits, *, history, topic):
+        assert topic is None
         assert question == "Trace 在哪里看？"
         assert history == []
         assert len(hits) == 1
@@ -87,7 +136,8 @@ def test_broad_question_delivers_experiment_entry_to_model_without_rewriting_que
     )
     assert upload.json()["failed"] == 0
 
-    def fake_generation(question, hits, *, history):
+    def fake_generation(question, hits, *, history, topic):
+        assert topic is None
         assert question == "Agent Insight 如何管理实验？"
         label, hit = next(
             (f"S{index}", hit) for index, hit in enumerate(hits, start=1)

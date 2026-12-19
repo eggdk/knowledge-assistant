@@ -1,0 +1,10 @@
+[
+  {"id": "A01", "question": "同一条 Trace 两次加入已有评测数据集，系统按哪个字段去重？", "source": "datasets.md", "answer_text": "按 Trace 的 `taskId` 去重"},
+  {"id": "A02", "question": "实验的 JSON 配置导入限制文件大小和嵌套深度吗？分别是多少？", "source": "experiments.md", "answer_text": "限制为 256 KiB、32 层"},
+  {"id": "A03", "question": "普通单组实验完成且非监听时，同基线趋势最多展示多少次实验？", "source": "experiments.md", "answer_text": "最多 50 次同基线趋势"},
+  {"id": "A04", "question": "从链路追踪列表导入 Trace Bundle，有多大的文件上限和多少个执行节点的上限？", "source": "view-traces.md", "answer_text": "导入上限为 50 MB、500 个执行节点"},
+  {"id": "A05", "question": "已经注册的模型手动做健康检查时，使用哪里的超时配置？", "source": "model-registry.md", "answer_text": "手动健康检查使用该模型保存的超时值"},
+  {"id": "A06", "question": "链路追踪能把我保存的筛选条件同步到钉钉群吗？具体怎么设置？", "source": null, "answer_text": null},
+  {"id": "A07", "question": "评测数据集能定时从企业 LDAP 通讯录同步成员吗？请给出配置入口。", "source": null, "answer_text": null},
+  {"id": "A08", "question": "Agent Insight 的实验趋势图有定时导出成 PPT 的设置吗？默认什么时候导出？", "source": null, "answer_text": null}
+]

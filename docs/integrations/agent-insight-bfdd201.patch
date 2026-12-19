@@ -1,27 +1,39 @@
 diff --git a/src/app/(main)/layout.tsx b/src/app/(main)/layout.tsx
+index ed90b62..de6d8db 100644
 --- a/src/app/(main)/layout.tsx
 +++ b/src/app/(main)/layout.tsx
-@@ -3,2 +3,3 @@
-+import Script from 'next/script';
+@@ -3,2 +3,5 @@
  import { AppSidebar } from '@/components/shell/AppSidebar';
++import { usePathname } from 'next/navigation';
++import { useEffect, useRef } from 'react';
++import { useAuth } from '@/lib/auth/auth-context';
  import { useSidebar } from '@/lib/client/sidebar-context';
-@@ -6,2 +7,4 @@
+@@ -6,2 +9,24 @@ import { useSidebar } from '@/lib/client/sidebar-context';
  export default function MainLayout({ children }: { children: React.ReactNode }) {
-+    const embedUrl = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_EMBED_URL?.trim();
-+    const knowledgeBaseId = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_KB_ID?.trim();
++    const { user, authReady } = useAuth();
++    const assistantRoot = useRef<HTMLDivElement>(null);
++    const section = usePathname()?.split('/')[1];
++    const assistantPage = section === 'trace' || section === 'experiments' ? section : 'general';
++
++    useEffect(() => {
++        const container = assistantRoot.current;
++        const embedUrl = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_EMBED_URL?.trim();
++        const knowledgeBaseId = process.env.NEXT_PUBLIC_KNOWLEDGE_ASSISTANT_KB_ID?.trim();
++        if (!authReady || !user || !container || !embedUrl || !knowledgeBaseId) return;
++
++        const script = document.createElement('script');
++        script.src = embedUrl;
++        script.dataset.kbId = knowledgeBaseId;
++        script.dataset.mountInParent = 'true';
++        container.appendChild(script);
++        return () => {
++            script.remove();
++            container.querySelector('#knowledge-assistant-embed')
++                ?.dispatchEvent(new Event('knowledge-assistant:dispose'));
++        };
++    }, [authReady, user]);
      const { isCollapsed } = useSidebar();
-@@ -21,6 +24,14 @@
-             }}>
-                 {children}
+@@ -23,2 +48,3 @@ export default function MainLayout({ children }: { children: React.ReactNode })
              </main>
-+            {embedUrl && knowledgeBaseId && (
-+                <Script
-+                    id="knowledge-assistant-loader"
-+                    src={embedUrl}
-+                    strategy="afterInteractive"
-+                    data-kb-id={knowledgeBaseId}
-+                />
-+            )}
++            <div ref={assistantRoot} data-knowledge-page={assistantPage} />
          </div>
-     );
- }

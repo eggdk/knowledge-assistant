@@ -1,5 +1,7 @@
 import type { FeedbackState } from './answer-feedback'
 import type { Feedback } from './feedback-api'
+import { isPageContext } from './page-context'
+import type { PageContext } from './page-context'
 
 export type Source = {
   label?: string
@@ -12,7 +14,8 @@ export type Source = {
 export type Reply = {
   question: string
   answer: string
-  status: 'generated' | 'not_generated' | 'insufficient_evidence'
+  status: 'generated' | 'not_generated' | 'insufficient_evidence' | 'needs_clarification'
+  pageContext?: PageContext
   sources: Source[]
   answerId?: string
   feedback?: FeedbackState
@@ -43,7 +46,8 @@ function isStoredReply(value: unknown): value is StoredReply {
   return isObject(value) &&
     typeof value.question === 'string' &&
     typeof value.answer === 'string' &&
-    (value.status === 'generated' || value.status === 'not_generated' || value.status === 'insufficient_evidence') &&
+    (value.status === 'generated' || value.status === 'not_generated' || value.status === 'insufficient_evidence' || value.status === 'needs_clarification') &&
+    (value.pageContext === undefined || isPageContext(value.pageContext)) &&
     Array.isArray(value.sources) && value.sources.every(isStoredSource) &&
     (value.answerId === undefined || typeof value.answerId === 'string') &&
     (value.feedback === undefined || isStoredFeedback(value.feedback))

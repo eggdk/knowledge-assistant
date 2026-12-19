@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 from urllib.parse import quote
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -23,7 +23,12 @@ from app.answer_generation import (
     stream_answer,
 )
 from app.config import get_database_path
-from app.answer_records import list_answer_records, save_answer, set_feedback
+from app.answer_impact import CitationInspector, evidence_snapshot, impact_priority
+from app.answer_records import count_answer_records, list_answer_records, save_answer, set_feedback
+from app.answer_revalidations import (
+    RevalidationConflict, knowledge_revision, latest_review_counts, list_revalidations,
+    load_impact_summary, review_revalidation, save_impact_summary, save_revalidation,
+)
 from app.knowledge_store import (
     create_knowledge_base,
     delete_document,
@@ -36,7 +41,8 @@ from app.knowledge_store import (
     list_knowledge_bases,
     validate_relative_path,
 )
-from app.retrieval import SearchHit, search_knowledge_base
+from app.page_context import CLARIFICATION, PageContext, retrieve_for_page
+from app.retrieval import SearchHit
 from app.text_parser import DocumentParseError
 
 
@@ -129,15 +135,19 @@ def _save_qa_pair(
 @router.post("/{kb_id}/qa-pairs", response_model=QAPairView, status_code=201)
 def create_qa_pair(
     kb_id: str, request: QAPairRequest,
+    background_tasks: BackgroundTasks,
     database_path: Annotated[Path, Depends(get_database_path)],
 ) -> QAPairView:
     _require_knowledge_base(database_path, kb_id)
-    return _save_qa_pair(database_path, kb_id, f"qa/{uuid4().hex}.txt", request)
+    result = _save_qa_pair(database_path, kb_id, f"qa/{uuid4().hex}.txt", request)
+    background_tasks.add_task(_refresh_impact_after_change, database_path, kb_id)
+    return result
 
 
 @router.put("/{kb_id}/qa-pairs/{document_id}", response_model=QAPairView)
 def update_qa_pair(
     kb_id: str, document_id: str, request: UpdateQAPairRequest,
+    background_tasks: BackgroundTasks,
     database_path: Annotated[Path, Depends(get_database_path)],
 ) -> QAPairView:
     document = _require_document(database_path, kb_id, document_id)
@@ -145,7 +155,10 @@ def update_qa_pair(
     if not (relative_path.startswith("qa/") and relative_path.endswith(".txt")):
         raise HTTPException(status_code=422, detail="This document is not a QA-pair entry")
     try:
-        return _save_qa_pair(database_path, kb_id, relative_path, request, document_id, request.expected_version_no)
+        result = _save_qa_pair(database_path, kb_id, relative_path, request, document_id, request.expected_version_no)
+        if result.status != "unchanged":
+            background_tasks.add_task(_refresh_impact_after_change, database_path, kb_id)
+        return result
     except DocumentVersionConflict as exc:
         raise HTTPException(status_code=409, detail={
             "message": str(exc), "current_version_no": exc.current_version_no,
@@ -192,6 +205,7 @@ _FOLLOW_UP = re.compile(r"刚才|前面提到|上面提到|上述|它|这个|那
 class QuestionWithHistory(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     history: list[HistoryQuestion] = Field(default_factory=list, max_length=3)
+    page_context: PageContext | None = None
 
 
 class AskQuestionRequest(QuestionWithHistory):
@@ -212,7 +226,7 @@ class SourceMatchView(BaseModel):
 class AskQuestionResponse(BaseModel):
     question: str
     answer: str | None = None
-    answer_status: Literal["not_generated"] = "not_generated"
+    answer_status: Literal["not_generated", "needs_clarification"] = "not_generated"
     matches: list[SourceMatchView]
 
 
@@ -225,10 +239,10 @@ class CitationView(SourceMatchView):
 
 
 class GenerateAnswerResponse(BaseModel):
-    answer_id: str
+    answer_id: str | None
     question: str
     answer: str
-    answer_status: Literal["generated", "insufficient_evidence"]
+    answer_status: Literal["generated", "insufficient_evidence", "needs_clarification"]
     model: str | None
     citations: list[CitationView]
 
@@ -247,6 +261,77 @@ class AnswerRecordView(BaseModel):
     rating: Literal["helpful", "unhelpful"] | None
     comment: str | None
     feedback_updated_at: str | None
+
+
+class CitationChangeView(BaseModel):
+    relative_path: str
+    old_version: int
+    current_version: int | None
+    reason: Literal["citation_changed", "document_removed"]
+    old_content: str
+
+
+class RevalidationSummary(BaseModel):
+    review_id: str
+    review_status: Literal["pending", "approved", "rejected"]
+    review_comment: str | None
+    created_at: str
+    reviewed_at: str | None
+    is_current: bool
+
+
+class AnswerImpactView(BaseModel):
+    record: AnswerRecordView
+    status: Literal["needs_review", "same_evidence", "unknown"]
+    reasons: list[Literal["citation_changed", "document_removed", "retrieval_changed", "new_evidence", "legacy_snapshot_missing"]]
+    citation_changes: list[CitationChangeView]
+    page_context: PageContext | None
+    current_matches: list[SourceMatchView]
+    latest_revalidation: RevalidationSummary | None = None
+    priority: Literal["high", "medium", "none", "unknown"]
+
+
+class AnswerReplayResult(BaseModel):
+    old_response: GenerateAnswerResponse
+    new_response: GenerateAnswerResponse
+    page_context: PageContext | None
+    context_available: bool
+    usage: dict[str, int] | None = None
+
+
+class AnswerReplayView(AnswerReplayResult, RevalidationSummary):
+    pass
+
+
+class RevalidationDecision(BaseModel):
+    decision: Literal["approved", "rejected"]
+    comment: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+
+
+class ImpactSummaryView(BaseModel):
+    knowledge_revision: str
+    total: int
+    counts: dict[str, int]
+    current_review_counts: dict[str, int]
+    scanned_at: str
+
+
+class BatchRevalidationRequest(BaseModel):
+    answer_ids: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]] = Field(min_length=1, max_length=20)
+    reuse_current: bool = True
+
+
+class BatchRevalidationItem(BaseModel):
+    answer_id: str
+    status: Literal["generated", "reused", "failed"]
+    result: AnswerReplayView | None = None
+    error_code: int | None = None
+    error: str | None = None
+
+
+class BatchRevalidationResponse(BaseModel):
+    items: list[BatchRevalidationItem]
+    usage: dict[str, int]
 
 
 @router.put("/{kb_id}/answers/{answer_id}/feedback", status_code=204, response_class=Response)
@@ -269,6 +354,210 @@ def get_answer_records(
 ) -> list[dict]:
     _require_knowledge_base(database_path, kb_id)
     return list_answer_records(database_path, kb_id, needs_review=needs_review, limit=limit, offset=offset)
+
+
+def _replay_input(database_path: Path, kb_id: str, record: dict):
+    snapshot = record["retrieval_snapshot"]
+    page = snapshot["page_context"] if snapshot else None
+    limit = snapshot["limit"] if snapshot else 5
+    question = record["question"]
+    query, history = _resolve_follow_up(question, record["history"])
+    hits, topic, clarify = retrieve_for_page(database_path, kb_id, question, query, page, limit)
+    return page, hits, topic, history, clarify
+
+
+@router.get("/{kb_id}/answer-impact", response_model=list[AnswerImpactView])
+def inspect_answer_impact(
+    kb_id: str, database_path: Annotated[Path, Depends(get_database_path)],
+    limit: Annotated[int, Query(ge=1, le=20)] = 10,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[AnswerImpactView]:
+    """Check a page of historical answers against current documents and retrieval."""
+    _require_knowledge_base(database_path, kb_id)
+    revision = knowledge_revision(database_path, kb_id)
+    inspector = CitationInspector(database_path, kb_id)
+    records = list_answer_records(database_path, kb_id, needs_review=False, limit=limit, offset=offset)
+    results = []
+    for record in records:
+        snapshot = record["retrieval_snapshot"]
+        changes = inspector.changes(record["response"]["citations"])
+        reasons = list(dict.fromkeys(change["reason"] for change in changes))
+        page, hits, topic, _, clarify = _replay_input(database_path, kb_id, record)
+        current_evidence = evidence_snapshot(hits)
+        topic_changed = False
+        if snapshot is None:
+            status = "needs_review" if changes else "unknown"
+            reasons.append("legacy_snapshot_missing")
+        else:
+            topic_changed = topic != snapshot["topic"] or clarify
+            changed = (current_evidence != snapshot["matches"]
+                       or topic_changed)
+            if changed:
+                reasons.append("retrieval_changed")
+                if (record["response"]["answer_status"] == "insufficient_evidence"
+                        and any(item not in snapshot["matches"] for item in current_evidence)):
+                    reasons.append("new_evidence")
+            status = "needs_review" if reasons else "same_evidence"
+        revalidations = list_revalidations(database_path, kb_id, record["answer_id"], limit=1, offset=0)
+        results.append(AnswerImpactView(
+            record=AnswerRecordView.model_validate(record), status=status, reasons=reasons,
+            citation_changes=[CitationChangeView.model_validate(change) for change in changes],
+            page_context=page, current_matches=[_source_match(hit) for hit in hits],
+            latest_revalidation=RevalidationSummary.model_validate(revalidations[0]) if revalidations else None,
+            priority=impact_priority(reasons, record["response"]["citations"],
+                                     snapshot["matches"] if snapshot else [], current_evidence,
+                                     topic_changed=topic_changed),
+        ))
+    if not inspector.ensure_current() or knowledge_revision(database_path, kb_id) != revision:
+        raise HTTPException(status_code=409, detail="Knowledge base changed during inspection; retry")
+    return results
+
+
+@router.get("/{kb_id}/answer-impact/summary", response_model=ImpactSummaryView)
+def summarize_answer_impact(kb_id: str, database_path: Annotated[Path, Depends(get_database_path)]) -> ImpactSummaryView:
+    """Scan all historical answers with no model calls, including unreviewed pages."""
+    _require_knowledge_base(database_path, kb_id)
+    revision = knowledge_revision(database_path, kb_id)
+    total = count_answer_records(database_path, kb_id)
+    cached = load_impact_summary(database_path, kb_id, revision, total)
+    if cached:
+        counts, scanned_at = cached
+    else:
+        counts = {name: 0 for name in ("high", "medium", "none", "unknown")}
+        offset = 0
+        while offset < total:
+            items = inspect_answer_impact(kb_id, database_path, limit=20, offset=offset)
+            for item in items:
+                counts[item.priority] += 1
+            offset += len(items)
+            if len(items) < 20:
+                break
+        if offset != total:
+            raise HTTPException(status_code=409, detail="Answer history changed during inspection; retry")
+        try:
+            scanned_at = save_impact_summary(database_path, kb_id, revision, total, counts)
+        except RevalidationConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+    review_counts = latest_review_counts(database_path, kb_id, revision)
+    if knowledge_revision(database_path, kb_id) != revision or count_answer_records(database_path, kb_id) != total:
+        raise HTTPException(status_code=409, detail="Knowledge base changed during inspection; retry")
+    return ImpactSummaryView(knowledge_revision=revision, total=total, counts=counts,
+                             current_review_counts=review_counts, scanned_at=scanned_at)
+
+
+def _refresh_impact_after_change(database_path: Path, kb_id: str) -> None:
+    """Precompute the new revision after a mutation; summary GET also repairs missed scans."""
+    try:
+        if count_answer_records(database_path, kb_id):
+            summarize_answer_impact(kb_id, database_path)
+    except HTTPException as exc:
+        logger.info("impact scan deferred kb=%s status=%s", kb_id, exc.status_code)
+    except Exception:
+        logger.exception("impact scan failed kb=%s", kb_id)
+
+
+@router.post("/{kb_id}/answers/{answer_id}/revalidate", response_model=AnswerReplayView)
+def revalidate_answer(
+    kb_id: str, answer_id: str, database_path: Annotated[Path, Depends(get_database_path)],
+) -> AnswerReplayView:
+    """Generate and retain a candidate against current evidence for human review."""
+    return _run_revalidation(kb_id, answer_id, database_path)
+
+
+def _run_revalidation(kb_id: str, answer_id: str, database_path: Path,
+                      expected_revision: str | None = None) -> AnswerReplayView:
+    _require_knowledge_base(database_path, kb_id)
+    records = list_answer_records(database_path, kb_id, needs_review=False, limit=1, offset=0, answer_id=answer_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Answer not found in this knowledge base")
+    record = records[0]
+    question = record["question"]
+    revision = knowledge_revision(database_path, kb_id)
+    if expected_revision is not None and revision != expected_revision:
+        raise HTTPException(status_code=409, detail="Knowledge base changed during batch; retry")
+    inspector = CitationInspector(database_path, kb_id)
+    page, hits, topic, history, clarify = _replay_input(database_path, kb_id, record)
+    usage = None
+    if clarify:
+        preview = _clarification_view(question)
+    else:
+        try:
+            result = generate_answer(question, hits, history=history, topic=topic)
+        except ModelNotConfigured as exc:
+            raise HTTPException(status_code=503, detail="Model API key is not configured") from exc
+        except ModelAnswerError as exc:
+            raise HTTPException(status_code=502, detail="Model could not produce a valid answer") from exc
+        preview = _generated_view(question, result, bool(hits))
+        usage = result.usage
+    if not inspector.ensure_current():
+        raise HTTPException(status_code=409, detail="Knowledge base changed during replay; retry")
+    replay = AnswerReplayResult(
+        old_response=GenerateAnswerResponse.model_validate(record["response"]),
+        new_response=preview, page_context=page,
+        context_available=record["retrieval_snapshot"] is not None, usage=usage,
+    )
+    try:
+        saved = save_revalidation(database_path, kb_id, answer_id, revision, replay.model_dump())
+    except RevalidationConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return AnswerReplayView.model_validate(saved)
+
+
+@router.post("/{kb_id}/answer-revalidations/batch", response_model=BatchRevalidationResponse)
+def batch_revalidate_answers(kb_id: str, request: BatchRevalidationRequest,
+                             database_path: Annotated[Path, Depends(get_database_path)]) -> BatchRevalidationResponse:
+    """Run only explicitly selected cases, reusing a current result on retry."""
+    _require_knowledge_base(database_path, kb_id)
+    if len(set(request.answer_ids)) != len(request.answer_ids):
+        raise HTTPException(status_code=422, detail="Duplicate answer IDs")
+    revision = knowledge_revision(database_path, kb_id)
+    items = []
+    usage: dict[str, int] = {}
+    for answer_id in request.answer_ids:
+        try:
+            if knowledge_revision(database_path, kb_id) != revision:
+                raise HTTPException(status_code=409, detail="Knowledge base changed during batch; retry")
+            existing = list_revalidations(database_path, kb_id, answer_id, limit=1, offset=0)
+            if request.reuse_current and existing and existing[0]["is_current"] and existing[0]["review_status"] != "rejected":
+                if knowledge_revision(database_path, kb_id) != revision:
+                    raise HTTPException(status_code=409, detail="Knowledge base changed during batch; retry")
+                result = AnswerReplayView.model_validate(existing[0])
+                items.append(BatchRevalidationItem(answer_id=answer_id, status="reused", result=result))
+                continue
+            result = _run_revalidation(kb_id, answer_id, database_path, expected_revision=revision)
+            for key, value in (result.usage or {}).items():
+                usage[key] = usage.get(key, 0) + value
+            items.append(BatchRevalidationItem(answer_id=answer_id, status="generated", result=result))
+        except HTTPException as exc:
+            items.append(BatchRevalidationItem(answer_id=answer_id, status="failed", error_code=exc.status_code, error=str(exc.detail)))
+    return BatchRevalidationResponse(items=items, usage=usage)
+
+
+@router.get("/{kb_id}/answers/{answer_id}/revalidations", response_model=list[AnswerReplayView])
+def get_revalidations(
+    kb_id: str, answer_id: str, database_path: Annotated[Path, Depends(get_database_path)],
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[dict]:
+    _require_knowledge_base(database_path, kb_id)
+    if not list_answer_records(database_path, kb_id, needs_review=False, limit=1, offset=0, answer_id=answer_id):
+        raise HTTPException(status_code=404, detail="Answer not found in this knowledge base")
+    return list_revalidations(database_path, kb_id, answer_id, limit=limit, offset=offset)
+
+
+@router.put("/{kb_id}/answers/{answer_id}/revalidations/{review_id}/review", response_model=AnswerReplayView)
+def put_revalidation_review(
+    kb_id: str, answer_id: str, review_id: str, request: RevalidationDecision,
+    database_path: Annotated[Path, Depends(get_database_path)],
+) -> dict:
+    _require_knowledge_base(database_path, kb_id)
+    try:
+        result = review_revalidation(database_path, kb_id, answer_id, review_id, request.decision, request.comment)
+    except RevalidationConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if result is None:
+        raise HTTPException(status_code=404, detail="Revalidation not found for this answer")
+    return result
 
 
 def _require_knowledge_base(database_path: Path, kb_id: str) -> None:
@@ -371,12 +660,14 @@ def download_document(
 def remove_document(
     kb_id: str,
     document_id: str,
+    background_tasks: BackgroundTasks,
     database_path: Annotated[Path, Depends(get_database_path)],
 ) -> Response:
     """Remove a document from the list and retrieval, preserving its history."""
     _require_knowledge_base(database_path, kb_id)
     if not delete_document(database_path, kb_id, document_id):
         raise HTTPException(status_code=404, detail="Document not found in this knowledge base")
+    background_tasks.add_task(_refresh_impact_after_change, database_path, kb_id)
     return Response(status_code=204)
 
 
@@ -393,7 +684,9 @@ def ask_question(
         raise HTTPException(status_code=422, detail="Question must not be blank")
 
     query, _ = _resolve_follow_up(question, request.history)
-    hits = search_knowledge_base(database_path, kb_id, query, limit=request.limit)
+    hits, _, clarify = retrieve_for_page(database_path, kb_id, question, query, request.page_context, request.limit)
+    if clarify:
+        return AskQuestionResponse(question=question, answer=CLARIFICATION, answer_status="needs_clarification", matches=[])
     logger.info("retrieval kb=%s matches=%d", kb_id, len(hits))
     return AskQuestionResponse(
         question=question,
@@ -427,9 +720,11 @@ def answer_question(
         raise HTTPException(status_code=422, detail="Question must not be blank")
 
     query, context = _resolve_follow_up(question, request.history)
-    hits = search_knowledge_base(database_path, kb_id, query, limit=request.limit)
+    hits, topic, clarify = retrieve_for_page(database_path, kb_id, question, query, request.page_context, request.limit)
+    if clarify:
+        return _clarification_view(question)
     try:
-        result = generate_answer(question, hits, history=context)
+        result = generate_answer(question, hits, history=context, topic=topic)
     except ModelNotConfigured as exc:
         logger.warning("answer kb=%s matches=%d model_key=missing", kb_id, len(hits))
         raise HTTPException(status_code=503, detail="Model API key is not configured") from exc
@@ -445,25 +740,38 @@ def answer_question(
         len(result.citation_ids),
     )
 
-    return _answer_view(database_path, kb_id, question, request.history, result, bool(hits))
+    return _answer_view(database_path, kb_id, question, request, result, hits, topic)
+
+
+def _clarification_view(question: str) -> GenerateAnswerResponse:
+    return GenerateAnswerResponse(
+        answer_id=None, question=question, answer=CLARIFICATION,
+        answer_status="needs_clarification", model=None, citations=[],
+    )
+
+
+def _generated_view(question: str, result: GeneratedAnswer, has_matches: bool) -> GenerateAnswerResponse:
+    return GenerateAnswerResponse(
+        answer_id=None, question=question, answer=result.answer, answer_status=result.status,
+        model=MODEL_NAME if has_matches else None,
+        citations=[
+            CitationView(label=label, **_source_match(hit).model_dump())
+            for label, hit in zip(result.citation_ids, result.cited_hits, strict=True)
+        ],
+    )
 
 
 def _answer_view(
-    database_path: Path, kb_id: str, question: str, history: list[str],
-    result: GeneratedAnswer, has_matches: bool,
+    database_path: Path, kb_id: str, question: str, request: GenerateAnswerRequest,
+    result: GeneratedAnswer, hits: list[SearchHit], topic: str | None,
 ) -> GenerateAnswerResponse:
-    response = {
-        "question": question,
-        "answer": result.answer,
-        "answer_status": result.status,
-        "model": MODEL_NAME if has_matches else None,
-        "citations": [
-            CitationView(label=label, **_source_match(hit).model_dump()).model_dump()
-            for label, hit in zip(result.citation_ids, result.cited_hits, strict=True)
-        ],
-    }
-    answer_id = save_answer(database_path, kb_id, question, history, response)
-    return GenerateAnswerResponse(answer_id=answer_id, **response)
+    view = _generated_view(question, result, bool(hits))
+    answer_id = save_answer(
+        database_path, kb_id, question, request.history, view.model_dump(exclude={"answer_id"}),
+        retrieval_snapshot={"page_context": request.page_context, "limit": request.limit,
+                            "topic": topic, "matches": evidence_snapshot(hits)},
+    )
+    return view.model_copy(update={"answer_id": answer_id})
 
 
 def _event(event: str, data: dict) -> str:
@@ -486,7 +794,7 @@ def stream_answer_question(
     if not question:
         raise HTTPException(status_code=422, detail="Question must not be blank")
     query, context = _resolve_follow_up(question, request.history)
-    hits = search_knowledge_base(database_path, kb_id, query, limit=request.limit)
+    hits, topic, clarify = retrieve_for_page(database_path, kb_id, question, query, request.page_context, request.limit)
     if hits:
         try:
             require_model_key()
@@ -494,13 +802,16 @@ def stream_answer_question(
             raise HTTPException(status_code=503, detail="Model API key is not configured") from exc
 
     async def events():
+        if clarify:
+            yield _event("final", _clarification_view(question).model_dump())
+            return
         try:
-            async with aclosing(stream_answer(question, hits, history=context)) as output:
+            async with aclosing(stream_answer(question, hits, history=context, topic=topic)) as output:
                 async for part in output:
                     if isinstance(part, str):
                         yield _event("delta", {"text": part})
                     else:
-                        view = _answer_view(database_path, kb_id, question, request.history, part, bool(hits))
+                        view = _answer_view(database_path, kb_id, question, request, part, hits, topic)
                         logger.info("answer stream kb=%s status=%s citations=%d", kb_id, part.status, len(part.cited_hits))
                         yield _event("final", view.model_dump())
         except (ModelAnswerError, ModelNotConfigured):
@@ -516,6 +827,7 @@ def stream_answer_question(
 @router.post("/{kb_id}/documents/import", response_model=BatchUploadResponse)
 def upload_documents(
     kb_id: str,
+    background_tasks: BackgroundTasks,
     files: Annotated[
         list[UploadFile],
         File(
@@ -612,6 +924,8 @@ def upload_documents(
                 )
             )
 
+    if any(outcome.status in {"created", "updated"} for outcome in outcomes):
+        background_tasks.add_task(_refresh_impact_after_change, database_path, kb_id)
     return BatchUploadResponse(
         files=outcomes,
         failed=sum(outcome.status == "failed" for outcome in outcomes),

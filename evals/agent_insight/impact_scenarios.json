@@ -1,0 +1,43 @@
+[
+  {
+    "id": "pagination", "path": "view-traces.md", "expected_impact": true,
+    "before": "# 链路追踪分页\nTrace 列表每页显示 20 条记录。", "after": "# 链路追踪分页\nTrace 列表每页显示 50 条记录。", "old_answer": "每页 20 条。", "page_context": "trace",
+    "questions": ["链路追踪分页每页有多少条记录？", "Trace 列表一页显示几条？", "Trace 分页的默认记录数是多少？", "链路追踪列表每页显示多少条？", "查看 Trace 列表时一页能看到多少记录？"]
+  },
+  {
+    "id": "execution_limit", "path": "experiments.md", "expected_impact": true,
+    "before": "# 实验执行上限\n实验中 Agent 单次执行超时上限为 600 秒。", "after": "# 实验执行上限\n实验中 Agent 单次执行超时上限为 1200 秒。", "old_answer": "600 秒。", "page_context": "experiments",
+    "questions": ["实验中 Agent 执行超时上限是多少？", "实验单次运行最多允许多少秒？", "实验的 Agent 执行时间限制是什么？", "实验 Agent 超时上限是多少秒？", "单次实验允许 Agent 执行多久？"]
+  },
+  {
+    "id": "removed", "path": "retention.md", "expected_impact": true,
+    "before": "# 日志保留\n运行日志保留期限为 7 天。", "after": null, "old_answer": "7 天。",
+    "questions": ["运行日志保留多少天？", "日志的保留期限是多久？", "运行日志会保存几天？", "日志保留规则是什么？", "运行日志存储期限是多少？"]
+  },
+  {
+    "id": "unrelated_edit", "path": "datasets.md", "expected_impact": false,
+    "before": "# 评测数据集导入\n评测数据集支持 CSV 和 JSON 格式。\n\n# 备注\n标签颜色为蓝色。", "after": "# 评测数据集导入\n评测数据集支持 CSV 和 JSON 格式。\n\n# 备注\n标签颜色为绿色。", "old_answer": "CSV 和 JSON。",
+    "questions": ["评测数据集支持哪些导入格式？", "评测数据集能导入 CSV 吗？", "评测数据集的导入文件类型有哪些？", "JSON 能作为评测数据集导入格式吗？", "导入评测数据集支持什么格式？"]
+  },
+  {
+    "id": "moved", "path": "model-registry.md", "expected_impact": false,
+    "before": "# 模型注册\n模型注册连接测试默认超时 60 秒。\n\n# 备注\n管理员可调整页面显示。", "after": "# 备注\n管理员可调整页面显示。\n\n# 模型注册\n模型注册连接测试默认超时 60 秒。", "old_answer": "60 秒。",
+    "questions": ["模型注册连接测试默认超时多久？", "模型注册测试连接超时时间是多少秒？", "模型注册的连接测试默认时限？", "模型连接测试超时默认值是什么？", "模型注册连接测试超时是多少？"]
+  },
+  {
+    "id": "untouched", "path": "export.md", "expected_impact": false,
+    "before": "# 结果导出\n评测结果导出为 XLSX 文件。", "after": "# 结果导出\n评测结果导出为 XLSX 文件。", "old_answer": "XLSX。",
+    "questions": ["评测结果导出文件是什么格式？", "评测结果能导出 XLSX 吗？", "结果导出是哪种文件？", "如何识别评测结果的导出格式？", "评测结果导出支持什么文件类型？"]
+  },
+  {
+    "id": "new_evidence", "path": "notifications.md", "expected_impact": true,
+    "before": null, "after": "# 订阅提醒\n实验结束提醒支持邮箱订阅。", "old_answer": null,
+    "questions": ["实验结束提醒支持邮箱订阅吗？", "能邮箱订阅实验结束提醒吗？", "订阅提醒支持什么渠道？", "实验结束后能通过邮箱提醒吗？", "邮箱订阅提醒的功能是什么？"]
+  },
+  {
+    "id": "new_conflict", "path": "sync.md", "expected_impact": true,
+    "before": "# 同步间隔\n知识同步默认间隔为 15 分钟。", "after": "# 同步间隔\n知识同步默认间隔为 15 分钟。", "old_answer": "15 分钟。",
+    "addition": {"path": "sync-override.md", "content": "# 同步间隔\n知识同步默认间隔为 30 分钟。"},
+    "questions": ["知识同步默认间隔是多少分钟？", "知识同步频率是什么？", "默认多久同步一次知识？", "知识同步间隔默认值是多少？", "知识同步是不是间隔15分钟？"]
+  }
+]

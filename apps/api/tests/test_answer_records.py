@@ -28,7 +28,7 @@ def test_final_snapshots_feedback_retries_review_filter_and_isolation(client, mo
     base = f"/api/knowledge-bases/{kb_id}"
     http.post(base + "/documents/import", files={"files": ("trace.txt", b"Trace guide")})
 
-    def generate(question, hits, *, history):
+    def generate(question, hits, *, history, topic):
         return GeneratedAnswer("查看 Trace。", "generated", hits, ["S1"])
 
     monkeypatch.setattr("app.api_routes.generate_answer", generate)
@@ -72,7 +72,7 @@ def test_unanswered_stream_is_recorded_but_failed_preview_is_not(client, monkeyp
     assert final == records[0]["response"]
     assert final["answer_status"] == "insufficient_evidence"
 
-    async def failing_stream(question, hits, *, history):
+    async def failing_stream(question, hits, *, history, topic):
         yield "半截预览"
         raise ModelAnswerError("upstream disconnected")
 

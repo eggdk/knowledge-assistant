@@ -85,6 +85,30 @@ CREATE TABLE IF NOT EXISTS answer_records (
 );
 CREATE INDEX IF NOT EXISTS idx_answers_kb_created
     ON answer_records(kb_id, created_at, id);
+CREATE TABLE IF NOT EXISTS answer_retrieval_snapshots (
+    answer_id TEXT PRIMARY KEY REFERENCES answer_records(id),
+    context_json TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS answer_revalidations (
+    id TEXT PRIMARY KEY,
+    answer_id TEXT NOT NULL REFERENCES answer_records(id),
+    knowledge_revision TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    review_status TEXT NOT NULL CHECK(review_status IN ('pending', 'approved', 'rejected')),
+    review_comment TEXT,
+    created_at TEXT NOT NULL,
+    reviewed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_revalidation_answer_created
+    ON answer_revalidations(answer_id, created_at, id);
+CREATE TABLE IF NOT EXISTS answer_impact_summaries (
+    kb_id TEXT PRIMARY KEY REFERENCES knowledge_bases(id),
+    knowledge_revision TEXT NOT NULL,
+    answer_count INTEGER NOT NULL,
+    scan_version TEXT NOT NULL,
+    counts_json TEXT NOT NULL,
+    scanned_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS answer_feedback (
     answer_id TEXT PRIMARY KEY REFERENCES answer_records(id),
     rating TEXT NOT NULL CHECK(rating IN ('helpful', 'unhelpful')),

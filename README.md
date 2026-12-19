@@ -6,6 +6,7 @@ BUAA course project: an embeddable knowledge-base Q&A assistant.
 
 - [启动和使用前端](apps/web/README.md#本地使用)包含前后端启动命令，以及从导入资料到提问和提交反馈的步骤。
 - [查看反馈与记录](apps/web/README.md#记录在哪里)说明「待补充问题」入口、完整回答记录的查询方式和本地存储位置。
+- [动态知识核验实施与前端对接](docs/创新功能实施与前端对接说明.md)包含历史回答影响检测、风险分级、后台扫描、批量核验、审核接口和对照实验。
 
 New to this repository? Start with the Chinese
 [project architecture map](docs/learning/00-project-architecture.md), then follow the
