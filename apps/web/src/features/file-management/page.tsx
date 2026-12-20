@@ -7,19 +7,21 @@ import { DetailDialog } from './detail-dialog'
 import { QaDialog } from './qa-dialog'
 import { QaListRow } from './qa-list-row'
 import { ReviewPanel } from './review-panel'
+import { ImpactPanel } from './impact-panel'
 import { FILE_FORMATS, fileName, formatSize, formatTime, isQaPair, PAGE_SIZE } from './model'
 import type { FileRecord, FileStatus, FileType, KnowledgeBase } from './types'
 
 type Overlay =
   | { kind: 'create' | 'import' }
-  | { kind: 'detail'; file: FileRecord }
+  | { kind: 'detail'; file: FileRecord; version?: number }
   | { kind: 'delete'; file: FileRecord; question?: string }
-  | { kind: 'qa'; question: string; file?: FileRecord }
+  | { kind: 'qa'; question: string; answer?: string; file?: FileRecord }
   | null
 const views = [
   { id: 'files', label: '上传文件' },
   { id: 'qa', label: '问答对' },
   { id: 'review', label: '待补充问题' },
+  { id: 'impact', label: '历史回答核验' },
 ] as const
 const message = (error: unknown) =>
   error instanceof Error ? error.message : '操作失败，请稍后重试。'
@@ -123,6 +125,7 @@ export function FileManagement() {
   const [loadedKbId, setLoadedKbId] = useState('')
   const [baseRefresh, setBaseRefresh] = useState(0)
   const [fileRefresh, setFileRefresh] = useState(0)
+  const [impactRefresh, setImpactRefresh] = useState(0)
   const [search, setSearch] = useState('')
   const [type, setType] = useState<FileType | ''>('')
   const [status, setStatus] = useState<FileStatus | ''>('')
@@ -190,6 +193,7 @@ export function FileManagement() {
   const kb = bases.find((base) => base.id === kbId)
   const showQa = view === 'qa'
   const review = view === 'review'
+  const impact = view === 'impact'
   const itemLabel = showQa ? '问答对' : '文件'
   const currentDocuments = files.filter((file) => file.kbId === kbId)
   const currentItems = currentDocuments.filter((file) => isQaPair(file.path) === showQa)
@@ -253,6 +257,7 @@ export function FileManagement() {
     } catch {
       setNotice(`${saved}。问答对列表刷新失败，请手动刷新。`)
     }
+    if (impact) setImpactRefresh(value => value + 1)
     close()
   }
 
@@ -344,7 +349,7 @@ export function FileManagement() {
               setBaseRefresh((value) => value + 1)
             }}
           >
-            {review ? '刷新知识库' : '刷新列表'}
+            {review || impact ? '刷新知识库' : '刷新列表'}
           </button>
           <div className="fm-workspace-divider" />
           <div className="fm-workspace-description">
@@ -357,8 +362,9 @@ export function FileManagement() {
             <button
               className="fm-button"
               key={id}
+              data-view={id}
               aria-pressed={view === id}
-              disabled={id === 'review' && !canManage && !review}
+              disabled={(id === 'review' || id === 'impact') && !canManage && id !== view}
               onClick={() => {
                 if (view === id) return
                 setView(id)
@@ -384,6 +390,15 @@ export function FileManagement() {
             key={kb.id}
             kbId={kb.id}
             onRecord={(question) => setOverlay({ kind: 'qa', question })}
+          />
+        )}
+        {impact && kb && canManage && (
+          <ImpactPanel
+            key={`${kb.id}:${impactRefresh}`}
+            kbId={kb.id}
+            files={currentDocuments}
+            onVersion={(file, version) => setOverlay({ kind: 'detail', file, version })}
+            onRecord={(question, answer) => setOverlay({ kind: 'qa', question, answer })}
           />
         )}
         <section className="fm-stats" aria-label="知识库文件统计" hidden={view !== 'files'}>
@@ -422,7 +437,7 @@ export function FileManagement() {
             </div>
           ))}
         </section>
-        <section className="fm-list-card" aria-labelledby="file-list-heading" aria-busy={loading} hidden={review}>
+        <section className="fm-list-card" aria-labelledby="file-list-heading" aria-busy={loading} hidden={review || impact}>
           <div className="fm-list-heading">
             <h2 id="file-list-heading">
               {showQa ? '全部问答对' : '全部文件'} <span>{loading || error ? '—' : currentItems.length}</span>
@@ -744,7 +759,7 @@ export function FileManagement() {
         />
       )}
       {overlay?.kind === 'detail' && (
-        <DetailDialog file={overlay.file} kbName={kb?.name || overlay.file.kbId} onClose={close} />
+        <DetailDialog file={overlay.file} initialVersion={overlay.version} kbName={kb?.name || overlay.file.kbId} onClose={close} />
       )}
       {overlay?.kind === 'qa' && kb && (
         <QaDialog
@@ -752,6 +767,7 @@ export function FileManagement() {
           kbName={kb.name}
           file={overlay.file}
           initialQuestion={overlay.question}
+          initialAnswer={overlay.answer}
           onClose={close}
           onSaved={afterQaSaved}
           onRefresh={() => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 
 type IconName =
@@ -8,6 +8,7 @@ type IconName =
   | 'alert'
   | 'plus'
   | 'search'
+  | 'refresh'
   | 'close'
   | 'arrow'
   | 'upload'
@@ -48,6 +49,7 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
         <path d="m16 16 4 4" />
       </>
     ),
+    refresh: <path d="M20 10a8 8 0 0 0-14-3L3 10m0-5v5h5m-4 4a8 8 0 0 0 14 3l3-3m0 5v-5h-5" />,
     close: <path d="m6 6 12 12M18 6 6 18" />,
     arrow: <path d="m9 5-7 7 7 7M2 12h20" />,
     upload: (
@@ -99,6 +101,7 @@ export function Modal({
   busy?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const id = useId()
   const close = useRef(onClose)
   close.current = onClose
   useEffect(() => {
@@ -110,6 +113,7 @@ export function Modal({
       dialog.close()
       const target = [
         opener,
+        document.querySelector<HTMLElement>('.fm-management-nav button[aria-pressed="true"][data-view="impact"]'),
         document.getElementById('add-files'),
         document.getElementById('add-qa'),
         document.querySelector<HTMLElement>('.fm-create-button:not(:disabled)'),
@@ -121,8 +125,8 @@ export function Modal({
     <dialog
       ref={ref}
       className={`fm-dialog${side ? ' fm-drawer' : ''}${wide ? ' fm-dialog-wide' : ''}`}
-      aria-labelledby="fm-dialog-title"
-      aria-describedby={description ? 'fm-dialog-description' : undefined}
+      aria-labelledby={id + '-title'}
+      aria-describedby={description ? id + '-description' : undefined}
       onCancel={(event) => {
         // File pickers also emit a bubbling cancel event; only Esc on the dialog closes it.
         if (event.target === event.currentTarget) {
@@ -158,8 +162,8 @@ export function Modal({
       <div className="fm-dialog-inner">
         <header className="fm-dialog-header">
           <div>
-            <h2 id="fm-dialog-title">{title}</h2>
-            {description && <p id="fm-dialog-description">{description}</p>}
+            <h2 id={id + '-title'}>{title}</h2>
+            {description && <p id={id + '-description'}>{description}</p>}
           </div>
           <button
             className="fm-icon-button"

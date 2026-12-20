@@ -1,8 +1,8 @@
 import { fileName, fileType } from './model'
 import type { DocumentDetail, FileRecord, ImportCandidate, ImportResult, KnowledgeBase, QaFields, QaPair, QaUpdate, ReviewRecord } from './types'
 
-const BASE_PATH = '/api/knowledge-bases'
-const BAD_RESPONSE = '后端返回的数据格式异常，请刷新列表核对实际结果后再操作。'
+export const BASE_PATH = '/api/knowledge-bases'
+export const BAD_RESPONSE = '后端返回的数据格式异常，请刷新列表核对实际结果后再操作。'
 
 export class ApiError extends Error {
   constructor(
@@ -14,19 +14,20 @@ export class ApiError extends Error {
   }
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 type RequestOptions = RequestInit & {
+  timeoutMs?: number
   responseType?: 'json' | 'empty' | 'download'
   notFound?: string
 }
 
-async function request(path: string, options: RequestOptions = {}): Promise<unknown> {
-  const { responseType = 'json', notFound = '知识库不存在，请刷新知识库列表。', ...init } = options
+export async function request(path: string, options: RequestOptions = {}): Promise<unknown> {
+  const { responseType = 'json', notFound = '知识库不存在，请刷新知识库列表。', timeoutMs = 60_000, ...init } = options
   const timeout = new AbortController()
-  const timer = window.setTimeout(() => timeout.abort(), 60_000)
+  const timer = window.setTimeout(() => timeout.abort(), timeoutMs)
   const signal = options.signal ? AbortSignal.any([options.signal, timeout.signal]) : timeout.signal
   try {
     const response = await fetch(path, { ...init, signal })
@@ -149,7 +150,7 @@ function documentPath(kbId: string, documentId: string) {
   return `${BASE_PATH}/${encodeURIComponent(kbId)}/documents/${encodeURIComponent(documentId)}`
 }
 
-function positiveInteger(value: unknown): value is number {
+export function positiveInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
 

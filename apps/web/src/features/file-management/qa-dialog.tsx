@@ -3,19 +3,18 @@ import { ApiError, createQaPair, getConflictVersion, getQaPair, updateQaPair } f
 import { Modal } from './components'
 import type { FileRecord, QaPair } from './types'
 
-const emptyFields = { question: '', answer: '' }
-
-export function QaDialog({ kbId, kbName, initialQuestion, file, onSaved, onClose, onRefresh, onViewText }: {
+export function QaDialog({ kbId, kbName, initialQuestion, initialAnswer = '', file, onSaved, onClose, onRefresh, onViewText }: {
   kbId: string
   kbName: string
   initialQuestion: string
+  initialAnswer?: string
   file?: FileRecord
   onSaved: (searchable: boolean, status: 'created' | 'updated' | 'unchanged') => Promise<void>
   onClose: () => void
   onRefresh: () => void
   onViewText: (file: FileRecord) => void
 }) {
-  const [fields, setFields] = useState({ ...emptyFields, question: initialQuestion })
+  const [fields, setFields] = useState({ question: initialQuestion, answer: initialAnswer })
   const [version, setVersion] = useState<number | null>(null)
   const [latest, setLatest] = useState<QaPair | null>(null)
   const [blocked, setBlocked] = useState<'conflict' | 'missing' | 'legacy' | null>(null)
@@ -103,6 +102,7 @@ export function QaDialog({ kbId, kbName, initialQuestion, file, onSaved, onClose
         }
       }}>
         <div className="fm-dialog-body fm-qa-fields">
+          {initialAnswer && <p className="fm-inline-note">已填入核验通过的候选答案。请核对内容并整理引用标记，保存后才会新增问答对。</p>}
           {version !== null && <p className="fm-help" role="status">编辑基于 v{version}</p>}
           {ready && <div>
             <label className="fm-field-label" htmlFor="qa-question">问题</label>

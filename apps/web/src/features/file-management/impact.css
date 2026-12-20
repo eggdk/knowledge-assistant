@@ -1,0 +1,276 @@
+.fm-impact-stats {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.fm-impact-stats .fm-stat {
+  align-items: center;
+  padding: 16px 20px;
+  gap: 14px;
+}
+.fm-impact-stats .fm-stat-icon {
+  margin: 0;
+  flex-shrink: 0;
+}
+.fm-impact-stats .fm-stat strong {
+  margin: 1px 0 0;
+  font-size: 25px;
+}
+.fm-stat-red,
+.fm-impact-high,
+.fm-impact-rejected {
+  background: #fff0ef;
+  color: #b74640;
+}
+.fm-stat-gray,
+.fm-impact-unknown,
+.fm-impact-not_reviewed {
+  background: #f0f3f8;
+  color: #61738e;
+}
+.fm-impact-approved,
+.fm-impact-none {
+  color: #24775f;
+  background: #eaf7f1;
+}
+.fm-impact-medium,
+.fm-impact-stale {
+  color: #925b0b;
+  background: #fff5e3;
+}
+.fm-impact-pending {
+  color: #255fb9;
+  background: #ecf3ff;
+}
+.fm-impact-tools,
+.fm-impact-counts,
+.fm-impact-toolbar,
+.fm-impact-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #566a86;
+}
+.fm-impact-tools {
+  gap: 18px;
+}
+.fm-impact-counts {
+  gap: 20px;
+  margin-top: 9px;
+}
+.fm-impact-counts b {
+  font-weight: 600;
+  color: #2b405e;
+  margin-left: 2px;
+}
+.fm-impact-line {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.fm-impact-tools > span,
+.fm-impact-muted,
+.fm-impact-sub {
+  color: #647792;
+  font-size: 12px;
+}
+.fm-impact-sub {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+.fm-impact input[type='checkbox'],
+.fm-impact-batch input {
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+  margin: 0 7px 0 0;
+  accent-color: #2b6be8;
+  cursor: pointer;
+}
+.fm-impact-checked,
+.fm-impact-table tbody tr.fm-impact-checked:hover {
+  background: #f3f8ff;
+}
+.fm-impact-table .fm-filename {
+  font-size: 13px;
+  font-weight: 600;
+}
+.fm-impact-table .fm-path {
+  color: #72829a;
+  font-size: 12px;
+}
+.fm-impact-reasons {
+  color: #5d708a;
+  line-height: 1.7;
+}
+.fm-impact-table .fm-time {
+  color: #657792;
+}
+.fm-impact .fm-pagination select {
+  background: #fff;
+  border: 1px solid #dce3ed;
+  border-radius: 5px;
+  padding: 4px 6px;
+  color: #566a86;
+  margin-right: 8px;
+}
+.fm-impact .fm-status,
+.fm-impact-detail .fm-status,
+.fm-impact-batch .fm-status {
+  font-size: 11px;
+}
+.fm-dialog:has(.fm-impact-detail, .fm-impact-experiment) {
+  width: 1040px;
+}
+.fm-impact-detail,
+.fm-impact-batch,
+.fm-impact-experiment {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.fm-impact-detail .fm-impact-line > .fm-impact-muted,
+.fm-impact-cost {
+  margin-left: auto;
+}
+.fm-impact-question {
+  font-size: 17px;
+  margin: 10px 0 8px;
+  color: #213856;
+  white-space: pre-wrap;
+}
+.fm-impact-toolbar {
+  padding: 12px 0 16px;
+  flex-wrap: wrap;
+}
+.fm-impact-toolbar select {
+  max-width: 330px;
+  text-overflow: ellipsis;
+}
+.fm-impact-cost {
+  color: #83612e;
+}
+.fm-impact-warning {
+  color: #855516;
+  background: #fff6e7;
+  padding: 10px 14px;
+  font-size: 12px;
+  border-radius: 6px;
+  margin: 0 0 12px;
+}
+.fm-impact-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.fm-impact-column {
+  padding: 16px 18px;
+  border: 1px solid #dfe6f0;
+  border-radius: 9px;
+  background: #f9fbfe;
+}
+.fm-impact-column + .fm-impact-column {
+  border-color: #ccdef8;
+  background: #f5f9ff;
+}
+.fm-impact-column h3,
+.fm-impact-experiment h3 {
+  color: #2b405e;
+  font-size: 14px;
+  margin: 0;
+}
+.fm-impact-column > .fm-review-text {
+  font-size: 14px;
+  color: #213856;
+  margin: 12px 0 16px;
+}
+.fm-impact-sources {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e1e9f4;
+}
+.fm-impact-sources h4 {
+  margin: 0;
+  font-size: 12px;
+  color: #60718a;
+  font-weight: 500;
+}
+.fm-impact-sources details {
+  margin-top: 8px;
+}
+.fm-impact-sources summary {
+  line-height: 1.75;
+  font-size: 12px;
+}
+.fm-impact-change {
+  color: #b04738;
+  margin-left: 8px;
+}
+.fm-impact-sources .fm-review-citation {
+  background: white;
+  max-height: 38vh;
+  overflow: auto;
+}
+.fm-impact-result {
+  margin: 18px 0 12px;
+}
+.fm-impact-current {
+  padding: 12px 0;
+  border-top: 1px solid #edf1f7;
+  border-bottom: 1px solid #edf1f7;
+}
+.fm-impact-comment {
+  display: block;
+  margin-top: 14px;
+  color: #52637d;
+}
+.fm-impact-comment textarea {
+  display: block;
+  resize: vertical;
+  font: inherit;
+  margin-top: 7px;
+}
+.fm-impact-comment textarea:focus-visible,
+.fm-impact-detail summary:focus-visible {
+  outline: 2px solid #76a9f6;
+  outline-offset: 1px;
+}
+.fm-impact-footer {
+  align-items: center;
+}
+.fm-impact-footer > span {
+  margin-right: auto;
+}
+.fm-impact-batch-list {
+  padding-left: 20px;
+  margin-bottom: 0;
+}
+.fm-impact-batch-list li {
+  padding: 12px 0;
+  border-top: 1px solid #edf1f7;
+}
+.fm-impact-batch-list .fm-impact-line span:nth-child(2) {
+  flex: 1;
+  font-size: 13px;
+}
+.fm-impact-batch > label {
+  display: block;
+  margin-bottom: 12px;
+}
+.fm-impact-experiment .fm-table {
+  margin-top: 12px;
+}
+.fm-impact-experiment .fm-table td {
+  height: 40px;
+}
+.fm-impact-experiment .fm-table :is(td, th):first-child {
+  width: 29%;
+  padding-left: 12px;
+}
+.fm-impact-experiment p {
+  line-height: 1.8;
+  color: #5d708a;
+}
+.fm-impact-experiment p + h3 {
+  margin-top: 24px;
+}

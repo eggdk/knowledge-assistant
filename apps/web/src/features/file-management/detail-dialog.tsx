@@ -4,13 +4,14 @@ import { Icon, Modal, Status } from './components'
 import { fileName, fileTypeLabel, formatSize, formatTime } from './model'
 import type { DocumentDetail, FileRecord } from './types'
 
-export function DetailDialog({ file, kbName, onClose }: {
+export function DetailDialog({ file, kbName, initialVersion, onClose }: {
   file: FileRecord
   kbName: string
+  initialVersion?: number
   onClose: () => void
 }) {
-  const [version, setVersion] = useState<number | null>(null)
-  const [currentVersion, setCurrentVersion] = useState(file.versionNo)
+  const [version, setVersion] = useState<number | null>(initialVersion ?? null)
+  const [currentVersion, setCurrentVersion] = useState(Math.max(file.versionNo, initialVersion ?? 0))
   const [reload, setReload] = useState(0)
   const [detail, setDetail] = useState<DocumentDetail | null>(null)
   const [error, setError] = useState('')
@@ -77,6 +78,7 @@ export function DetailDialog({ file, kbName, onClose }: {
             setVersion(event.target.value ? Number(event.target.value) : null)
           }}>
             <option value="">当前版本（v{currentVersion}）</option>
+            {initialVersion === currentVersion && <option value={initialVersion}>引用版本（v{initialVersion}）</option>}
             {Array.from({ length: currentVersion - 1 }, (_, index) => currentVersion - index - 1)
               .map((number) => <option key={number} value={number}>v{number}</option>)}
           </select>
