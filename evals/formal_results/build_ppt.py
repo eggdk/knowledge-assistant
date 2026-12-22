@@ -1,4 +1,4 @@
-"""Build the tightened 12-minute defense deck (15 slides, minimal visual system).
+"""Build the tightened 12-minute defense deck (19 slides, minimal visual system).
 
 Design constraints from the course rubric:
 - consistent, uncluttered slides; screenshots and diagrams carry the visual weight;
@@ -29,7 +29,7 @@ OUT = DOCS / "答辩演示.pptx"
 
 SW, SH = 13.333, 7.5
 M = 0.76
-TOTAL = 15
+TOTAL = 19
 
 CN = "Microsoft YaHei"
 LAT = "Segoe UI"
@@ -358,10 +358,53 @@ add_text(s, 8.653, 6.04, 3.92, 0.25, "实拍：资料不足与反馈入口", 9.5
 notes(s, "回答是怎么来的？第一步，从知识库找最相关的 Top-5 原文。第二步，把这几段原文交给 qwen3.7-plus，要求只依据它们作答。第三步，回答里的引用编号必须来自这次检索，校验通过才流式返回。找不到依据或者资料不够，就明确回答资料不足，而不是编。")
 
 # =====================================================================
+# 07 · Retrieval scoring detail
+# =====================================================================
+s = new_slide()
+header(s, "06  /  检索细节", "先把证据找对：双路 BM25 + 场景消歧", 7)
+card(s, M, 1.55, 7.05, 4.60, WHITE, LINE, 0.055, 0.9)
+add_text(s, M + 0.28, 1.80, 6.4, 0.30, "两路独立打分，不调用向量模型", 16.8, BLUE_D, True)
+routes = [
+    ("01", "中文二元组通道", "相邻两字 + 英文词，捕捉精确术语和数字"),
+    ("02", "jieba 搜索词通道", "搜索词 + 英文词，保留更完整的语义单位"),
+]
+for i, (num, name, desc) in enumerate(routes):
+    y = 2.25 + i * 0.91
+    card(s, M + 0.26, y, 6.52, 0.73, BLUE_SOFT if i == 0 else TEAL_SOFT,
+         BLUE_BORDER if i == 0 else rgb("B7E8E0"), 0.12, 0.8)
+    add_text(s, M + 0.48, y + 0.13, 0.48, 0.30, num, 13, BLUE_D if i == 0 else TEAL, True, latin=LAT)
+    add_text(s, M + 1.04, y + 0.085, 5.45, 0.30, name, 14.6, INK, True)
+    add_text(s, M + 1.04, y + 0.39, 5.45, 0.24, desc, 10.9, MUTED)
+card(s, M + 0.26, 4.18, 6.52, 1.10, NAVY, NAVY, 0.12, 0.8)
+add_text(s, M + 0.48, 4.30, 6.05, 0.32, "score = BM25(二元组) + BM25(jieba)", 16.0, WHITE, True)
+add_text(s, M + 0.48, 4.77, 6.05, 0.28, "k1 = 1.2  ·  b = 0.75  ·  文档主标题命中 ×2.0", 11.4, rgb("A9C6FF"), True)
+add_text(s, M + 0.06, 5.70, 6.86, 0.28, "Top-5 截断，按分数 / 路径 / 块号稳定排序；原文与行号原样保留", 10.3, MUTED)
+
+RX = 8.05
+card(s, RX, 1.55, 4.54, 4.60, BLUE_SOFT, BLUE_BORDER, 0.055, 0.9)
+add_text(s, RX + 0.28, 1.80, 4.0, 0.30, "页面上下文，先判“超时”指什么", 15.8, BLUE_D, True)
+topic_rows = [
+    ("Trace 页", "优先 view-traces.md", WHITE),
+    ("实验页", "优先 experiments.md", WHITE),
+    ("短问句未说明场景", "先澄清：Trace 还是实验？", AMBER_SOFT),
+]
+for i, (label, desc, fill) in enumerate(topic_rows):
+    y = 2.30 + i * 0.73
+    card(s, RX + 0.24, y, 4.05, 0.58, fill, rgb("D7E3FA") if i < 2 else rgb("F0D9BD"), 0.12, 0.8)
+    add_text(s, RX + 0.42, y + 0.065, 1.74, 0.24, label, 11.8, INK, True)
+    add_text(s, RX + 0.42, y + 0.30, 3.66, 0.21, desc, 10.0, MUTED)
+add_text(s, RX + 0.28, 4.92, 4.02, 0.86,
+         "超时可能是 Trace 状态，也可能是实验执行上限；先定场景，其他文档仍保留为回退。",
+         11.3, MUTED, line_spacing=1.25)
+add_text(s, M, 6.31, 11.83, 0.30,
+         "检索分只用于排序，不是答案置信度；生成之后还要过引用校验。",
+         11.8, MUTED, align=PP_ALIGN.CENTER)
+
+# =====================================================================
 # 07 · Embedded plugin + real host
 # =====================================================================
 s = new_slide()
-header(s, "06  /  插件", "一行脚本，接入真实宿主", 7)
+header(s, "07  /  插件", "一行脚本，接入真实宿主", 8)
 plugin_lines = [
     ("01", "任意网页，一个悬浮入口"),
     ("02", "连续对话，记得最近 3 条提问"),
@@ -382,7 +425,7 @@ notes(s, "嵌入普通网站，只需要放一段 embed.js，并指定知识库 
 # 08 · Innovation workflow
 # =====================================================================
 s = new_slide()
-header(s, "07  /  创新", "旧回答，也会过时", 8)
+header(s, "08  /  创新", "旧回答，也会过时", 9)
 labels = ["留快照", "查变化", "排风险", "重核验", "人审核"]
 centers = [1.92 + i * 2.36 for i in range(5)]
 for i, (cx, label) in enumerate(zip(centers, labels)):
@@ -399,10 +442,46 @@ add_text(s, M + 0.26, 4.91, 11.32, 0.5,
 notes(s, "这是我们最有特色的创新：旧回答也会过时。每次回答留下问题和检索快照。文档更新后，先本地比较旧引用、当前正文和重新检索的候选，得到有原因、有风险等级的清单。这一步不调用模型。管理员选中后才点击重新核验，生成候选，再由人审核。我们把提问、证据、文档版本连成了一个可复核的闭环。")
 
 # =====================================================================
+# 10 · Impact detection algorithm
+# =====================================================================
+s = new_slide()
+header(s, "09  /  检测算法", "一次变更，怎样决定谁要重核验？", 10)
+algo_cols = [
+    (M, "A  引用级", BLUE, BLUE_SOFT, [
+        "先比 path + heading + content",
+        "找不到？在同章节全文里再查子串，允许分块边界漂移",
+        "仍找不到：citation_changed；文档消失：document_removed",
+    ]),
+    (4.73, "B  检索级", TEAL, TEAL_SOFT, [
+        "快照保存 page_context / topic / limit / matches",
+        "按原问题和页面重放，得到当前 Top-5",
+        "与旧快照比较 → retrieval_changed；旧拒答遇到实质新证据 → new_evidence",
+    ]),
+    (8.70, "C  定优先级", BLUE_D, BLUE_SOFT, [
+        "high：引用变化 / 删档 / 实质新证据 / 场景变化",
+        "medium：只是候选排序或无关文本变化",
+        "none：证据无变化；unknown：旧快照缺失",
+    ]),
+]
+for x, head, accent, tint, bullets in algo_cols:
+    card(s, x, 1.55, 3.80, 3.91, WHITE, LINE, 0.055, 0.9)
+    shape(s, MSO_SHAPE.RECTANGLE, x + 0.27, 1.82, 0.075, 0.32, accent)
+    add_text(s, x + 0.42, 1.78, 3.05, 0.36, head, 17.0, accent, True)
+    body = "\n\n".join("•  " + item for item in bullets)
+    add_text(s, x + 0.27, 2.34, 3.28, 2.86, body, 12.3, INK, line_spacing=1.26, space_after=2)
+card(s, M, 5.61, 11.83, 0.68, NAVY, NAVY, 0.12, 0.8)
+add_text(s, M + 0.22, 5.625, 11.38, 0.64,
+         "new_evidence v2：新文档，或同一新候选命中 ≥2 个旧快照没有的问句实词；纯排序漂移留 medium。",
+         14.4, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, M, 6.42, 11.83, 0.28,
+         "判定的是“证据是否变了”；严格评测按“正确回答是否改变”计 TP / FP。全流程确定性、可重放。",
+         10.8, MUTED, align=PP_ALIGN.CENTER)
+
+# =====================================================================
 # 09 · Product evidence screenshot
 # =====================================================================
 s = new_slide()
-header(s, "08  /  界面", "旧回答与当前证据，一屏对照", 9)
+header(s, "10  /  界面", "旧回答与当前证据，一屏对照", 11)
 image(s, MANUAL / "impact-walkthrough.gif", 2.0665, 1.39, 9.20, None,
       alt="历史回答核验界面微动图：循环高亮原始回答、当前候选资料和重新核验按钮")
 notes(s, "这是一个会循环高亮的界面动图，依次标出旧回答、当前候选资料和重新核验按钮。左边是原来的回答和引用，能看到引用的是 v1；右边是当前重新检索到的候选资料，来自 v2。中间明确提醒重新核验可能产生费用。看清楚证据后，管理员点重新核验，才会生成候选新回答；之前保留的旧回答不会被悄悄覆盖。")
@@ -411,7 +490,7 @@ notes(s, "这是一个会循环高亮的界面动图，依次标出旧回答、�
 # 10 · Guardrails
 # =====================================================================
 s = new_slide()
-header(s, "09  /  护栏", "三条护栏，不把模型当事实", 10)
+header(s, "11  /  护栏", "三条护栏，不把模型当事实", 12)
 rules = ["版本一变，旧审核自动失效", "重复核验默认复用，不重复付费", "审核通过，不会自动写进知识库"]
 for i, rule in enumerate(rules):
     y = 1.67 + i * 1.19
@@ -425,10 +504,46 @@ add_text(s, M, 5.68, 11.83, 0.71, "模型只给候选，最后一步由人确认
 notes(s, "创新机制还要回答‘凭什么信它’。这里有三个护栏：第一，知识库版本一变，旧审核自动过期，不能继续当当前结论；第二，重复核验默认复用当前待审核或已通过的结果，不重复产生费用；第三，审核通过只保存人的决定和备注，不会自动写回知识库，补录问答对还要管理员再确认一次。模型只给候选，最后一步由人决定。")
 
 # =====================================================================
+# 13 · Consistency, concurrency and reuse
+# =====================================================================
+s = new_slide()
+header(s, "12  /  工程实现", "一致性与成本：用 revision 锁住结论", 13)
+mech_cols = [
+    (M, "01  版本指纹", BLUE, [
+        "revision = SHA-256（分块策略版本 + 每篇 active 文档的 id / path / version / sha256）",
+        "任一文档更新 → revision 改变",
+        "旧审核 is_current=false → 自动标 stale，必须重新核验",
+    ]),
+    (4.72, "02  并发与幂等", BLUE_D, [
+        "答案/审核写库：BEGIN IMMEDIATE 事务",
+        "写前再校验 revision；期间被改 → 409，要求重试",
+        "同一 review 重复相同决定 → 返回原结果；改决定 → 冲突",
+    ]),
+    (8.68, "03  缓存与复用", TEAL, [
+        "影响汇总缓存键：revision + answer_count + scan_version",
+        "批量核验 reuse_current=true，按请求串行处理 1–20 条",
+        "当前 pending / approved → reused；rejected → 才重新生成",
+    ]),
+]
+for x, head, accent, bullets in mech_cols:
+    card(s, x, 1.55, 3.82, 4.05, WHITE, LINE, 0.055, 0.9)
+    add_text(s, x + 0.25, 1.79, 3.28, 0.36, head, 16.6, accent, True)
+    line(s, x + 0.25, 2.26, x + 3.55, 2.26, LINE, 0.7)
+    add_text(s, x + 0.25, 2.48, 3.30, 2.92, "\n\n".join("•  " + item for item in bullets),
+             12.4, INK, line_spacing=1.28, space_after=3)
+card(s, M, 5.83, 11.83, 0.62, NAVY, NAVY, 0.12, 0.8)
+add_text(s, M + 0.18, 5.84, 11.47, 0.60,
+         "同一 revision 下，重复请求不再调用模型；版本一变，旧审核自动失效。",
+         15.4, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, M, 6.60, 11.83, 0.25,
+         "宁可返回 409 让调用方重试，也不让过期结论被当成当前答案。",
+         10.6, MUTED, align=PP_ALIGN.CENTER)
+
+# =====================================================================
 # 11 · Offline experiment
 # =====================================================================
 s = new_slide()
-header(s, "10  /  离线对照", "40 题：少复核，仍然不漏", 11)
+header(s, "13  /  离线对照", "40 题：少复核，仍然不漏", 14)
 image(s, FIG / "offline-charts.png", 0.8365, 1.31, 11.66, None,
       alt="40题离线对照图表：四种方法的查准率查全率、复核数与漏检数")
 notes(s, "这一页回答两个问题：我们的筛选有没有漏掉真正受影响的题？能不能少做无用功？40 道离线题中有 25 道真的需要复核。只按文件版本筛选，会漏 10 道；我们的引用加检索快照方法查出全部 25 道，0 漏检，代价是 8 个常规误报，查准率 75.76%。只看高优先级正好 25 题，开发集上全中。但规则看过这组开发集，不能当成泛化承诺。")
@@ -437,17 +552,64 @@ notes(s, "这一页回答两个问题：我们的筛选有没有漏掉真正受�
 # 12 · Live model validation
 # =====================================================================
 s = new_slide()
-header(s, "11  /  真实验证", "150 组真实对照：零漏检，误报降到 2 个", 12)
+header(s, "14  /  真实验证", "150 组真实对照：零漏检，误报降到 2 个", 15)
 image(s, FIG / "live-tokens.png", 0.8365, 1.34, 11.66, None,
       alt="真实模型扩展验证图：50题×3个修订场景=150组配对，200次有效调用；降噪后高风险33个、命中31个、误报2个，查准率93.9%；预计新版Token省75.92%。同集错误分析后重分类，非独立留出验证")
 add_text(s, M, 6.82, 11.83, 0.24, "同集错误分析后重分类 · 非独立留出验证 · 75.92% 为推算，非实际节省", 10.5, AMBER, align=PP_ALIGN.CENTER)
 notes(s, "这一轮先把上一轮的八题十六次，扩成五十题、三个独立修订场景，共一百五十组对照、二百次有效调用。随后针对误报只改本地检测规则，没有新增模型调用：高风险候选从四十三个降到三十三个，仍命中全部三十一道受影响题，查准率从百分之七十二点一升到百分之九十三点九，只剩两个误报。这是在同一个数据上做完错误分析后的重分类，还不是独立留出验证。按新的三十三个候选推算，新版 Token 可省百分之七十五点九二；实际仍全量生成，所以是推算。模型是 deepseek-v4-flash。")
 
 # =====================================================================
+# 16 · Evaluation methodology and evidence boundary
+# =====================================================================
+s = new_slide()
+header(s, "15  /  评测方法", "150 组配对数怎么读：指标、区间与证据边界", 16)
+eval_tiles = [
+    ("150 组", "50 题 × 3 个修订场景", BLUE, BLUE_SOFT),
+    ("200 次", "有效调用：50 基线 + 150 新版", AMBER, AMBER_SOFT),
+    ("31 / 150", "预期受影响（20.7%）", TEAL, TEAL_SOFT),
+]
+for i, (big, small, color, fill) in enumerate(eval_tiles):
+    x = M + i * 4.0
+    card(s, x, 1.55, 3.83, 0.95, fill, WHITE, 0.12, 0.8)
+    add_text(s, x + 0.22, 1.64, 3.38, 0.46, big, 26.0, color, True, latin=LAT)
+    add_text(s, x + 0.23, 2.12, 3.38, 0.24, small, 10.4, MUTED)
+card(s, M, 2.78, 5.82, 2.93, WHITE, LINE, 0.055, 0.9)
+add_text(s, M + 0.26, 2.98, 5.20, 0.30, "指标只在 high 这一列上算", 15.6, BLUE_D, True)
+formulas = [
+    ("Precision", "TP / (TP + FP) = 31 / 33 = 93.94%"),
+    ("Recall", "TP / (TP + FN) = 31 / 31 = 100%"),
+    ("F1", "2TP / (2TP + FP + FN) = 96.88%"),
+    ("Wilson 95%", "查准率 80.39–98.32% · 召回下界 88.97%"),
+]
+for i, (label, value) in enumerate(formulas):
+    y = 3.48 + i * 0.48
+    add_text(s, M + 0.27, y, 1.16, 0.28, label, 11.6, MUTED, True, latin=LAT)
+    add_text(s, M + 1.47, y - 0.015, 4.08, 0.30, value, 11.3, INK, True, latin=LAT)
+
+RX = 6.77
+card(s, RX, 2.78, 5.82, 2.93, AMBER_SOFT, rgb("F2D6B5"), 0.055, 0.95)
+add_text(s, RX + 0.26, 2.98, 5.3, 0.30, "但还不能把它当“强泛化证据”", 15.6, AMBER, True)
+evidence_notes = [
+    "150 组是同一批 50 题在三场景重复，不是 150 个独立问题",
+    "降噪规则见过同批误报：93.94% 是同集回测，未调参初版是 72.09%",
+    "单模型、单轮；没有第二模型、重复运行或人工一致性 κ",
+    "下一轮：预注册新题集 + 新场景 → 冻结规则 → 盲跑 → 失败率",
+]
+for i, item in enumerate(evidence_notes):
+    add_text(s, RX + 0.26, 3.48 + i * 0.48, 5.27, 0.39, "•  " + item, 11.1, INK, line_spacing=1.05)
+card(s, M, 5.96, 11.83, 0.56, NAVY, NAVY, 0.12, 0.8)
+add_text(s, M + 0.18, 5.97, 11.47, 0.54,
+         "目标不是把同一个数字说得更漂亮，而是让独立留出集、置信区间和失败率都站得住。",
+         14.2, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, M, 6.60, 11.83, 0.22,
+         "注：Wilson 按配对行计算；题在 3 场景重复，按 50 题聚类的 bootstrap 查准率约 84.4–100%，两者都应报告。",
+         9.4, MUTED, align=PP_ALIGN.CENTER)
+
+# =====================================================================
 # 13 · Tests
 # =====================================================================
 s = new_slide()
-header(s, "12  /  测试", "通过、跳过、边界，一起交代", 13)
+header(s, "16  /  测试", "通过、跳过、边界，一起交代", 17)
 metrics = [
     ("119", "后端测试通过", BLUE),
     ("1", "符号链接测试跳过", MUTED),
@@ -469,7 +631,7 @@ notes(s, "正式测试里三个数字最值得说：后端 119 项通过、0 失
 # 14 · Boundary + next step
 # =====================================================================
 s = new_slide()
-header(s, "13  /  边界与下一步", "边界清楚，下一步才有方向", 14)
+header(s, "17  /  边界与下一步", "边界清楚，下一步才有方向", 18)
 pairs = [
     ("开发集规则", "独立重复评测"),
     ("单模型、单轮", "重复运行 + 外部复核"),
@@ -494,7 +656,7 @@ notes(s, "我们也很清楚边界：规则仍在原四十题开发集上设计�
 s = new_slide(NAVY)
 shape(s, MSO_SHAPE.OVAL, 10.55, -1.80, 5.2, 5.2, rgb("12213A"))
 shape(s, MSO_SHAPE.RECTANGLE, 0.84, 0.67, 0.06, 0.52, TEAL)
-add_text(s, 1.04, 0.69, 6.2, 0.25, "14  /  结语", 10.5, rgb("7FE1D5"), True, spacing=0.8)
+add_text(s, 1.04, 0.69, 6.2, 0.25, "18  /  结语", 10.5, rgb("7FE1D5"), True, spacing=0.8)
 add_text(s, 0.84, 1.64, 11.4, 0.88, "让回答有据可依，", 38, WHITE, True, line_spacing=1.0)
 add_rich(s, 0.84, 2.55, 11.4, 0.88,
          [("让知识随知而", {"color": WHITE, "size": 38, "bold": True}),
