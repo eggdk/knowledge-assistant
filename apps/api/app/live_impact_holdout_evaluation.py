@@ -213,22 +213,25 @@ def _scenarios(dataset: dict, report: dict, state_dir: Path, retries: int) -> No
     baseline_texts = _source_texts()
     for scenario in dataset.get("scenarios", []):
         sid = scenario["id"]
-        if all(sid in (q["_record"].get("scenarios") or {}) for q in dataset["questions"]):
+        if all(sid in (q["_record"].get("scenarios") or {})
+               and "new_response" in q["_record"]["scenarios"][sid]
+               for q in dataset["questions"]):
             continue
-        # If an earlier attempt stopped mid-scenario, drop that scenario cell
-        # and rebuild its isolated database from scratch (completed scenarios stay).
-        if any(sid in (q["_record"].get("scenarios") or {}) for q in dataset["questions"]):
-            for q in dataset["questions"]:
-                q["_record"].get("scenarios", {}).pop(sid, None)
-            report.setdefault("discarded_incomplete_scenarios", []).append(sid)
         db = state_dir / f"scenario-{sid}.sqlite3"
-        _copy_sqlite(baseline_db, db)
-        _apply_scenario(db, kb_id, scenario, baseline_texts)
+        has_cells = any(sid in (q["_record"].get("scenarios") or {}) for q in dataset["questions"])
+        if has_cells and db.exists():
+            # Preserve paid work if a run stopped mid-scenario: the isolated DB
+            # and per-question cells are written together after every call.
+            report.setdefault("resumed_partial_scenarios", []).append(sid)
+        else:
+            _copy_sqlite(baseline_db, db)
+            _apply_scenario(db, kb_id, scenario, baseline_texts)
         impacts = _impact_map(db, kb_id)
         print(f"scenario {sid}: impact map {len(impacts)} records", flush=True)
         for q in dataset["questions"]:
             rec = q["_record"]
             impact = impacts[str(rec["baseline"]["answer_id"])]
+            previous_cell = (rec.get("scenarios") or {}).get(sid) or {}
             rec.setdefault("scenarios", {})[sid] = {
                 "expected_impact": q["id"] in scenario["affected_ids"],
                 "impact": {"status": impact.status, "priority": impact.priority,
@@ -237,6 +240,7 @@ def _scenarios(dataset: dict, report: dict, state_dir: Path, retries: int) -> No
                                                  "old_version": c.old_version,
                                                  "current_version": c.current_version}
                                                 for c in getattr(impact, "citation_changes", [])]},
+                **{k: previous_cell[k] for k in ("new_response", "new_usage", "new_seconds") if k in previous_cell},
             }
             _write_json(Path(report["_output"]), report)
 
@@ -247,14 +251,24 @@ def _scenarios(dataset: dict, report: dict, state_dir: Path, retries: int) -> No
                 continue
             answer_id = rec["baseline"]["answer_id"]
             started = time.perf_counter()
-            response = _call_with_retry(
-                lambda: batch_revalidate_answers(kb_id, BatchRevalidationRequest(answer_ids=[answer_id]), db),
-                retries=retries, report=report, label=f"{q['id']} {sid}",
-            )
-            elapsed = round(time.perf_counter() - started, 3)
-            item = response.items[0]
-            if item.result is None:
-                raise RuntimeError(f"{q['id']} {sid} replay failed: HTTP {item.error_code} {item.error}")
+            item = None
+            for attempt in range(1, retries + 1):
+                report["model_attempts"] += 1
+                started = time.perf_counter()
+                response = batch_revalidate_answers(kb_id, BatchRevalidationRequest(answer_ids=[answer_id]), db)
+                elapsed = round(time.perf_counter() - started, 3)
+                item = response.items[0]
+                if item.result is not None:
+                    break
+                report.setdefault("retry_log", []).append(
+                    {"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "label": f"{q['id']} {sid}",
+                     "attempt": attempt, "error": f"HTTP {item.error_code} {item.error}"[:500]}
+                )
+                print(f"  retry {q['id']} {sid} attempt {attempt}: HTTP {item.error_code} {item.error}"[:300], flush=True)
+                if attempt < retries:
+                    time.sleep(2 * attempt)
+            if item is None or item.result is None:
+                raise RuntimeError(f"{q['id']} {sid} replay failed after {retries} attempts: HTTP {item.error_code} {item.error}")
             new_view = item.result.new_response.model_dump()
             cell["new_response"] = _compact_response(new_view)
             cell["new_usage"] = item.result.usage

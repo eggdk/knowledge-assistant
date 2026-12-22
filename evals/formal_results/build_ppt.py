@@ -58,6 +58,8 @@ AMBER = rgb("B54708")
 AMBER_SOFT = rgb("FFF5E8")
 WHITE = rgb("FFFFFF")
 DARK_BLUE = rgb("162D52")
+PURPLE = rgb("6941C6")
+PURPLE_SOFT = rgb("F0ECFF")
 
 prs = Presentation()
 prs.slide_width = Inches(SW)
@@ -559,51 +561,60 @@ add_text(s, M, 6.82, 11.83, 0.24, "同集错误分析后重分类 · 非独立�
 notes(s, "这一轮先把上一轮的八题十六次，扩成五十题、三个独立修订场景，共一百五十组对照、二百次有效调用。随后针对误报只改本地检测规则，没有新增模型调用：高风险候选从四十三个降到三十三个，仍命中全部三十一道受影响题，查准率从百分之七十二点一升到百分之九十三点九，只剩两个误报。这是在同一个数据上做完错误分析后的重分类，还不是独立留出验证。按新的三十三个候选推算，新版 Token 可省百分之七十五点九二；实际仍全量生成，所以是推算。模型是 deepseek-v4-flash。")
 
 # =====================================================================
-# 16 · Evaluation methodology and evidence boundary
+# 16 · H2 independent holdout result
 # =====================================================================
 s = new_slide()
-header(s, "15  /  评测方法", "150 组配对数怎么读：指标、区间与证据边界", 16)
-eval_tiles = [
-    ("150 组", "50 题 × 3 个修订场景", BLUE, BLUE_SOFT),
-    ("200 次", "有效调用：50 基线 + 150 新版", AMBER, AMBER_SOFT),
-    ("31 / 150", "预期受影响（20.7%）", TEAL, TEAL_SOFT),
+header(s, "15  /  独立留出", "冻结规则后再跑：400 组，只错报 1 个", 16)
+add_text(s, M, 1.52, 11.83, 0.26,
+         "H2：100 道新题（80 有答案 / 20 无答案）× 4 个全新场景 R4–R7 = 400 对 · 规则冻结后才开跑",
+         11.1, MUTED, align=PP_ALIGN.CENTER)
+h2_tiles = [
+    ("98.77%", "查准率（TP 80 / 高风险 81）", TEAL, TEAL_SOFT),
+    ("100%", "召回（80 / 80）", BLUE, BLUE_SOFT),
+    ("99.38%", "F1", PURPLE, PURPLE_SOFT),
+    ("500", "有效调用（100 基线 + 400 新版）", AMBER, AMBER_SOFT),
 ]
-for i, (big, small, color, fill) in enumerate(eval_tiles):
-    x = M + i * 4.0
-    card(s, x, 1.55, 3.83, 0.95, fill, WHITE, 0.12, 0.8)
-    add_text(s, x + 0.22, 1.64, 3.38, 0.46, big, 26.0, color, True, latin=LAT)
-    add_text(s, x + 0.23, 2.12, 3.38, 0.24, small, 10.4, MUTED)
-card(s, M, 2.78, 5.82, 2.93, WHITE, LINE, 0.055, 0.9)
-add_text(s, M + 0.26, 2.98, 5.20, 0.30, "指标只在 high 这一列上算", 15.6, BLUE_D, True)
-formulas = [
-    ("Precision", "TP / (TP + FP) = 31 / 33 = 93.94%"),
-    ("Recall", "TP / (TP + FN) = 31 / 31 = 100%"),
-    ("F1", "2TP / (2TP + FP + FN) = 96.88%"),
-    ("Wilson 95%", "查准率 80.39–98.32% · 召回下界 88.97%"),
+for i, (big, small, color, fill) in enumerate(h2_tiles):
+    x = M + i * 3.0
+    card(s, x, 1.94, 2.84, 0.96, fill, WHITE, 0.12, 0.8)
+    add_text(s, x + 0.20, 2.03, 2.50, 0.43, big, 25.5, color, True, latin=LAT)
+    add_text(s, x + 0.21, 2.55, 2.51, 0.21, small, 8.9, MUTED)
+card(s, M, 3.15, 6.35, 2.38, WHITE, LINE, 0.055, 0.9)
+add_text(s, M + 0.25, 3.32, 5.8, 0.28, "逐场景：高风险 / TP / FP / 查准率", 13.8, BLUE_D, True)
+h2_rows = [("R4", "20", "20", "0", "100%"), ("R5", "21", "20", "1", "95.24%"),
+           ("R6", "20", "20", "0", "100%"), ("R7", "20", "20", "0", "100%"),
+           ("合计", "81", "80", "1", "98.77%")]
+for i, (sid, flagged, tp, fp, prec) in enumerate(h2_rows):
+    y = 3.74 + i * 0.33
+    strong = sid == "合计"
+    color = BLUE_D if strong else INK
+    if strong:
+        line(s, M + 0.25, y - 0.035, M + 6.05, y - 0.035, LINE, 0.6)
+    add_text(s, M + 0.28, y, 0.65, 0.25, sid, 10.1, color, strong)
+    add_text(s, M + 1.05, y, 0.62, 0.25, flagged, 10.1, color, strong, latin=LAT)
+    add_text(s, M + 1.95, y, 0.55, 0.25, tp, 10.1, color, strong, latin=LAT)
+    add_text(s, M + 2.80, y, 0.55, 0.25, fp, 10.1, color, strong, latin=LAT)
+    add_text(s, M + 3.62, y, 1.75, 0.25, prec, 10.1, color, strong, latin=LAT)
+add_text(s, M + 0.28, 5.41, 5.9, 0.21, "列顺序：场景 · 高风险 · TP · FP · 查准率", 8.1, FAINT)
+RX = 7.42
+card(s, RX, 3.15, 5.17, 2.38, AMBER_SOFT, rgb("F2D6B5"), 0.055, 0.95)
+add_text(s, RX + 0.24, 3.32, 4.7, 0.28, "独立，但仍有清晰边界", 13.8, AMBER, True)
+h2_notes = [
+    "规则冻结后才开跑：数据调用前提交，跑后未调阈值/删样本",
+    "80 个真阳性全是 citation_changed；未测删档/新证据正例",
+    "唯一 FP：旧新都拒答，“上下文窗口”新词触发 new_evidence",
+    "质量：基线 80/80 答对；但 H2-D25 在 R5–R7 错答“可以订阅”",
 ]
-for i, (label, value) in enumerate(formulas):
-    y = 3.48 + i * 0.48
-    add_text(s, M + 0.27, y, 1.16, 0.28, label, 11.6, MUTED, True, latin=LAT)
-    add_text(s, M + 1.47, y - 0.015, 4.08, 0.30, value, 11.3, INK, True, latin=LAT)
-
-RX = 6.77
-card(s, RX, 2.78, 5.82, 2.93, AMBER_SOFT, rgb("F2D6B5"), 0.055, 0.95)
-add_text(s, RX + 0.26, 2.98, 5.3, 0.30, "但还不能把它当“强泛化证据”", 15.6, AMBER, True)
-evidence_notes = [
-    "150 组是同一批 50 题在三场景重复，不是 150 个独立问题",
-    "降噪规则见过同批误报：93.94% 是同集回测，未调参初版是 72.09%",
-    "单模型、单轮；没有第二模型、重复运行或人工一致性 κ",
-    "下一轮：预注册新题集 + 新场景 → 冻结规则 → 盲跑 → 失败率",
-]
-for i, item in enumerate(evidence_notes):
-    add_text(s, RX + 0.26, 3.48 + i * 0.48, 5.27, 0.39, "•  " + item, 11.1, INK, line_spacing=1.05)
-card(s, M, 5.96, 11.83, 0.56, NAVY, NAVY, 0.12, 0.8)
-add_text(s, M + 0.18, 5.97, 11.47, 0.54,
-         "目标不是把同一个数字说得更漂亮，而是让独立留出集、置信区间和失败率都站得住。",
-         14.2, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-add_text(s, M, 6.60, 11.83, 0.22,
-         "注：Wilson 按配对行计算；题在 3 场景重复，按 50 题聚类的 bootstrap 查准率约 84.4–100%，两者都应报告。",
+for i, item in enumerate(h2_notes):
+    add_text(s, RX + 0.24, 3.72 + i * 0.41, 4.72, 0.38, "•  " + item, 10.3, INK, line_spacing=1.02)
+card(s, M, 5.72, 11.83, 0.61, NAVY, NAVY, 0.12, 0.8)
+add_text(s, M + 0.16, 5.725, 11.51, 0.60,
+         "配对 Wilson 95%：查准率 93.33–99.78% · 召回下界 95.42%｜题簇 bootstrap：查准率 96.05–100%",
+         12.7, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, M, 6.46, 11.83, 0.27,
+         "同一模型单轮、作者标注；另有 5 次 HTTP 502 无效生成，重试后成功。H1 的 93.94% 仍只作同集错误分析。",
          9.4, MUTED, align=PP_ALIGN.CENTER)
+notes(s, "placeholder H2 result slide notes are overridden by slides_notes.json")
 
 # =====================================================================
 # 13 · Tests

@@ -173,6 +173,9 @@ def main() -> None:
         "offline_impact": build_offline(),
         "live_impact": build_live(),
     }
+    holdout = HERE / "live_impact_holdout_summary.json"
+    if holdout.exists():
+        data["holdout_h2"] = json.loads(holdout.read_text(encoding="utf-8"))
     OUTPUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("wrote", OUTPUT)
     print("backend", passed, "passed", skipped, "skipped; frontend", sum(bool(v) for v in frontend.values()), "/", len(frontend))

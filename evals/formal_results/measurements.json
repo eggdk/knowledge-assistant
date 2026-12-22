@@ -6229,5 +6229,306 @@
       "estimated_new_token_reduction_if_only_high": 0.7592,
       "estimated_new_token_saving": 179164
     }
+  },
+  "holdout_h2": {
+    "schema_version": 2,
+    "date": "2026-12-22",
+    "dataset": "Knowledge Assistant｜H2 独立留出评测集（100题 × 4 新场景）",
+    "dataset_version": "2.0-holdout",
+    "model": "agentplan/deepseek-v4-flash",
+    "provider": "user-provided OpenAI-compatible gateway",
+    "source_revision": "bfdd20131330c495707220dc11d7facc9795a3b4",
+    "design": "50 questions, one baseline + three independent simulated revisions",
+    "questions": 100,
+    "answerable_questions": 80,
+    "unanswerable_questions": 20,
+    "scenarios": [
+      {
+        "id": "R4",
+        "name": "上线范围、自动加入与供应商选择更新",
+        "questions": 100,
+        "expected_affected": 20,
+        "high_flagged": 20,
+        "true_positive": 20,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 80,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_positive_rate": 0.0,
+        "high_flag_rate": 0.2,
+        "false_positive_ids": [],
+        "high_priority_ids": [
+          "H2-V01",
+          "H2-V02",
+          "H2-V03",
+          "H2-V04",
+          "H2-V05",
+          "H2-E01",
+          "H2-E02",
+          "H2-E03",
+          "H2-E04",
+          "H2-E05",
+          "H2-D01",
+          "H2-D02",
+          "H2-D03",
+          "H2-D04",
+          "H2-D05",
+          "H2-M01",
+          "H2-M02",
+          "H2-M03",
+          "H2-M04",
+          "H2-M05"
+        ],
+        "new_tokens": 159756,
+        "high_new_tokens": 32665,
+        "new_seconds": 449.48,
+        "potential_new_token_saving_pct": 79.55
+      },
+      {
+        "id": "R5",
+        "name": "Goal Plus 展示、Pi 目录缓存、观点抽取与模型面板更新",
+        "questions": 100,
+        "expected_affected": 20,
+        "high_flagged": 21,
+        "true_positive": 20,
+        "false_positive": 1,
+        "false_negative": 0,
+        "true_negative": 79,
+        "precision": 0.9524,
+        "recall": 1.0,
+        "false_positive_rate": 0.0125,
+        "high_flag_rate": 0.21,
+        "false_positive_ids": [
+          "H2-M21"
+        ],
+        "high_priority_ids": [
+          "H2-V06",
+          "H2-V07",
+          "H2-V08",
+          "H2-V09",
+          "H2-V10",
+          "H2-E06",
+          "H2-E07",
+          "H2-E08",
+          "H2-E09",
+          "H2-E10",
+          "H2-D06",
+          "H2-D07",
+          "H2-D08",
+          "H2-D09",
+          "H2-D10",
+          "H2-M06",
+          "H2-M07",
+          "H2-M08",
+          "H2-M09",
+          "H2-M10",
+          "H2-M21"
+        ],
+        "new_tokens": 159797,
+        "high_new_tokens": 36052,
+        "new_seconds": 453.7,
+        "potential_new_token_saving_pct": 77.44
+      },
+      {
+        "id": "R6",
+        "name": "Bundle 导入、Benchmark 终态、数据集分页与连接测试更新",
+        "questions": 100,
+        "expected_affected": 20,
+        "high_flagged": 20,
+        "true_positive": 20,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 80,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_positive_rate": 0.0,
+        "high_flag_rate": 0.2,
+        "false_positive_ids": [],
+        "high_priority_ids": [
+          "H2-V11",
+          "H2-V12",
+          "H2-V13",
+          "H2-V14",
+          "H2-V15",
+          "H2-E11",
+          "H2-E12",
+          "H2-E13",
+          "H2-E14",
+          "H2-E15",
+          "H2-D11",
+          "H2-D12",
+          "H2-D13",
+          "H2-D14",
+          "H2-D15",
+          "H2-M11",
+          "H2-M12",
+          "H2-M13",
+          "H2-M14",
+          "H2-M15"
+        ],
+        "new_tokens": 173085,
+        "high_new_tokens": 46383,
+        "new_seconds": 609.39,
+        "potential_new_token_saving_pct": 73.2
+      },
+      {
+        "id": "R7",
+        "name": "协作事件幂等、OpenCode 重试、数据集字段与模型命名更新",
+        "questions": 100,
+        "expected_affected": 20,
+        "high_flagged": 20,
+        "true_positive": 20,
+        "false_positive": 0,
+        "false_negative": 0,
+        "true_negative": 80,
+        "precision": 1.0,
+        "recall": 1.0,
+        "false_positive_rate": 0.0,
+        "high_flag_rate": 0.2,
+        "false_positive_ids": [],
+        "high_priority_ids": [
+          "H2-V16",
+          "H2-V17",
+          "H2-V18",
+          "H2-V19",
+          "H2-V20",
+          "H2-E16",
+          "H2-E17",
+          "H2-E18",
+          "H2-E19",
+          "H2-E20",
+          "H2-D16",
+          "H2-D17",
+          "H2-D18",
+          "H2-D19",
+          "H2-D20",
+          "H2-M16",
+          "H2-M17",
+          "H2-M18",
+          "H2-M19",
+          "H2-M20"
+        ],
+        "new_tokens": 162582,
+        "high_new_tokens": 37383,
+        "new_seconds": 498.72,
+        "potential_new_token_saving_pct": 77.01
+      }
+    ],
+    "overall": {
+      "pairs": 400,
+      "expected_affected": 80,
+      "true_positive": 80,
+      "false_positive": 1,
+      "false_negative": 0,
+      "true_negative": 319,
+      "high_flagged": 81,
+      "precision": 0.9877,
+      "recall": 1.0,
+      "f1": 0.9938,
+      "false_positive_rate": 0.0031,
+      "high_flag_rate": 0.2025
+    },
+    "confidence_intervals_95": {
+      "method": "Wilson 95% intervals; rows are paired and repeat each question across four holdout scenarios, so intervals are approximate",
+      "precision": [
+        0.9333,
+        0.9978
+      ],
+      "recall": [
+        0.9542,
+        1.0
+      ]
+    },
+    "cluster_bootstrap_95": {
+      "method": "percentile bootstrap over 100 questions (resampling each question's 4 scenarios together); not a correction for single-label annotation",
+      "resamples": 20000,
+      "seed": 42,
+      "precision": [
+        0.9605,
+        1.0
+      ],
+      "recall": [
+        1.0,
+        1.0
+      ],
+      "false_positive_count": [
+        0,
+        3
+      ]
+    },
+    "false_positive_breakdown": {
+      "new_evidence_on_unanswerable": 1
+    },
+    "token_usage": {
+      "baseline_100_answers": 156714,
+      "all_400_new_answers": 655220,
+      "all_400_high_priority_new_answers": 152483,
+      "all_retained_tokens": 811934,
+      "potential_new_token_saving_pct": 76.73,
+      "note": "按冻结检测器在留出集上给出的高风险集合估算；为保证完整参考实际生成全部400道新版回答，未发生实际节省。"
+    },
+    "timing_seconds": {
+      "baseline_100": 408.36,
+      "new_400": 2011.3,
+      "retained_total": 2419.66,
+      "note": "逐次 perf_counter，包含请求、校验与保存；非严格隔离的纯网络耗时。H2留出集，规则未在看完结果后再调整。"
+    },
+    "call_accounting": {
+      "retained_successful_calls": 500,
+      "successful_calls_including_discarded_reruns": 505,
+      "discarded_successful_calls": 0,
+      "note": "无整批弃用重跑。"
+    },
+    "quality_audit": {
+      "method": "逐题对照执行前的80道有答案金标准、20道无答案题和修订后的文档事实。baseline先逐题核对，再做400个新回答的人工/规则核对；检测器规则在H2运行前已冻结，未看完H2后调参。",
+      "baseline_answerable_correct": 80,
+      "baseline_answerable_total": 80,
+      "baseline_unanswerable_refused": 19,
+      "baseline_unanswerable_total": 20,
+      "baseline_answer_errors": [
+        {
+          "id": "H2-D25",
+          "answer_status": "generated",
+          "note": "把实验监听模式误当作评测集自动回流，给“可以”；文档没有评测集自动订阅功能。"
+        }
+      ],
+      "affected_new_answers_generated": 76,
+      "affected_new_answers_total": 80,
+      "affected_new_answers_insufficient": 4,
+      "affected_insufficient_ids": [
+        "H2-M04@R4",
+        "H2-M15@R6",
+        "H2-M19@R7",
+        "H2-M20@R7"
+      ],
+      "affected_new_answers_note": "76道生成的回答反映修订后事实；其中H2-V09@R5“占位正文/虚假正文”和H2-D17@R7（后半提示文档内部表述冲突）属于人工复核边界，未发现与修订后原文相反的回答。其余4道因旧问题前提被删除/改变而保守回资料不足：不算事实错误，但不算完整更新。",
+      "unaffected_answerable_status_generated": 240,
+      "unaffected_answerable_total": 240,
+      "unanswerable_scenario_refused": 77,
+      "unanswerable_scenario_total": 80,
+      "unanswerable_scenario_errors": [
+        {
+          "id": "H2-D25",
+          "scenarios": [
+            "R5",
+            "R6",
+            "R7"
+          ],
+          "note": "基线已错误，3个新场景再次给出“可以”；R4回资料不足。说明拒答仍是回答质量短板。"
+        }
+      ],
+      "false_positive_review": {
+        "id": "H2-M21",
+        "scenario": "R5",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "note": "R5在模型卡片区新增提到“上下文窗口”的文字，检测器当成可能的新证据；问题问的是高级设置默认值、仍不可答。严格按回答是否改变计为唯一的FP。"
+      }
+    }
   }
 }
