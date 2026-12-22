@@ -1,0 +1,491 @@
+{
+  "dataset": "synthetic Agent Insight-like scenarios",
+  "questions": 40,
+  "expected_impact": 25,
+  "methods": {
+    "full_review": {
+      "review_count": 40,
+      "true_positive": 25,
+      "false_positive": 15,
+      "false_negative": 0,
+      "precision": 0.625,
+      "recall": 1.0,
+      "potential_generation_reduction": 0.0
+    },
+    "file_version": {
+      "review_count": 25,
+      "true_positive": 15,
+      "false_positive": 10,
+      "false_negative": 10,
+      "precision": 0.6,
+      "recall": 0.6,
+      "potential_generation_reduction": 0.375
+    },
+    "evidence_check": {
+      "review_count": 33,
+      "true_positive": 25,
+      "false_positive": 8,
+      "false_negative": 0,
+      "precision": 0.7576,
+      "recall": 1.0,
+      "potential_generation_reduction": 0.175
+    },
+    "high_priority_only": {
+      "review_count": 25,
+      "true_positive": 25,
+      "false_positive": 0,
+      "false_negative": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "potential_generation_reduction": 0.375
+    }
+  },
+  "details": [
+    {
+      "scenario": "new_conflict",
+      "question": "知识同步是不是间隔15分钟？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "new_conflict",
+      "question": "知识同步间隔默认值是多少？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "new_conflict",
+      "question": "默认多久同步一次知识？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "new_conflict",
+      "question": "知识同步频率是什么？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "new_conflict",
+      "question": "知识同步默认间隔是多少分钟？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "new_evidence",
+      "question": "邮箱订阅提醒的功能是什么？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed",
+        "new_evidence"
+      ]
+    },
+    {
+      "scenario": "new_evidence",
+      "question": "实验结束后能通过邮箱提醒吗？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed",
+        "new_evidence"
+      ]
+    },
+    {
+      "scenario": "new_evidence",
+      "question": "订阅提醒支持什么渠道？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed",
+        "new_evidence"
+      ]
+    },
+    {
+      "scenario": "new_evidence",
+      "question": "能邮箱订阅实验结束提醒吗？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed",
+        "new_evidence"
+      ]
+    },
+    {
+      "scenario": "new_evidence",
+      "question": "实验结束提醒支持邮箱订阅吗？",
+      "expected_impact": true,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "retrieval_changed",
+        "new_evidence"
+      ]
+    },
+    {
+      "scenario": "untouched",
+      "question": "评测结果导出支持什么文件类型？",
+      "expected_impact": false,
+      "file_version": false,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "untouched",
+      "question": "如何识别评测结果的导出格式？",
+      "expected_impact": false,
+      "file_version": false,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "untouched",
+      "question": "结果导出是哪种文件？",
+      "expected_impact": false,
+      "file_version": false,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "untouched",
+      "question": "评测结果能导出 XLSX 吗？",
+      "expected_impact": false,
+      "file_version": false,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "untouched",
+      "question": "评测结果导出文件是什么格式？",
+      "expected_impact": false,
+      "file_version": false,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "moved",
+      "question": "模型注册连接测试超时是多少？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "moved",
+      "question": "模型连接测试超时默认值是什么？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "moved",
+      "question": "模型注册的连接测试默认时限？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "moved",
+      "question": "模型注册测试连接超时时间是多少秒？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "moved",
+      "question": "模型注册连接测试默认超时多久？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "unrelated_edit",
+      "question": "导入评测数据集支持什么格式？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "unrelated_edit",
+      "question": "JSON 能作为评测数据集导入格式吗？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "unrelated_edit",
+      "question": "评测数据集的导入文件类型有哪些？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "unrelated_edit",
+      "question": "评测数据集能导入 CSV 吗？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": false,
+      "priority": "none",
+      "reasons": []
+    },
+    {
+      "scenario": "unrelated_edit",
+      "question": "评测数据集支持哪些导入格式？",
+      "expected_impact": false,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "medium",
+      "reasons": [
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "removed",
+      "question": "运行日志存储期限是多少？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "document_removed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "removed",
+      "question": "日志保留规则是什么？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "document_removed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "removed",
+      "question": "运行日志会保存几天？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "document_removed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "removed",
+      "question": "日志的保留期限是多久？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "document_removed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "removed",
+      "question": "运行日志保留多少天？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "document_removed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "execution_limit",
+      "question": "单次实验允许 Agent 执行多久？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "execution_limit",
+      "question": "实验 Agent 超时上限是多少秒？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "execution_limit",
+      "question": "实验的 Agent 执行时间限制是什么？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "execution_limit",
+      "question": "实验单次运行最多允许多少秒？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "execution_limit",
+      "question": "实验中 Agent 执行超时上限是多少？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "pagination",
+      "question": "查看 Trace 列表时一页能看到多少记录？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "pagination",
+      "question": "链路追踪列表每页显示多少条？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "pagination",
+      "question": "Trace 分页的默认记录数是多少？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "pagination",
+      "question": "Trace 列表一页显示几条？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    },
+    {
+      "scenario": "pagination",
+      "question": "链路追踪分页每页有多少条记录？",
+      "expected_impact": true,
+      "file_version": true,
+      "evidence_check": true,
+      "priority": "high",
+      "reasons": [
+        "citation_changed",
+        "retrieval_changed"
+      ]
+    }
+  ]
+}

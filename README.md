@@ -8,6 +8,16 @@ BUAA course project: an embeddable knowledge-base Q&A assistant.
 - [查看反馈与记录](apps/web/README.md#记录在哪里)说明「待补充问题」入口、完整回答记录的查询方式和本地存储位置。
 - [动态知识核验实施与前端对接](docs/创新功能实施与前端对接说明.md)包含历史回答影响检测、风险分级、后台扫描、批量核验、审核接口和对照实验。
 
+## 课程交付材料（2026-12-22）
+
+- [交付材料索引](docs/交付材料索引.md)：先看这一页，快速定位报告、测试、实验、PPT 与复现脚本。
+- [课程报告](docs/课程报告.pdf)（[Markdown 源](docs/课程报告.md)）：26 页，含摘要、架构、实现、测试、实验、不足与附录。
+- [正式测试报告](docs/正式测试报告.pdf)：117 项后端通过、1 项符号链接限制跳过；前端检查与八项验收口径。
+- [实验结果与复现说明](docs/实验结果与复现说明.pdf)与[结构化结果工作簿](docs/正式测试与实验结果.xlsx)：检索、40 题离线、8 题真实模型的全套图表和来源。
+- [答辩演示](docs/答辩演示.pptx)（[PDF 预览](docs/答辩演示.pdf)）：15 页主讲 + 2 页备份，含演讲者备注；[答辩讲稿与演示手册](docs/答辩讲稿与演示手册.md)提供逐页讲稿、15 个预设问答和故障回退。
+
+本轮分析基于本地 `main@2182868`。分析时该分支比 `origin/main` 多 2 个提交；本地代码为准，推送前需先解决当前电脑的 GitHub 认证。
+
 New to this repository? Start with the Chinese
 [project architecture map](docs/learning/00-project-architecture.md), then follow the
 [A-role learning path from zero](docs/learning/00-from-zero-to-current.md).

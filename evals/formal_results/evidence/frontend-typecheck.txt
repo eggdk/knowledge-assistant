@@ -1,0 +1,6 @@
+﻿EXIT_CODE=0
+--- STDOUT ---
+
+--- STDERR ---
+$ tsc --noEmit
+

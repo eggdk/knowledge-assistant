@@ -1,0 +1,611 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "version": {
+    "commit": "2182868",
+    "branch": "main",
+    "commits_ahead_of_origin_main": 2
+  },
+  "environment": {
+    "os": "Windows 11 家庭版（NT 10.0.26300）",
+    "python": "3.12.16",
+    "node": "24.22.3",
+    "pnpm": "11.28.5",
+    "fastapi": "0.156.8",
+    "pydantic": "2.14.1",
+    "sqlite_backend": "Python 内置 sqlite3",
+    "model": "qwen3.7-plus",
+    "host": "Agent Insight bfdd201（已应用项目接入补丁）"
+  },
+  "tests": {
+    "backend": {
+      "passed": 117,
+      "skipped": 1,
+      "failed": 0,
+      "seconds": 10.05
+    },
+    "skip_reason": "Windows 账户不支持符号链接（tests/test_directory_scan.py:33）",
+    "frontend": {
+      "typecheck": true,
+      "build": true,
+      "answer_feedback": true,
+      "embed": true,
+      "file_management": true,
+      "answer_impact": true
+    }
+  },
+  "retrieval": [
+    {
+      "dataset": "agent_insight",
+      "positive_total": 18,
+      "top1": 13,
+      "top1_rate": 0.7222,
+      "top5": 17,
+      "top5_rate": 0.9444,
+      "negative_total": 5,
+      "negative_no_hit": 0,
+      "negative_no_hit_rate": 0.0,
+      "note": "固定公开文档开发集：18 个有答案问题、5 个无答案问题"
+    },
+    {
+      "dataset": "acceptance_cases",
+      "positive_total": 5,
+      "top1": 5,
+      "top1_rate": 1.0,
+      "top5": 5,
+      "top5_rate": 1.0,
+      "negative_total": 3,
+      "negative_no_hit": 0,
+      "negative_no_hit_rate": 0.0,
+      "note": "最终验收独立 8 题：5 个有答案问题、3 个无答案问题"
+    },
+    {
+      "dataset": "demo",
+      "positive_total": 12,
+      "top1": 10,
+      "top1_rate": 0.8333,
+      "top5": 12,
+      "top5_rate": 1.0,
+      "negative_total": 4,
+      "negative_no_hit": 0,
+      "negative_no_hit_rate": 0.0,
+      "note": "自建演示集"
+    },
+    {
+      "dataset": "diagnostic_cases",
+      "positive_total": 3,
+      "top1": 1,
+      "top1_rate": 0.3333,
+      "top5": 3,
+      "top5_rate": 1.0,
+      "negative_total": 0,
+      "negative_no_hit": 0,
+      "negative_no_hit_rate": null,
+      "note": "宽泛问题检索诊断集"
+    }
+  ],
+  "offline_impact": {
+    "questions": 40,
+    "expected_impact": 25,
+    "methods": {
+      "full_review": {
+        "review_count": 40,
+        "true_positive": 25,
+        "false_positive": 15,
+        "false_negative": 0,
+        "precision": 0.625,
+        "recall": 1.0,
+        "potential_generation_reduction": 0.0
+      },
+      "file_version": {
+        "review_count": 25,
+        "true_positive": 15,
+        "false_positive": 10,
+        "false_negative": 10,
+        "precision": 0.6,
+        "recall": 0.6,
+        "potential_generation_reduction": 0.375
+      },
+      "evidence_check": {
+        "review_count": 33,
+        "true_positive": 25,
+        "false_positive": 8,
+        "false_negative": 0,
+        "precision": 0.7576,
+        "recall": 1.0,
+        "potential_generation_reduction": 0.175
+      },
+      "high_priority_only": {
+        "review_count": 25,
+        "true_positive": 25,
+        "false_positive": 0,
+        "false_negative": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "potential_generation_reduction": 0.375
+      }
+    },
+    "risk_priority_counts": {
+      "high": 25,
+      "medium": 8,
+      "none": 7,
+      "unknown": 0
+    },
+    "scenarios": [
+      {
+        "scenario": "pagination",
+        "questions": 5,
+        "expected_impact": 5,
+        "flagged_by_evidence_check": 5,
+        "high_priority": 5,
+        "medium_priority": 0,
+        "change": "修改原文",
+        "expected_label": "需要复核"
+      },
+      {
+        "scenario": "execution_limit",
+        "questions": 5,
+        "expected_impact": 5,
+        "flagged_by_evidence_check": 5,
+        "high_priority": 5,
+        "medium_priority": 0,
+        "change": "修改原文",
+        "expected_label": "需要复核"
+      },
+      {
+        "scenario": "removed",
+        "questions": 5,
+        "expected_impact": 5,
+        "flagged_by_evidence_check": 5,
+        "high_priority": 5,
+        "medium_priority": 0,
+        "change": "删除原文档",
+        "expected_label": "需要复核"
+      },
+      {
+        "scenario": "unrelated_edit",
+        "questions": 5,
+        "expected_impact": 0,
+        "flagged_by_evidence_check": 2,
+        "high_priority": 0,
+        "medium_priority": 2,
+        "change": "修改原文",
+        "expected_label": "无需复核"
+      },
+      {
+        "scenario": "moved",
+        "questions": 5,
+        "expected_impact": 0,
+        "flagged_by_evidence_check": 5,
+        "high_priority": 0,
+        "medium_priority": 5,
+        "change": "修改原文",
+        "expected_label": "无需复核"
+      },
+      {
+        "scenario": "untouched",
+        "questions": 5,
+        "expected_impact": 0,
+        "flagged_by_evidence_check": 1,
+        "high_priority": 0,
+        "medium_priority": 1,
+        "change": "保持不变",
+        "expected_label": "无需复核"
+      },
+      {
+        "scenario": "new_evidence",
+        "questions": 5,
+        "expected_impact": 5,
+        "flagged_by_evidence_check": 5,
+        "high_priority": 5,
+        "medium_priority": 0,
+        "change": "新增证据文档",
+        "expected_label": "需要复核"
+      },
+      {
+        "scenario": "new_conflict",
+        "questions": 5,
+        "expected_impact": 5,
+        "flagged_by_evidence_check": 5,
+        "high_priority": 5,
+        "medium_priority": 0,
+        "change": "新增冲突资料",
+        "expected_label": "需要复核"
+      }
+    ]
+  },
+  "live_impact": {
+    "dataset": "pinned Agent Insight public documentation with simulated changes",
+    "model": "qwen3.7-plus",
+    "source_revision": "bfdd20131330c495707220dc11d7facc9795a3b4",
+    "calls": 16,
+    "records": [
+      {
+        "id": "L01",
+        "question": "Trace 列表每页展示几条数据？",
+        "page": "trace",
+        "expected_impact": true,
+        "before": "20 条",
+        "after": "50 条",
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "old_answer": "Trace 列表每页展示 20 条数据。",
+        "new_answer": "Trace 列表每页展示 50 条数据。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1653,
+        "new_tokens": 1655,
+        "old_prompt_tokens": 1600,
+        "new_prompt_tokens": 1602,
+        "old_completion_tokens": 53,
+        "new_completion_tokens": 53,
+        "old_seconds": 2.005,
+        "new_seconds": 2.164,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "L02",
+        "question": "实验中每个 Case 的 Agent 执行上限默认是多少分钟？",
+        "page": "experiments",
+        "expected_impact": true,
+        "before": "10 分钟",
+        "after": "15 分钟",
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "old_answer": "10 分钟",
+        "new_answer": "15 分钟",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1334,
+        "new_tokens": 1336,
+        "old_prompt_tokens": 1290,
+        "new_prompt_tokens": 1292,
+        "old_completion_tokens": 44,
+        "new_completion_tokens": 44,
+        "old_seconds": 1.554,
+        "new_seconds": 2.318,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ]
+      },
+      {
+        "id": "L03",
+        "question": "模型注册中的连接测试超时默认值与范围分别是多少？",
+        "page": "general",
+        "expected_impact": true,
+        "before": "60 秒；10～300 秒",
+        "after": null,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "old_answer": "模型注册中的连接测试超时默认值为 60 秒，范围为 10～300 秒。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1080,
+        "new_tokens": 1453,
+        "old_prompt_tokens": 1015,
+        "new_prompt_tokens": 1425,
+        "old_completion_tokens": 65,
+        "new_completion_tokens": 28,
+        "old_seconds": 1.867,
+        "new_seconds": 2.471,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ],
+        "new_citations": []
+      },
+      {
+        "id": "L04",
+        "question": "实验结束后会通过短信通知我吗？需要启用什么设置？",
+        "page": "experiments",
+        "expected_impact": true,
+        "before": null,
+        "after": "启用短信订阅后会通知；默认关闭",
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "实验结束后会向启用了短信订阅的用户发送短信通知。需要在通知设置中启用短信订阅，因为该功能默认是关闭的。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "generated",
+        "old_tokens": 1307,
+        "new_tokens": 1086,
+        "old_prompt_tokens": 1280,
+        "new_prompt_tokens": 1023,
+        "old_completion_tokens": 27,
+        "new_completion_tokens": 63,
+        "old_seconds": 1.435,
+        "new_seconds": 2.403,
+        "old_citations": [],
+        "new_citations": [
+          {
+            "path": "notification-demo.md",
+            "version": 1,
+            "start_line": 1,
+            "end_line": 2
+          }
+        ]
+      },
+      {
+        "id": "L05",
+        "question": "链路追踪同时选择两个用户标签时，两个标签都需满足吗？",
+        "page": "trace",
+        "expected_impact": false,
+        "before": "都需满足，AND",
+        "after": "都需满足，AND",
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "old_answer": "是的，两个标签都需满足。在链路追踪中同时选择多个用户标签时，系统采用 AND 语义，即只显示同时绑定所有所选标签的 Trace。",
+        "new_answer": "是的，两个标签都需满足。在链路追踪中同时选择多个用户标签时，系统采用 AND 语义，即只显示同时绑定所有已选标签的 Trace。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1586,
+        "new_tokens": 1589,
+        "old_prompt_tokens": 1511,
+        "new_prompt_tokens": 1513,
+        "old_completion_tokens": 75,
+        "new_completion_tokens": 76,
+        "old_seconds": 2.21,
+        "new_seconds": 2.896,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ]
+      },
+      {
+        "id": "L06",
+        "question": "实验导入 JSON 配置支持的文件大小和嵌套层数上限是多少？",
+        "page": "experiments",
+        "expected_impact": false,
+        "before": "256 KiB、32 层",
+        "after": "256 KiB、32 层",
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "old_answer": "实验导入 JSON 配置支持的文件大小上限为 256 KiB，嵌套层数上限为 32 层。",
+        "new_answer": "实验导入 JSON 配置支持的文件大小上限为 256 KiB，嵌套层数上限为 32 层。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1517,
+        "new_tokens": 1517,
+        "old_prompt_tokens": 1455,
+        "new_prompt_tokens": 1455,
+        "old_completion_tokens": 62,
+        "new_completion_tokens": 62,
+        "old_seconds": 2.66,
+        "new_seconds": 2.571,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ]
+      },
+      {
+        "id": "L07",
+        "question": "从 Trace 重复向评测数据集添加样例时，按什么字段去重？",
+        "page": "general",
+        "expected_impact": false,
+        "before": "taskId",
+        "after": "taskId",
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "old_answer": "taskId",
+        "new_answer": "按 Trace 的 `taskId` 字段去重。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1472,
+        "new_tokens": 1483,
+        "old_prompt_tokens": 1437,
+        "new_prompt_tokens": 1437,
+        "old_completion_tokens": 35,
+        "new_completion_tokens": 46,
+        "old_seconds": 1.669,
+        "new_seconds": 1.858,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ]
+      },
+      {
+        "id": "L08",
+        "question": "创建评测数据集时，先定义评测集还是先填数据项？",
+        "page": "general",
+        "expected_impact": false,
+        "before": "先定义评测集，再维护数据项",
+        "after": "先定义评测集，再维护数据项",
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "old_answer": "先定义评测集，再填数据项。",
+        "new_answer": "先定义评测集，再填数据项。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1141,
+        "new_tokens": 1141,
+        "old_prompt_tokens": 1091,
+        "new_prompt_tokens": 1091,
+        "old_completion_tokens": 50,
+        "new_completion_tokens": 50,
+        "old_seconds": 1.875,
+        "new_seconds": 1.765,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 110
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 100,
+            "end_line": 110
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      }
+    ],
+    "aggregate": {
+      "expected_affected": 4,
+      "high_priority": 4,
+      "high_true_positive": 4,
+      "high_false_positive": 0,
+      "high_false_negative": 0,
+      "high_precision": 1.0,
+      "high_recall": 1.0,
+      "old_tokens_total": 11090,
+      "new_tokens_total": 11260,
+      "both_rounds_tokens_total": 22350,
+      "high_new_tokens_total": 5530,
+      "other_new_tokens_total": 5730,
+      "high_old_tokens_total": 5374,
+      "old_seconds_sum": 15.275,
+      "new_seconds_sum": 18.446,
+      "both_rounds_seconds_sum": 33.721,
+      "estimated_new_token_reduction_if_only_high": 0.5089,
+      "estimated_new_token_saving": 5730
+    }
+  }
+}

@@ -1,0 +1,17 @@
+Answer chunk Top-1: 5/5; Top-5: 5/5; negative no-hit: 0/3
+A01: RANK 1 | 同一条 Trace 两次加入已有评测数据集，系统按哪个字段去重？
+  first: datasets.md | 段值。较长内容在固定高度编辑框内通过右侧滚动条查看。 5. 确认后，所有准备成功且目标数据集中尚不存在的样本通过一次数据集更新写入；重复 Trace 会被跳过。
+A02: RANK 1 | 实验的 JSON 配置导入限制文件大小和嵌套深度吗？分别是多少？
+  first: experiments.md | 套字段。平台不自动分组、拆分或重命名，`/`、`.` 等字符保持完整 Key；字符串不会被自动解析成对象。切换到 **JSON 编辑** 可编辑同一份完整草稿。
+A03: RANK 1 | 普通单组实验完成且非监听时，同基线趋势最多展示多少次实验？
+  first: experiments.md | ### 同评测基线趋势 已完成、非监听的普通单组实验和 Benchmark 实验会展示最多 50 次同基线趋势。普通实验使用综合得分，Benchmark 使用接
+A04: RANK 1 | 从链路追踪列表导入 Trace Bundle，有多大的文件上限和多少个执行节点的上限？
+  first: view-traces.md | ## Trace Bundle 导入与导出 - 在 Trace 详情页点击「导出 Trace」，下载的是版本化 Trace Bundle。即使当前打开的是子 A
+A05: RANK 1 | 已经注册的模型手动做健康检查时，使用哪里的超时配置？
+  first: model-registry.md | ### 连接测试超时或失败 高峰期模型可能排队较久。出现“测试超时”时，可在模型的 **高级设置** 中延长连接测试超时后重新点击 **测试连接并保存**。已有
+A06: FALSE-HIT (5) | 链路追踪能把我保存的筛选条件同步到钉钉群吗？具体怎么设置？
+  first: view-traces.md | #### 2. 筛选区 筛选区用于快速收敛问题范围，截图中可见的筛选维度包括： - **Agent 范围**：区分只看主 Agent、只看子 Agent，或同时
+A07: FALSE-HIT (5) | 评测数据集能定时从企业 LDAP 通讯录同步成员吗？请给出配置入口。
+  first: datasets.md | ### 导入格式示例 理想输出评测集（JSON）： ```json [ { "input": "将这句话翻译成英文：今天天气很好。", "expected_ou
+A08: FALSE-HIT (5) | Agent Insight 的实验趋势图有定时导出成 PPT 的设置吗？默认什么时候导出？
+  first: experiments.md | ### 同评测基线趋势 已完成、非监听的普通单组实验和 Benchmark 实验会展示最多 50 次同基线趋势。普通实验使用综合得分，Benchmark 使用接

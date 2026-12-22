@@ -1,0 +1,7 @@
+Answer chunk Top-1: 1/3; Top-5: 3/3; negative no-hit: 0/0
+B01: RANK 2 | Agent Insight 如何管理实验？
+  first: experiments.md | ### 第一步：实验设计 在实验设计中配置： - **实验名称**：本次验证的业务名称。 - **待执行 Agent**：候选项来自已有历史 Trace 的 A
+B02: RANK 4 | 如何管理实验？
+  first: experiments.md | : 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;" /> </p> 列表字段说明： 
+B03: RANK 1 | 实验列表和创建实验
+  first: experiments.md | ## 实验列表 进入 **评估与实验 → 实验**，可以查看当前账号下的实验记录。 <p align="center"> <img src="../../ima

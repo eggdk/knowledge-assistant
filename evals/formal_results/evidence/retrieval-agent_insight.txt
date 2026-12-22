@@ -1,0 +1,47 @@
+Answer chunk Top-1: 13/18; Top-5: 17/18; negative no-hit: 0/5
+T01: RANK 3 | 我只想排查派生出来的子任务，该选什么 Agent 范围？
+  first: view-traces.md | ### Agent Agent 是执行任务的主体。列表和详情中既可能出现主 Agent，也可能出现派生出来的子 Agent。 对于以 profile 启动独立子
+T02: RANK 1 | 同时勾选两个用户标签，是满足任意一个还是都要满足？
+  first: view-traces.md | #### 4. 标签与列设置 Trace 列表支持两类标签列：**用户标签**默认显示，用于维护版本标签和业务标签；**系统标签**默认隐藏，只展示由数据派生的
+T03: RANK 1 | 链路追踪列表每页有多少条记录？
+  first: view-traces.md | 列表每页显示 20 条。筛选和排序作用于当前账号及所选条件下的全部匹配记录，顶部统计也按该范围计算；它们不会只统计当前页。SQLite 部署由数据库完成这些计算
+T04: RANK 1 | Trace 显示超时是不是说明 Agent 已经执行失败？
+  first: view-traces.md | `），用于回溯事件窗口；悬停可查看相对时间 - **操作**：继续进入详情、分析或评测流程 其中，**执行状态**表示 Trace 生命周期，与评测状态分开： 
+T05: RANK 1 | 耗时刚好一分钟的节点会出现在仅慢节点里吗？
+  first: view-traces.md | #### 3. Span 列表 左侧列表按时间顺序展示执行节点。每一行通常代表一个 Span，常见类型包括： - **AGENT**：Agent 层级的总任务或
+T06: RANK 1 | 从子 Agent 详情导出链路，会只导出这个子节点吗？
+  first: view-traces.md | ## Trace Bundle 导入与导出 - 在 Trace 详情页点击「导出 Trace」，下载的是版本化 Trace Bundle。即使当前打开的是子 A
+D01: RANK 1 | 哪类评测集用于通过故障模式注入来检验恢复能力？
+  first: datasets.md | # 评测数据集 评测数据集用于沉淀离线评测所需的输入样本、预期结果与补充元数据，是评测执行、结果对比与版本回归的基础资产。一套结构稳定、判定标准明确的数据集，能
+D02: MISS | Benchmark 数据集在页面上能看到哪些内容？
+  first: datasets.md | 旧 `ZSOFT_L1_ASSETS_DIR`、`ZSOFT_KERNEL_ACCEL` 不再覆盖这些配置。评测服务不访问平台数据库。ZSoft 属于 Benc
+D03: RANK 1 | 创建评测数据集要先定义什么，之后再补什么？
+  first: datasets.md | # 评测数据集 评测数据集用于沉淀离线评测所需的输入样本、预期结果与补充元数据，是评测执行、结果对比与版本回归的基础资产。一套结构稳定、判定标准明确的数据集，能
+D04: RANK 3 | 除了批量导入，能从运行记录加评测样例吗？
+  first: datasets.md | ## 批量导入数据项 当样例来自脚本输出、表格整理或历史迁移时，使用批量导入可一次写入多条数据项；导入内容会合并到当前评测集，不会覆盖已有数据。
+D05: RANK 1 | 普通用户能修改 Benchmark 题库或者从 Trace 往里加题吗？
+  first: datasets.md | # 评测数据集 评测数据集用于沉淀离线评测所需的输入样本、预期结果与补充元数据，是评测执行、结果对比与版本回归的基础资产。一套结构稳定、判定标准明确的数据集，能
+E01: RANK 4 | 新建实验向导依次要走哪四步？
+  first: experiments.md | | | **创建** | 实验创建时间 | 列表支持每页 20、50 或 100 条，并可使用上一页、下一页翻页。点击右上角 **新建实验** 进入四步向导。 
+E02: RANK 1 | 监听实验需要一直开着网页吗，后台多久扫一次？
+  first: experiments.md | - 分页浏览并跨页选择 Trace。 - 使用 **选择全部** 批量圈选当前筛选范围。 - 开启 **监听模式**，让该 Agent 后续新上报的 Trace
+E03: RANK 1 | 选生成 Trace 时会重新跑 Agent 吗？
+  first: experiments.md | - 选择已有 Trace 的实验保留当前 Trace，只重试失败评估。 - 生成 Trace 的实验会重新执行 Agent、绑定新 Trace，再运行该 Cas
+E04: RANK 1 | 一个 Trace 匹配多个数据集输入时，参考答案取哪条？
+  first: experiments.md | #### 选择已有 Trace：从数据集导入匹配 选择已有 Trace 时，点击 **从数据集导入匹配**，可以从已有数据集中选择匹配来源。 <p align=
+M01: RANK 1 | 本地模型和 OpenAI 兼容服务一定要填 API Key 吗？
+  first: model-registry.md | ## 模型配置项说明 一个模型配置通常包含以下字段： | 字段 | 说明 | | --- | --- | | **名称** | 便于团队识别与区分用途的业务名称
+M02: RANK 3 | 注册模型时连接测试超时默认多久，可以设到多少？
+  first: model-registry.md | ### 连接测试超时或失败 高峰期模型可能排队较久。出现“测试超时”时，可在模型的 **高级设置** 中延长连接测试超时后重新点击 **测试连接并保存**。已有
+M03: RANK 1 | 想删掉目前的默认模型，要先做哪一步？
+  first: model-registry.md | ## 默认模型机制 默认模型承担平台级兜底职责，通常用于： - 评测、诊断、分析流程的默认调用 - 新任务未显式指定模型时的默认选择 - 平台自动化能力的基础模
+N01: FALSE-HIT (5) | 导出的 Trace Bundle 会自动设置什么加密密码？
+  first: view-traces.md | ## Trace Bundle 导入与导出 - 在 Trace 详情页点击「导出 Trace」，下载的是版本化 Trace Bundle。即使当前打开的是子 A
+N02: FALSE-HIT (5) | 评测数据集能自动把所有题目翻译成英文吗？
+  first: datasets.md | ### 导入格式示例 理想输出评测集（JSON）： ```json [ { "input": "将这句话翻译成英文：今天天气很好。", "expected_ou
+N03: FALSE-HIT (5) | 实验结束后会自动给我发短信通知吗？
+  first: experiments.md | ### Case 明细 Case 表格并排展示输入、参考输出、实际输出、综合分、结果得分和轨迹得分。单个 Case 的结果得分会等待全部已选结果评估器结束，轨迹
+N04: FALSE-HIT (5) | 模型注册页面的供应商按月收费多少钱？
+  first: model-registry.md | ## 页面结构 模型注册页面通常分为两个工作面： 1. **模型供应商选择面** 用于浏览可接入的供应商列表，并发起新增配置。 2. **已注册模型管理面** 
+N05: FALSE-HIT (5) | 链路追踪能预测下周 Agent 失败率吗？
+  first: view-traces.md | ## 常见误区 - 只看最终状态，不看中间 Span 和时间轴 - 只分析失败样本，忽略高质量正向样本的参考价值 - 在多 Agent 场景下忽略主 Agent
