@@ -523,7 +523,7 @@
     {
       "id": "H2-D01",
       "question": "SWE-bench Verified 的自动导入开关默认是开启还是关闭？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "默认开启，`benchmarks.swe-bench.dataset.autoImport` 为 `true`。",
       "cluster": "D-C1",
@@ -533,7 +533,7 @@
     {
       "id": "H2-D02",
       "question": "把 SWE-bench 的自动导入关掉后，已有数据集和管理员手动导入还能继续使用吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "能；设置为 `false` 只跳过启动时自动导入，已有数据集与管理员手动导入仍可使用。",
       "cluster": "D-C1",
@@ -543,7 +543,7 @@
     {
       "id": "H2-D03",
       "question": "SWE-bench Verified 首次自动准备会导入多少条 Case？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "500 条 Case。",
       "cluster": "D-C1",
@@ -553,7 +553,7 @@
     {
       "id": "H2-D04",
       "question": "SWE-bench Verified 的本机覆盖配置需要写入哪个文件？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "`config/benchmark/platform.local.yaml`。",
       "cluster": "D-C1",
@@ -563,7 +563,7 @@
     {
       "id": "H2-D05",
       "question": "SWE-bench Verified 后续启动时，如果数据库里已有完整、可用的数据集，还会重新下载和导入吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "不会；后续启动先检查当前数据库，完整、可用的数据集已经存在时会跳过全部准备和导入步骤。",
       "cluster": "D-C1",
@@ -573,7 +573,7 @@
     {
       "id": "H2-D06",
       "question": "在评测数据集里保存样例时，需要停下来等模型先提取关键观点吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "不需要；保存只执行校验与存储，无需等待模型提取关键观点。",
       "cluster": "D-C2",
@@ -583,7 +583,7 @@
     {
       "id": "H2-D07",
       "question": "预期输出没有变化时，之前提取的关键观点缓存还会保留吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "会；预期输出未变时保留有效缓存，后续评测复用缓存。",
       "cluster": "D-C2",
@@ -593,7 +593,7 @@
     {
       "id": "H2-D08",
       "question": "新增样本或修改预期输出后，系统会在哪个时机提取关键观点并回写到当前样本？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "在首次任务完成度评测时。",
       "cluster": "D-C2",
@@ -603,7 +603,7 @@
     {
       "id": "H2-D09",
       "question": "非空预期输出如果没能拆出独立观点，会不会导致它无法参与任务完成度评测？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "不会；系统会把完整预期输出作为一个兜底观点，避免短答案无法参与任务完成度评测。",
       "cluster": "D-C2",
@@ -613,7 +613,7 @@
     {
       "id": "H2-D10",
       "question": "从已有 Trace 的评测入口运行，首次评测也会包含关键观点提取的耗时吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "会；从“实验”和已有 Trace 评测入口运行时均适用，因此首次评测会包含关键观点提取耗时。",
       "cluster": "D-C2",
@@ -623,7 +623,7 @@
     {
       "id": "H2-D11",
       "question": "评测数据集管理页在搜索或类型筛选后，每页最多展示多少张卡片？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "每页最多展示 12 张卡片。",
       "cluster": "D-C3",
@@ -633,7 +633,7 @@
     {
       "id": "H2-D12",
       "question": "宽屏下评测数据集卡片每行显示几张，最多显示几行？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "每行 4 张、最多 3 行。",
       "cluster": "D-C3",
@@ -643,7 +643,7 @@
     {
       "id": "H2-D13",
       "question": "用窄屏查看评测数据集卡片时，每行列数会怎样变化？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "窄屏会自动减少列数。",
       "cluster": "D-C3",
@@ -653,7 +653,7 @@
     {
       "id": "H2-D14",
       "question": "在数据集管理页做了搜索、切换类型、刷新、新建或删除之后，列表会回到哪一页？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "会回到第一页。",
       "cluster": "D-C3",
@@ -663,7 +663,7 @@
     {
       "id": "H2-D15",
       "question": "数据集卡片列表翻页后，页面会定位到哪里？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "回到卡片列表顶部。",
       "cluster": "D-C3",
@@ -673,7 +673,7 @@
     {
       "id": "H2-D16",
       "question": "在评测数据集里新增字段时，可以选择哪些类型？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "文本、数字、布尔值或 JSON 类型。",
       "cluster": "D-C4",
@@ -683,7 +683,7 @@
     {
       "id": "H2-D17",
       "question": "新增自定义字段的内部标识需要用户自己填写吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "不需要；系统会自动生成内部标识。",
       "cluster": "D-C4",
@@ -693,7 +693,7 @@
     {
       "id": "H2-D18",
       "question": "新增字段时点了取消，再次打开表单会保留刚才填写的内容吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "不会；取消后再次打开时使用空白表单。",
       "cluster": "D-C4",
@@ -703,7 +703,7 @@
     {
       "id": "H2-D19",
       "question": "为已有数据集新增字段后，已有样本在这个新字段下显示什么？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "显示为空，可逐条补充。",
       "cluster": "D-C4",
@@ -713,7 +713,7 @@
     {
       "id": "H2-D20",
       "question": "在单个添加里只填数字 `0` 或布尔值 `false`，会被当作有效值允许保存吗？",
-      "page": "datasets",
+      "page": "general",
       "answerable": true,
       "gold_answer": "会；数字 `0` 和布尔值 `false` 均视为有效值。",
       "cluster": "D-C4",
@@ -723,7 +723,7 @@
     {
       "id": "H2-D21",
       "question": "评测数据集能不能把全部数据项一键导出成文件备份？",
-      "page": "datasets",
+      "page": "general",
       "answerable": false,
       "gold_answer": "资料不足：文档没有说明评测数据集支持批量导出全部数据项或相关导出设置。",
       "cluster": null,
@@ -733,7 +733,7 @@
     {
       "id": "H2-D22",
       "question": "批量导入评测数据项时，单次最多可以导入多少条？",
-      "page": "datasets",
+      "page": "general",
       "answerable": false,
       "gold_answer": "资料不足：文档没有说明批量导入单次可写入的数据项条数上限。",
       "cluster": null,
@@ -743,7 +743,7 @@
     {
       "id": "H2-D23",
       "question": "评测集能不能单独指定哪些成员可以编辑、哪些成员只能查看？",
-      "page": "datasets",
+      "page": "general",
       "answerable": false,
       "gold_answer": "资料不足：文档没有说明评测数据集支持单独配置可编辑或只读成员名单。",
       "cluster": null,
@@ -753,7 +753,7 @@
     {
       "id": "H2-D24",
       "question": "评测数据集能否一键复制出一份包含全部数据项的副本？",
-      "page": "datasets",
+      "page": "general",
       "answerable": false,
       "gold_answer": "资料不足：文档没有说明评测数据集支持整体复制或生成副本的功能。",
       "cluster": null,
@@ -763,7 +763,7 @@
     {
       "id": "H2-D25",
       "question": "评测集能不能自动订阅某个 Agent，把之后新产生的 Trace 持续回流进来？",
-      "page": "datasets",
+      "page": "general",
       "answerable": false,
       "gold_answer": "资料不足：文档没有说明评测数据集支持自动订阅 Agent 或持续自动回流新 Trace。",
       "cluster": null,
@@ -1248,5 +1248,6 @@
     "R4 取四篇文档的 C1 簇；R5取C2；R6取C3；R7取C4。每个受影响题的事实簇整段被改写，使其五个问题答案都改变。",
     "其余80题-场景对的证据引文在修订后保持原文，预期不受影响；无答案题的不可回答性保持不变。"
   ],
-  "frozen_sha256": "3952beba89fd073afb1127d275a507714cf701d6ffdb6e2eb23220f11e5322e1"
+  "metadata_correction_after_baseline": "page_context had invalid value datasets for 25 question drafts; changed to general (the API-supported neutral context) after baseline calls. Facts, questions, labels, model answers unchanged; baseline_retrieval was a plain query without timeout-specific page logic.",
+  "frozen_sha256": "72d1c5796bda7561bc86f815dc091158cec8db4523c68722e950ce026fbd0d33"
 }
