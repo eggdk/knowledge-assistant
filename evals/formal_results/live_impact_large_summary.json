@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "dataset": "Knowledge Assistant｜扩展真实模型评测集（50题）",
+  "dataset_version": "1.0",
+  "model": "agentplan/deepseek-v4-flash",
+  "provider": "user-provided OpenAI-compatible gateway",
+  "source_revision": "bfdd20131330c495707220dc11d7facc9795a3b4",
+  "design": "50 questions, one baseline + three independent simulated revisions",
+  "questions": 50,
+  "answerable_questions": 42,
+  "unanswerable_questions": 8,
+  "scenarios": [
+    {
+      "id": "R1",
+      "name": "默认值、统计与导出规则更新",
+      "questions": 50,
+      "expected_affected": 11,
+      "high_flagged": 17,
+      "true_positive": 11,
+      "false_positive": 6,
+      "false_negative": 0,
+      "true_negative": 33,
+      "precision": 0.6471,
+      "recall": 1.0,
+      "false_positive_rate": 0.1538,
+      "high_flag_rate": 0.34,
+      "false_positive_ids": [
+        "T04",
+        "T05",
+        "E03",
+        "N01",
+        "N03",
+        "A08"
+      ],
+      "high_priority_ids": [
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "E02",
+        "E03",
+        "A02",
+        "A03",
+        "A04",
+        "L02",
+        "X05",
+        "X06",
+        "X07",
+        "X10",
+        "N01",
+        "N03",
+        "A08"
+      ],
+      "new_tokens": 75900,
+      "high_new_tokens": 26857,
+      "new_seconds": 222.45,
+      "potential_new_token_saving_pct": 64.62
+    },
+    {
+      "id": "R2",
+      "name": "权限、字段与版本分析规则更新",
+      "questions": 50,
+      "expected_affected": 11,
+      "high_flagged": 14,
+      "true_positive": 11,
+      "false_positive": 3,
+      "false_negative": 0,
+      "true_negative": 36,
+      "precision": 0.7857,
+      "recall": 1.0,
+      "false_positive_rate": 0.0769,
+      "high_flag_rate": 0.28,
+      "false_positive_ids": [
+        "T01",
+        "N03",
+        "A06"
+      ],
+      "high_priority_ids": [
+        "T01",
+        "T02",
+        "E04",
+        "M03",
+        "A01",
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "X11",
+        "X14",
+        "X15",
+        "N03",
+        "A06"
+      ],
+      "new_tokens": 75974,
+      "high_new_tokens": 21567,
+      "new_seconds": 220.48,
+      "potential_new_token_saving_pct": 71.61
+    },
+    {
+      "id": "R3",
+      "name": "删除模型注册文档 + 新增两项证据",
+      "questions": 50,
+      "expected_affected": 9,
+      "high_flagged": 12,
+      "true_positive": 9,
+      "false_positive": 3,
+      "false_negative": 0,
+      "true_negative": 38,
+      "precision": 0.75,
+      "recall": 1.0,
+      "false_positive_rate": 0.0732,
+      "high_flag_rate": 0.24,
+      "false_positive_ids": [
+        "T04",
+        "N04",
+        "A08"
+      ],
+      "high_priority_ids": [
+        "T04",
+        "M01",
+        "M02",
+        "M03",
+        "A05",
+        "X16",
+        "X17",
+        "X18",
+        "N01",
+        "N03",
+        "N04",
+        "A08"
+      ],
+      "new_tokens": 84104,
+      "high_new_tokens": 24704,
+      "new_seconds": 273.14,
+      "potential_new_token_saving_pct": 70.63
+    }
+  ],
+  "overall": {
+    "pairs": 150,
+    "expected_affected": 31,
+    "true_positive": 31,
+    "false_positive": 12,
+    "false_negative": 0,
+    "true_negative": 107,
+    "high_flagged": 43,
+    "precision": 0.7209,
+    "recall": 1.0,
+    "f1": 0.8378,
+    "false_positive_rate": 0.1008,
+    "high_flag_rate": 0.2867
+  },
+  "confidence_intervals_95": {
+    "method": "Wilson intervals on paired rows; recall is a conservative lower bound because 31/31 limits the estimate",
+    "precision": [
+      0.5731,
+      0.8325
+    ],
+    "recall_lower_wilson_bound": 0.8897
+  },
+  "false_positive_breakdown": {
+    "retrieval_rank_only": 3,
+    "citation_changed": 2,
+    "new_evidence_on_unanswerable": 7
+  },
+  "token_usage": {
+    "baseline_50_answers": 76810,
+    "all_150_new_answers": 235978,
+    "all_150_high_priority_new_answers": 73128,
+    "all_retained_tokens": 312788,
+    "potential_new_token_saving_pct": 69.01,
+    "note": "按事后核对的高风险集合估算；实验为了得到全部参考，实际仍生成了全部150道新版回答，未发生真实节省。"
+  },
+  "timing_seconds": {
+    "baseline_50": 186.61,
+    "new_150": 716.06,
+    "retained_total": 902.67,
+    "note": "逐次 perf_counter，包含请求、校验与保存；非严格隔离的纯网络耗时。"
+  },
+  "call_accounting": {
+    "retained_successful_calls": 200,
+    "successful_calls_including_discarded_reruns": 350,
+    "discarded_successful_calls": 150,
+    "note": "First R2 run was invalidated by a contradictory OR-semantics example; script resume also reran R1/R3 once. 150 successful calls are excluded from analysis; all retained final results are from the corrected runs."
+  },
+  "quality_audit": {
+    "method": "对 50 道基线题、31 道预期受影响题的新版回答，逐题对照原文或变更后的文档事实核对；未将同义改写视为影响。",
+    "baseline_answerable_correct": 42,
+    "baseline_answerable_total": 42,
+    "baseline_unanswerable_refused": 8,
+    "baseline_unanswerable_total": 8,
+    "affected_new_answers_correct": 30,
+    "affected_new_answers_total": 31,
+    "affected_new_answer_errors": [
+      {
+        "id": "X17",
+        "scenario": "R3",
+        "note": "删除 model-registry.md 后未正确拒答；错误拼接 experiments.md 中“生成 Trace”的超时说明，并直接带出 S1/S3 引用标记。"
+      }
+    ]
+  }
+}

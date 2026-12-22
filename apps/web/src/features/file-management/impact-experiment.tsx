@@ -1,9 +1,8 @@
 import live from '../../../../../evals/agent_insight/live_impact_results.json'
 import { Modal } from './components'
-import { priorityLabels } from './impact-model'
 
 // Fixed development-set results in docs/创新功能实施与前端对接说明.md §§11–12.
-// Reproduce with python -m app.impact_evaluation, without a model key.
+// Reproduce offline with python -m app.impact_evaluation; no model key is needed.
 const methods = [
   { name: '全量复核', count: 40, hits: 25 },
   { name: '按文件版本', count: 25, hits: 15 },
@@ -11,14 +10,16 @@ const methods = [
   { name: '仅高优先级', count: 25, hits: 25 },
 ]
 const percent = (fraction: number) => fraction.toLocaleString('zh-CN', { style: 'percent', maximumFractionDigits: 2 })
-const number = (value: number) => value.toLocaleString('zh-CN')
-const high = live.records.filter(row => row.impact.priority === 'high')
-const total = live.records.reduce((sum, row) => sum + row.old_usage.total_tokens + row.new_usage.total_tokens, 0)
-const allNew = live.records.reduce((sum, row) => sum + row.new_usage.total_tokens, 0)
-const highNew = high.reduce((sum, row) => sum + row.new_usage.total_tokens, 0)
-const seconds = live.records.reduce((sum, row) => sum + row.old_seconds + row.new_seconds, 0)
+const number = (value: number) => value.toLocaleString('zh-CN', { maximumFractionDigits: 0 })
+const scenarioNames: Record<string, string> = {
+  R1: '数值 / 统计 / 导出',
+  R2: '权限 / 字段 / 版本分析',
+  R3: '删除文档 + 新增证据',
+}
 
 export function ExperimentDialog({ onClose }: { onClose: () => void }) {
+  const o = live.overall
+  const tokens = live.token_usage
   return (
     <Modal title="对照实验" wide description="项目固定样本 · 与当前知识库的实时统计分开展示" onClose={onClose}>
       <div className="fm-dialog-body fm-impact-experiment">
@@ -32,22 +33,32 @@ export function ExperimentDialog({ onClose }: { onClose: () => void }) {
           ))}</tbody>
         </table>
         <p>开发集未调用模型，调用次数按每题生成一次估算。风险分级参考了这组样本，实际复核时仍应检查常规项。</p>
-        <h3>真实模型 · {live.records.length} 题新旧答案对照</h3>
-        <p>在 Agent Insight 公开文档上模拟变更，使用 {live.model} 完成 {live.calls} 次请求，
-          共 {number(total)} Token，逐次耗时合计 {seconds.toFixed(1)} 秒。</p>
+        <h3>真实模型扩展验证 · {live.questions} 题 × {live.scenario_count} 个独立修订场景</h3>
+        <p>在四篇 Agent Insight 公开文档上设计 50 道题（42 道有答案、8 道无答案），得到 {live.pair_count} 组新旧配对；
+          使用 {live.model} 完成 {live.successful_model_calls} 次有效调用，共 {number(tokens.all_retained_tokens)} Token。
+          另有 {live.call_accounting.discarded_successful_calls} 次修订重跑未计入，节省为按实测新版用量推算。</p>
         <table className="fm-table">
-          <thead><tr>{['问题', '原答案要点', '新答案要点', '优先级', '新版 Token'].map(label =>
+          <thead><tr>{['修订场景', '预期受影响', '高风险候选', '命中 TP', '误报 FP', '查准率', '查全率'].map(label =>
             <th scope="col" key={label}>{label}</th>)}</tr></thead>
-          <tbody>{live.records.map(row => (
+          <tbody>{live.scenarios.map(row => (
             <tr key={row.id}>
-              <td>{row.question}</td><td>{row.before || '资料不足'}</td><td>{row.after || '资料不足'}</td>
-              <td>{priorityLabels[row.impact.priority as keyof typeof priorityLabels]}</td>
-              <td>{number(row.new_usage.total_tokens)}</td>
+              <td>{row.id} · {scenarioNames[row.id] ?? row.name}</td>
+              <td>{row.expected_affected}</td><td>{row.high_flagged}</td><td>{row.true_positive}</td>
+              <td>{row.false_positive}</td><td>{percent(row.precision)}</td><td>{percent(row.recall)}</td>
             </tr>
           ))}</tbody>
+          <tfoot><tr>
+            <td>合计（150 组配对）</td><td>{o.expected_affected}</td><td>{o.high_flagged}</td>
+            <td>{o.true_positive}</td><td>{o.false_positive}</td><td>{percent(o.precision)}</td><td>{percent(o.recall)}</td>
+          </tr></tfoot>
         </table>
-        <p>实际全量生成新版答案使用 {number(allNew)} Token，其中 {high.length} 道高优先级题使用 {number(highNew)} Token。
-          若仅生成高优先级题，按本次用量推算可减少 {percent(1 - highNew / allNew)}。小样本结果仅供参考。</p>
+        <p>高风险召回 {o.true_positive}/{o.expected_affected}（零漏检），但高风险候选中有 {o.false_positive} 个误报，查准率 {percent(o.precision)}。
+          若只生成高风险候选，按实测新版用量可少 {number(tokens.all_150_new_answers - tokens.all_150_high_priority_new_answers)} Token（{percent(1 - tokens.all_150_high_priority_new_answers / tokens.all_150_new_answers)}）；
+          实验实际仍生成全部 150 道新版，这是推算，不是实际账单下降。</p>
+        <p>质量边界：31 道受影响题的新版回答中 30 道正确；X17@R3 在删除 model-registry 文档后错误拼接无关超时内容。
+          基线 42/42 道有答案题正确、8/8 道无答案题拒答。扩展验证为单模型、单轮、模拟修订，结果仍受作者标签限制。</p>
+        <p>旧 8 题 qwen3.7-plus pilot 的原始数据保留在 live_impact_results_qwen_pilot.json，不与扩展验证混算。
+          下方不再逐条展开 150 行；逐题新旧回答、引用、Token 与耗时保存在 evals/agent_insight/live_impact_results.json，完整表格见正式测试与实验结果工作簿。</p>
       </div>
       <footer className="fm-dialog-footer"><button className="fm-button" onClick={onClose}>关闭</button></footer>
     </Modal>

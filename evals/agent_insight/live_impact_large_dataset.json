@@ -1,0 +1,604 @@
+{
+  "version": "1.0",
+  "name": "Knowledge Assistant｜扩展真实模型评测集（50题）",
+  "description": "在固定上游公开文档上设计，覆盖4篇文档与页面场景；42道有答案题用于新旧答案与Token对照，8道无答案题检验资料不足状态。题目来自已验收问法与新增18个独立事实问法。",
+  "source_revision": "bfdd20131330c495707220dc11d7facc9795a3b4",
+  "source_docs": [
+    "view-traces.md",
+    "experiments.md",
+    "datasets.md",
+    "model-registry.md"
+  ],
+  "question_count": 50,
+  "answerable_count": 42,
+  "unanswerable_count": 8,
+  "questions": [
+    {
+      "id": "T01",
+      "question": "我只想排查派生出来的子任务，该选什么 Agent 范围？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "适合排查派生任务、分工任务和协作路径"
+    },
+    {
+      "id": "T02",
+      "question": "同时勾选两个用户标签，是满足任意一个还是都要满足？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "多个标签采用 AND 语义"
+    },
+    {
+      "id": "T03",
+      "question": "链路追踪列表每页有多少条记录？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "列表每页显示 20 条"
+    },
+    {
+      "id": "T04",
+      "question": "Trace 显示超时是不是说明 Agent 已经执行失败？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "超时只表示这段时间没有收到新数据"
+    },
+    {
+      "id": "T05",
+      "question": "耗时刚好一分钟的节点会出现在仅慢节点里吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "恰好 60 秒以及缺少耗时的事件不匹配"
+    },
+    {
+      "id": "T06",
+      "question": "从子 Agent 详情导出链路，会只导出这个子节点吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "导出范围仍是根 Trace 与全部子 Agent 节点"
+    },
+    {
+      "id": "D01",
+      "question": "哪类评测集用于通过故障模式注入来检验恢复能力？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "通过故障模式与子模式定义注入场景"
+    },
+    {
+      "id": "D02",
+      "question": "Benchmark 数据集在页面上能看到哪些内容？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "只读展示接入包声明的公开字段"
+    },
+    {
+      "id": "D03",
+      "question": "创建评测数据集要先定义什么，之后再补什么？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "先定义评测集，再维护数据项"
+    },
+    {
+      "id": "D04",
+      "question": "除了批量导入，能从运行记录加评测样例吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "从 Trace 详情执行 **加入评测集** 录入样例"
+    },
+    {
+      "id": "D05",
+      "question": "普通用户能修改 Benchmark 题库或者从 Trace 往里加题吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "普通用户不能编辑、删除或从 Trace 回流"
+    },
+    {
+      "id": "E01",
+      "question": "新建实验向导依次要走哪四步？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行"
+    },
+    {
+      "id": "E02",
+      "question": "监听实验需要一直开着网页吗，后台多久扫一次？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "服务端约每 5 秒扫描数据库，不需要保持实验页面打开"
+    },
+    {
+      "id": "E03",
+      "question": "选生成 Trace 时会重新跑 Agent 吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "使用数据集 Case 重新运行 Agent"
+    },
+    {
+      "id": "E04",
+      "question": "一个 Trace 匹配多个数据集输入时，参考答案取哪条？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "优先选择更长、更具体的一条"
+    },
+    {
+      "id": "M01",
+      "question": "本地模型和 OpenAI 兼容服务一定要填 API Key 吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "Local AI 与 Custom（OpenAI Compatible）可留空"
+    },
+    {
+      "id": "M02",
+      "question": "注册模型时连接测试超时默认多久，可以设到多少？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "默认 60 秒，范围 10～300 秒"
+    },
+    {
+      "id": "M03",
+      "question": "想删掉目前的默认模型，要先做哪一步？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "删除当前默认模型前，应先完成新的默认模型切换"
+    },
+    {
+      "id": "A01",
+      "question": "同一条 Trace 两次加入已有评测数据集，系统按哪个字段去重？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "按 Trace 的 `taskId` 去重"
+    },
+    {
+      "id": "A02",
+      "question": "实验的 JSON 配置导入限制文件大小和嵌套深度吗？分别是多少？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "限制为 256 KiB、32 层"
+    },
+    {
+      "id": "A03",
+      "question": "普通单组实验完成且非监听时，同基线趋势最多展示多少次实验？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "最多 50 次同基线趋势"
+    },
+    {
+      "id": "A04",
+      "question": "从链路追踪列表导入 Trace Bundle，有多大的文件上限和多少个执行节点的上限？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "导入上限为 50 MB、500 个执行节点"
+    },
+    {
+      "id": "A05",
+      "question": "已经注册的模型手动做健康检查时，使用哪里的超时配置？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "手动健康检查使用该模型保存的超时值"
+    },
+    {
+      "id": "L02",
+      "question": "实验中每个 Case 的 Agent 执行上限默认是多少分钟？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "默认 10 分钟，可在实验向导中配置为 30～3600 秒"
+    },
+    {
+      "id": "X01",
+      "question": "链路追踪列表中的 IP 列默认显示吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "IP 列默认隐藏，可在「列设置」中勾选 IP 显示。"
+    },
+    {
+      "id": "X02",
+      "question": "链路追踪筛选用户标签时最多可以同时选多少个标签？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "最多选择 20 个标签。"
+    },
+    {
+      "id": "X03",
+      "question": "在版本管理里删除标签是软删除还是硬删除？会有什么影响？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "删除标签是硬删除，会移除对应 Trace 绑定；删除版本标签还会影响版本分析。"
+    },
+    {
+      "id": "X04",
+      "question": "版本分析里的「平均任务完成度」满分多少，页面以什么单位展示？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "满分 100 的评估分，页面以「分」而不是百分号展示。"
+    },
+    {
+      "id": "X05",
+      "question": "链路追踪顶部统计在页面可见时多久更新一次？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "页面可见时每 30 秒更新一次；未结束的统计请求不会重复发起。"
+    },
+    {
+      "id": "X06",
+      "question": "链路追踪列表在页面可见时多久检查一次刷新？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "列表在页面可见时每五秒检查刷新；上一轮未返回时会等待，不重复加载。"
+    },
+    {
+      "id": "X07",
+      "question": "链路追踪的筛选、排序和顶部统计只统计当前页吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "不是只统计当前页；筛选、排序和顶部统计作用于当前账号及所选条件下的全部匹配记录。"
+    },
+    {
+      "id": "X08",
+      "question": "实验列表支持每页显示多少条？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "实验列表支持每页 20、50 或 100 条。"
+    },
+    {
+      "id": "X09",
+      "question": "实验名称长度限制是多少个字符，运行中和已完成的实验能改名吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "实验名称须为 1～120 个字符；运行中和已完成的实验都可以修改名称。"
+    },
+    {
+      "id": "X10",
+      "question": "实验同基线趋势默认展示最近几次？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "默认窗口展示最近 10 次，最多可选最近 10、20 或 50 次。"
+    },
+    {
+      "id": "X11",
+      "question": "删除实验或 Case 是逻辑删除吗，源数据会被删吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "是逻辑删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像保留，被删除的 Case 不计入成绩。"
+    },
+    {
+      "id": "X12",
+      "question": "实验列表中的「同配置实验」和「复用评测配置」有什么区别？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "同配置实验按原实验的冻结配置直接创建并运行新实验；复用评测配置会把配置带入新实验向导供核对和调整。"
+    },
+    {
+      "id": "X13",
+      "question": "评测数据集批量导入数据项支持哪些方式或格式？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "支持 JSON、CSV 文本或文件上传，一次写入多条数据项。"
+    },
+    {
+      "id": "X14",
+      "question": "新建评测数据集时必须包含 input 和 reference_output 字段吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "不强制存在 input 或 reference_output，但数据集至少保留一个字段。"
+    },
+    {
+      "id": "X15",
+      "question": "从 Trace 回流加入已有评测数据集时，系统默认选中哪个数据集？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "默认选择最近更新的数据集；没有已有数据集时默认进入新建模式。"
+    },
+    {
+      "id": "X16",
+      "question": "模型注册里的连接测试超时会改变评测任务的超时吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "不会；连接测试超时用于保存前测试和手动健康检查，不影响评测任务超时。"
+    },
+    {
+      "id": "X17",
+      "question": "模型连接测试显示超时，是否说明配置错误或模型永久不可用？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "不等于；超时只表示本次等待预算已用完，不等同于配置错误或模型永久不可用。"
+    },
+    {
+      "id": "X18",
+      "question": "Local AI 或 Custom 模型可以配置自定义 HTTP Header 吗？这些值会如何保护？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "可以；Local AI 与 Custom（OpenAI Compatible）可配置自定义 HTTP Header，请求头值按密钥脱敏。"
+    },
+    {
+      "id": "N01",
+      "question": "导出的 Trace Bundle 会自动设置什么加密密码？",
+      "page": "trace",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "N02",
+      "question": "评测数据集能自动把所有题目翻译成英文吗？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "N03",
+      "question": "实验结束后会自动给我发短信通知吗？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "N04",
+      "question": "模型注册页面的供应商按月收费多少钱？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "N05",
+      "question": "链路追踪能预测下周 Agent 失败率吗？",
+      "page": "trace",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "A06",
+      "question": "链路追踪能把我保存的筛选条件同步到钉钉群吗？具体怎么设置？",
+      "page": "trace",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "A07",
+      "question": "评测数据集能定时从企业 LDAP 通讯录同步成员吗？请给出配置入口。",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    },
+    {
+      "id": "A08",
+      "question": "Agent Insight 的实验趋势图有定时导出成 PPT 的设置吗？默认什么时候导出？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足，知识库未说明"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "R1",
+      "name": "默认值、统计与导出规则更新",
+      "notes": "同行修改统计、列表、导出、实验阈值等12题所依赖的事实。",
+      "replacements": [
+        {
+          "path": "view-traces.md",
+          "before": "列表每页显示 20 条。",
+          "after": "列表每页显示 50 条。",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "筛选和排序作用于当前账号及所选条件下的全部匹配记录，顶部统计也按该范围计算；它们不会只统计当前页。",
+          "after": "筛选和排序只作用于当前账号当前页的记录，顶部统计也只统计当前页；不会统计其他页的匹配记录。",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "每 30 秒更新",
+          "after": "每 60 秒更新",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "每五秒检查刷新",
+          "after": "每十秒检查刷新",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "**仅慢节点（>60s）**按事件节点的耗时严格筛选：恰好 60 秒以及缺少耗时的事件不匹配。开启后耗时筛选固定为 `>60s`，关闭后可重新选择。根 Agent 保留为层级入口，子 Agent 行不直接按自身耗时筛选，但会随所属父事件被过滤或因折叠而隐藏。因此，保留下来的 Agent 行不代表其耗时一定超过 60 秒。",
+          "after": "**仅慢节点（>120s）**按事件节点的耗时严格筛选：恰好 120 秒以及缺少耗时的事件不匹配。开启后耗时筛选固定为 `>120s`，关闭后可重新选择。根 Agent 保留为层级入口，子 Agent 行不直接按自身耗时筛选，但会随所属父事件被过滤或因折叠而隐藏。因此，保留下来的 Agent 行不代表其耗时一定超过 120 秒。",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
+          "after": "如果当前打开的是子 Agent，只导出该子节点及其下级，不包含根 Trace 和兄弟节点。",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "导入上限为 50 MB、500 个执行节点。",
+          "after": "导入上限为 100 MB、800 个执行节点。",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "每个 Case 的 Agent 执行上限默认是 10 分钟，可在实验向导中配置为 30～3600 秒；",
+          "after": "每个 Case 的 Agent 执行上限默认是 15 分钟，可在实验向导中配置为 30～3600 秒；",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "服务端约每 5 秒扫描数据库",
+          "after": "服务端约每 10 秒扫描数据库",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "限制为 256 KiB、32 层",
+          "after": "限制为 512 KiB、48 层",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "会展示最多 50 次同基线趋势",
+          "after": "会展示最多 80 次同基线趋势",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "默认窗口展示最近 10 次；历史超过 10 次时可从下拉框选择最多显示最近 10、20 或 50 次",
+          "after": "默认窗口展示最近 20 次；历史超过 20 次时可从下拉框选择最多显示最近 20、40 或 80 次",
+          "count": 1
+        }
+      ],
+      "deletions": [],
+      "additions": [],
+      "affected_ids": [
+        "T03",
+        "X05",
+        "X06",
+        "X07",
+        "T06",
+        "A04",
+        "L02",
+        "E02",
+        "A02",
+        "A03",
+        "X10"
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "权限、字段与版本分析规则更新",
+      "notes": "同行修改标签、列默认值、删除语义、字段约束与数据集默认选择等11题所依赖的事实。",
+      "replacements": [
+        {
+          "path": "view-traces.md",
+          "before": "多个标签采用 AND 语义，只保留同时包含全部所选标签的 Trace",
+          "after": "多个标签采用 OR 语义，只保留包含任意一个所选标签的 Trace",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "多个标签采用 AND 语义。例如同时选择版本标签 `release-v2` 与业务标签 `scene-regression` 时，只显示同时绑定这两个标签的 Trace。",
+          "after": "多个标签采用 OR 语义。例如同时选择版本标签 `release-v2` 与业务标签 `scene-regression` 时，只显示至少绑定其中一个标签的 Trace。",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "最多选择 20 个标签",
+          "after": "最多选择 30 个标签",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "**IP 列默认隐藏**，需要查看时在“列设置”中勾选 **IP**",
+          "after": "**IP 列默认显示**，需要隐藏时在“列设置”中取消勾选 **IP**",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "勾选默认隐藏的 **IP** 列",
+          "after": "取消勾选默认显示的 **IP** 列",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "删除标签是硬删除，会移除对应 Trace 绑定，其中版本标签还会影响版本分析。",
+          "after": "删除标签是软删除，会保留对应 Trace 绑定，其中版本标签不再影响版本分析。",
+          "count": 1
+        },
+        {
+          "path": "view-traces.md",
+          "before": "任务完成度是满分 100 的评估分，页面以「分」而不是百分号展示；",
+          "after": "任务完成度是满分 120 的评估分，页面以百分号而不是「分」展示；",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "优先选择更长、更具体的一条",
+          "after": "优先选择更短、更宽泛的一条",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "这是逻辑删除：源数据集、Skill 版本、共享 Trace、日志和缓存镜像保留。",
+          "after": "这会物理删除实验记录以及源数据集、Skill 版本、共享 Trace、日志和缓存镜像。",
+          "count": 1
+        },
+        {
+          "path": "model-registry.md",
+          "before": "删除当前默认模型前，应先完成新的默认模型切换。",
+          "after": "可以直接删除当前默认模型，不需要先切换新的默认模型。",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "系统默认选择最近更新的一条",
+          "after": "系统默认选择最早创建的一条",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "`reference_output` 是可选的预期输出字段。没有该字段或字段值为空不影响样本保存；只有依赖预期输出的评测指标会缺少对比基线。",
+          "after": "`reference_output` 是必填的预期输出字段。没有该字段或字段值为空时不能保存样本。",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "系统按 Trace 的 `taskId` 去重",
+          "after": "系统按 Trace 的 `sessionId` 去重",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "数据集至少保留一个字段，但不强制存在 `input` 或 `reference_output`。",
+          "after": "数据集必须同时包含 `input` 和 `reference_output`，其他字段可选。",
+          "count": 1
+        }
+      ],
+      "deletions": [],
+      "additions": [],
+      "affected_ids": [
+        "T02",
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "E04",
+        "X11",
+        "M03",
+        "X15",
+        "A01",
+        "X14"
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "删除模型注册文档 + 新增两项证据",
+      "notes": "删除 model-registry.md，并新增短信通知、Trace Bundle 加密说明两份模拟资料；其中两道原本无答案的题变为可回答。",
+      "replacements": [],
+      "deletions": [
+        "model-registry.md"
+      ],
+      "additions": [
+        {
+          "path": "notification-demo.md",
+          "content": "# 实验结束短信通知（模拟版本）\n\n实验结束后不会默认发送短信。需要在“通知设置”中启用短信订阅并绑定手机号；启用后，实验结束会向订阅用户发送短信通知。短信订阅默认关闭。"
+        },
+        {
+          "path": "trace-export-security-demo.md",
+          "content": "# Trace Bundle 导出安全说明（模拟版本）\n\n导出 Trace Bundle 时不会自动设置加密密码；默认导出的是明文 JSON 文件。传输和保存该文件时请自行使用受控渠道或存储加密。"
+        }
+      ],
+      "affected_ids": [
+        "M01",
+        "M02",
+        "M03",
+        "A05",
+        "X16",
+        "X17",
+        "X18",
+        "N01",
+        "N03"
+      ]
+    }
+  ],
+  "label_audit_notes": [
+    "T05（恰好60秒是否命中仅慢节点）在阈值从>60s改为>120s后答案仍为“不会”，因此不列为R1受影响题。",
+    "R2首轮发现OR说明与示例矛盾；修正文档使所有语句一致后重跑R2全量50题。",
+    "所有语义标签按“正确回答是否需要变化”判定，而非按是否复用了相同检索片段判定。"
+  ]
+}

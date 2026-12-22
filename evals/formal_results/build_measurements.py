@@ -88,88 +88,46 @@ def build_offline() -> dict:
 
 
 def build_live() -> dict:
+    """Expose the 50-question / 3-scenario live run in flattened, auditable form."""
     raw = json.loads(LIVE.read_text(encoding="utf-8"))
+    summary = json.loads((HERE / "live_impact_large_summary.json").read_text(encoding="utf-8"))
     records = []
-    for r in raw["records"]:
-        new = r["new_response"]
-        old = r["old_response"]
-        records.append(
-            {
-                "id": r["id"],
-                "question": r["question"],
-                "page": r["page"],
-                "expected_impact": r["expected_impact"],
-                "before": r["before"],
-                "after": r["after"],
-                "priority": r["impact"]["priority"],
-                "status": r["impact"]["status"],
-                "reasons": r["impact"]["reasons"],
-                "old_answer": old["answer"],
-                "new_answer": new["answer"],
-                "old_answer_status": old["answer_status"],
-                "new_answer_status": new["answer_status"],
-                "old_tokens": r["old_usage"]["total_tokens"],
-                "new_tokens": r["new_usage"]["total_tokens"],
-                "old_prompt_tokens": r["old_usage"]["prompt_tokens"],
-                "new_prompt_tokens": r["new_usage"]["prompt_tokens"],
-                "old_completion_tokens": r["old_usage"]["completion_tokens"],
-                "new_completion_tokens": r["new_usage"]["completion_tokens"],
-                "old_seconds": r["old_seconds"],
-                "new_seconds": r["new_seconds"],
-                "old_citations": [
-                    {
-                        "path": c["relative_path"],
-                        "version": c["version_no"],
-                        "start_line": c["start_line"],
-                        "end_line": c["end_line"],
-                    }
-                    for c in old["citations"]
-                ],
-                "new_citations": [
-                    {
-                        "path": c["relative_path"],
-                        "version": c["version_no"],
-                        "start_line": c["start_line"],
-                        "end_line": c["end_line"],
-                    }
-                    for c in new["citations"]
-                ],
-            }
-        )
-    impact = [r for r in records if r["expected_impact"]]
-    high = [r for r in records if r["priority"] == "high"]
-    other = [r for r in records if r["priority"] != "high"]
-    tp = sum(r["expected_impact"] and r["priority"] == "high" for r in records)
-    fp = sum((not r["expected_impact"]) and r["priority"] == "high" for r in records)
-    fn = sum(r["expected_impact"] and r["priority"] != "high" for r in records)
-    return {
-        "dataset": raw["dataset"],
-        "model": raw["model"],
-        "source_revision": raw["source_revision"],
-        "calls": raw["calls"],
-        "records": records,
-        "aggregate": {
-            "expected_affected": len(impact),
-            "high_priority": len(high),
-            "high_true_positive": tp,
-            "high_false_positive": fp,
-            "high_false_negative": fn,
-            "high_precision": round(tp / (tp + fp), 4) if tp + fp else None,
-            "high_recall": round(tp / (tp + fn), 4) if tp + fn else None,
-            "old_tokens_total": sum(r["old_tokens"] for r in records),
-            "new_tokens_total": sum(r["new_tokens"] for r in records),
-            "both_rounds_tokens_total": sum(r["old_tokens"] + r["new_tokens"] for r in records),
-            "high_new_tokens_total": sum(r["new_tokens"] for r in high),
-            "other_new_tokens_total": sum(r["new_tokens"] for r in other),
-            "high_old_tokens_total": sum(r["old_tokens"] for r in high),
-            "old_seconds_sum": round(sum(r["old_seconds"] for r in records), 3),
-            "new_seconds_sum": round(sum(r["new_seconds"] for r in records), 3),
-            "both_rounds_seconds_sum": round(sum(r["old_seconds"] + r["new_seconds"] for r in records), 3),
-            "estimated_new_token_reduction_if_only_high": round(1 - sum(r["new_tokens"] for r in high) / sum(r["new_tokens"] for r in records), 4),
-            "estimated_new_token_saving": sum(r["new_tokens"] for r in records) - sum(r["new_tokens"] for r in high),
-        },
+    for q in raw["records"]:
+        base = q["baseline"]
+        for sid in ("R1", "R2", "R3"):
+            s = q["scenarios"][sid]
+            records.append({
+                "id": f"{q['id']}@{sid}", "question": q["question"], "page": q["page"],
+                "scenario": sid, "expected_impact": s["expected_impact"],
+                "priority": s["impact"]["priority"], "status": s["impact"]["status"],
+                "reasons": s["impact"]["reasons"], "gold_answer": q["gold_answer"],
+                "old_answer": base["response"]["answer"], "new_answer": s["new_response"]["answer"],
+                "old_answer_status": base["response"]["answer_status"],
+                "new_answer_status": s["new_response"]["answer_status"],
+                "old_tokens": base["usage"]["total_tokens"], "new_tokens": s["new_usage"]["total_tokens"],
+                "old_seconds": base["seconds"], "new_seconds": s["new_seconds"],
+                "old_citations": [{"path": c["relative_path"], "version": c["version_no"],
+                                   "start_line": c["start_line"], "end_line": c["end_line"]} for c in base["response"]["citations"]],
+                "new_citations": [{"path": c["relative_path"], "version": c["version_no"],
+                                   "start_line": c["start_line"], "end_line": c["end_line"]} for c in s["new_response"]["citations"]],
+            })
+    o, t = summary["overall"], summary["token_usage"]
+    high_new = t["all_150_high_priority_new_answers"]
+    legacy_aggregate = {
+        "expected_affected": o["expected_affected"], "high_priority": o["high_flagged"],
+        "high_true_positive": o["true_positive"], "high_false_positive": o["false_positive"],
+        "high_false_negative": o["false_negative"], "high_precision": o["precision"],
+        "high_recall": o["recall"], "high_f1": o["f1"], "high_flag_rate": o["high_flag_rate"],
+        "old_tokens_total": t["baseline_50_answers"], "new_tokens_total": t["all_150_new_answers"],
+        "both_rounds_tokens_total": t["all_retained_tokens"], "high_new_tokens_total": high_new,
+        "other_new_tokens_total": t["all_150_new_answers"] - high_new,
+        "old_seconds_sum": summary["timing_seconds"]["baseline_50"], "new_seconds_sum": summary["timing_seconds"]["new_150"],
+        "both_rounds_seconds_sum": summary["timing_seconds"]["retained_total"],
+        "estimated_new_token_reduction_if_only_high": round(1 - high_new / t["all_150_new_answers"], 4),
+        "estimated_new_token_saving": t["all_150_new_answers"] - high_new,
     }
-
+    return {**summary, "calls": raw["successful_model_calls"], "records": records,
+            "aggregate": legacy_aggregate}
 
 def main() -> None:
     pytest_text = (EVIDENCE / "pytest.txt").read_text(encoding="utf-8")
@@ -197,7 +155,7 @@ def main() -> None:
             "fastapi": "0.156.8",
             "pydantic": "2.14.1",
             "sqlite_backend": "Python 内置 sqlite3",
-            "model": "qwen3.7-plus",
+            "model": "agentplan/deepseek-v4-flash（扩展验证）；qwen3.7-plus（前期 8 题 pilot）",
             "host": "Agent Insight bfdd201（已应用项目接入补丁）",
         },
         "tests": {

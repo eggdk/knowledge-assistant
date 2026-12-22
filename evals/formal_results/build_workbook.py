@@ -130,7 +130,7 @@ results = [
     ("检索 Top-5（固定开发集 18 道有答案题）", "17 / 18 = 94.4%", "独立验收集 5/5；无答案题均非零候选，需模型拒答", BLUE),
     ("40 题离线：引用+检索快照保守清单", "Recall 100% · Precision 75.76%", "选中 33、命中 25、误报 8、漏检 0；预计少调用 7 次", TEAL),
     ("40 题离线：仅高优先级", "Recall 100% · Precision 100%", "开发集内结果，规则看过该数据，需独立验证；预计少调用 15 次（37.5%）", AMBER),
-    ("8 题真实模型对照", "高风险命中 4/4 · 预计少 50.89% Token", "16 次调用、22,350 Token、33.72 秒；本轮实际全量生成，节省为推算", AMBER),
+    ("150 组真实模型对照", "零漏检 31/31 · 高优先级查准率 72.1%", "50 题 × 3 场景；200 次有效调用；预计新版 Token 省 69.01%，实际全量生成", AMBER),
 ]
 for i, (label, value, note, accent) in enumerate(results, start=10):
     data_cell(ws.cell(i, 1, label), fill_color=PALE, bold=True, color=NAVY, size=10)
@@ -330,10 +330,10 @@ widths(ws, {"L": 13, "M": 13})
 # =====================================================================
 ws = wb.create_sheet("06 真实模型实验")
 ws.sheet_view.showGridLines = False
-ws.freeze_panes = "B5"
-title(ws, "真实模型 8 题新旧版本对照（qwen3.7-plus）", 16,
-      "固定公开文档 + 模拟变更：分页 20→50、执行上限 10→15 分钟、删除 model-registry、追加 datasets 排版、新增 notification-demo；16 次调用")
-headers = ["ID", "问题", "页面", "预期受影响", "风险分级", "影响原因", "旧版回答", "新版回答", "旧状态", "新状态", "旧 Token", "新 Token", "旧秒", "新秒", "旧版引用", "新版引用"]
+ws.freeze_panes = "C5"
+title(ws, "真实模型扩展验证：50 题 × 3 个修订场景（agentplan/deepseek-v4-flash）", 16,
+      "固定公开文档 + 3 个独立修订场景；50 道基线（50 次）+ 150 组新版（150 次）= 200 次有效调用；42 道有答案 + 8 道无答案")
+headers = ["ID（题@场景）", "问题", "页面", "预期受影响", "风险分级", "影响原因", "旧版回答", "新版回答", "旧状态", "新状态", "旧 Token", "新 Token", "旧秒", "新秒", "旧版引用", "新版引用"]
 header_row(ws, 4, headers)
 live = DATA["live_impact"]
 for ri, r in enumerate(live["records"], start=5):
@@ -342,62 +342,48 @@ for ri, r in enumerate(live["records"], start=5):
         return "；".join(f'{c["path"]} v{c["version"]} L{c["start_line"]}-{c["end_line"]}' for c in arr) or "—"
     vals = [r["id"], r["question"], r["page"], "是" if r["expected_impact"] else "否", r["priority"], reasons, r["old_answer"], r["new_answer"], r["old_answer_status"], r["new_answer_status"], r["old_tokens"], r["new_tokens"], r["old_seconds"], r["new_seconds"], cites(r["old_citations"]), cites(r["new_citations"])]
     for ci, val in enumerate(vals, start=1):
-        data_cell(ws.cell(ri, ci, val), fill_color=WHITE if ri % 2 else PALE, bold=(ci == 1), h="left" if ci in (2, 6, 7, 8, 15, 16) else "center", size=9 if ci not in (7, 8, 15, 16) else 8.6)
-    ws.row_dimensions[ri].height = 42 if ri in (7, 8, 10) else 34
-# conditional-ish colors for priority
-for ri in range(5, 13):
+        data_cell(ws.cell(ri, ci, val), fill_color=WHITE if ri % 2 else PALE, bold=(ci == 1), h="left" if ci in (2, 6, 7, 8, 15, 16) else "center", size=8.4 if ci not in (2, 6, 7, 8, 15, 16) else 8.0)
+    ws.row_dimensions[ri].height = 27
     c = ws.cell(ri, 5)
-    c.font = Font(name=FONT_CN, size=9.2, bold=True, color=WHITE)
+    c.font = Font(name=FONT_CN, size=9.0, bold=True, color=WHITE)
     c.fill = fill({"high": "B4530A", "medium": "8A690B", "none": "55758A"}.get(c.value, INK))
-# summary
-summary_start = 15
-ws.cell(summary_start, 1, "汇总指标").font = Font(name=FONT_CN, size=12.5, bold=True, color=WHITE)
+# summary after the 150 detail rows
+summary_start = 5 + len(live["records"]) + 2
+ws.cell(summary_start, 1, "汇总指标（150 组新旧对照；200 次保留结果的有效调用）").font = Font(name=FONT_CN, size=12.5, bold=True, color=WHITE)
 ws.merge_cells(start_row=summary_start, start_column=1, end_row=summary_start, end_column=8)
 ws.cell(summary_start, 1).fill = fill(TEAL)
 ws.cell(summary_start, 1).alignment = Alignment(vertical="center", indent=1)
 ws.row_dimensions[summary_start].height = 25
 agg = live["aggregate"]
+o = live["overall"]
 summary = [
-    ("旧版 8 题 Token", agg["old_tokens_total"]),
-    ("新版 8 题 Token", agg["new_tokens_total"]),
-    ("两轮合计 Token / 调用次数", f'{agg["both_rounds_tokens_total"]}  /  {live["calls"]} 次'),
-    ("旧版 / 新版次均耗时（秒）", f'{agg["old_seconds_sum"] / 8:.3f}  /  {agg["new_seconds_sum"] / 8:.3f}'),
-    ("两轮总耗时（秒）", agg["both_rounds_seconds_sum"]),
-    ("实际受影响题 / 高优先级题", f'{agg["expected_affected"]}  /  {agg["high_priority"]}'),
+    ("有效模型调用（保留结果）", f'200 次（50 次基线 + 150 次新版）'),
+    ("基线答题质量（人工核对）", "42/42 道有答案题正确；8/8 道无答案题拒答"),
+    ("实际受影响题 / 高优先级候选", f'{agg["expected_affected"]}  /  {agg["high_priority"]}'),
     ("高优先级 TP / FP / FN", f'{agg["high_true_positive"]}  /  {agg["high_false_positive"]}  /  {agg["high_false_negative"]}'),
-    ("高优先级 Precision / Recall", f'{agg["high_precision"] * 100:.0f}%  /  {agg["high_recall"] * 100:.0f}%'),
-    ("新版全量 Token / 仅高风险 Token", f'{agg["new_tokens_total"]}  /  {agg["high_new_tokens_total"]}'),
+    ("高优先级 Precision / Recall", f'{agg["high_precision"] * 100:.1f}%  /  {agg["high_recall"] * 100:.1f}%'),
+    ("新版全量 Token（150 题）/ 仅高风险 Token（43 题）", f'{agg["new_tokens_total"]}  /  {agg["high_new_tokens_total"]}'),
     ("预计少用 Token（占比）", f'{agg["estimated_new_token_saving"]}（{agg["estimated_new_token_reduction_if_only_high"] * 100:.2f}%）'),
+    ("新版逐次耗时合计", f'{agg["new_seconds_sum"]:.2f} 秒'),
+    ("新版回答质量（31 道受影响题）", "30/31 正确；R3 的 X17 在删除模型注册文档后错误拼入无关超时内容"),
 ]
 for i, (label, value) in enumerate(summary, start=summary_start + 1):
     for col in range(1, 4):
         data_cell(ws.cell(i, col, label if col == 1 else None), fill_color=PALE, bold=True, color=NAVY)
     ws.merge_cells(start_row=i, start_column=1, end_row=i, end_column=3)
-    for col in range(4, 9):
+    for col in range(4, 10):
         data_cell(ws.cell(i, col, value if col == 4 else None), fill_color=WHITE, bold=True,
-                  color=TEAL if i >= summary_start + 8 else INK)
-    ws.merge_cells(start_row=i, start_column=4, end_row=i, end_column=8)
-    ws.row_dimensions[i].height = 23
-ws.cell(summary_start + 12, 1, "口径：50.89% 是按实测单题用量推算的潜在节省，不是本轮实际少花。为获得参考，实验对 8 题都生成了新版回答；8 题单次运行，无置信区间与失败率。")
-ws.merge_cells(start_row=summary_start + 12, start_column=1, end_row=summary_start + 12, end_column=16)
-c = ws.cell(summary_start + 12, 1)
+                  color=TEAL if i >= summary_start + 5 else INK)
+    ws.merge_cells(start_row=i, start_column=4, end_row=i, end_column=9)
+    ws.row_dimensions[i].height = 25
+note_row = summary_start + len(summary) + 2
+ws.cell(note_row, 1, "口径：200 次为保留结果的有效调用，另有 150 次因修订测试脚本/场景文字而弃用的成功调用，不计入任何指标。69.01% 是按实测量推算的潜在节省，不是本轮实际账单下降；实验实际仍生成全部 150 次新版。模型为 agentplan/deepseek-v4-flash（用户提供网关）。31/31 召回是样本内结果；12 个高优先级误报已逐题列出。")
+ws.merge_cells(start_row=note_row, start_column=1, end_row=note_row, end_column=16)
+c = ws.cell(note_row, 1)
 c.fill = fill(PALE_AMBER); c.font = Font(name=FONT_CN, size=10, bold=True, color="9A5D0F")
 c.alignment = Alignment(wrap_text=True, vertical="center", indent=1)
-ws.row_dimensions[summary_start + 12].height = 32
-widths(ws, {"A": 7.5, "B": 38, "C": 11, "D": 10, "E": 11, "F": 31, "G": 46, "H": 46, "I": 17, "J": 17, "K": 10, "L": 10, "M": 8.5, "N": 8.5, "O": 34, "P": 34})
-# chart tokens
-chart = BarChart()
-chart.type = "col"
-chart.grouping = "clustered"
-chart.title = "L01–L08 新旧版 Token"
-chart.y_axis.title = "Token"
-chart.y_axis.scaling.min = 0
-chart.height = 8
-chart.width = 14
-chart.add_data(Reference(ws, min_col=11, max_col=12, min_row=4, max_row=12), titles_from_data=True)
-chart.set_categories(Reference(ws, min_col=1, min_row=5, max_row=12))
-chart.legend.position = "b"
-ws.add_chart(chart, "R4")
+ws.row_dimensions[note_row].height = 50
+widths(ws, {"A": 12, "B": 38, "C": 11, "D": 10, "E": 11, "F": 30, "G": 44, "H": 44, "I": 17, "J": 17, "K": 10, "L": 10, "M": 8.5, "N": 8.5, "O": 34, "P": 34})
 # set tab colors
 for sh, col in [("01 概览", NAVY), ("02 自动化测试", BLUE), ("03 功能验收", TEAL), ("04 检索评测", BLUE), ("05 离线影响实验", AMBER), ("06 真实模型实验", PURPLE)]:
     wb[sh].sheet_properties.tabColor = col
@@ -411,14 +397,15 @@ ws.sheet_properties.tabColor = MUTED
 title(ws, "来源、公式与不可外推的边界", 4, "所有数字都能回到原始文件；报告与 PPT 由同一份 measurements.json 生成，避免手抄误差")
 header_row(ws, 4, ["主题", "内容", "来源 / 文件", "备注"])
 sources = [
-    ("版本与环境", "main@2182868；Windows 11；Python 3.12.16；Node 24.22.3；FastAPI 0.156.8；qwen3.7-plus", "docs/正式测试报告.md 第 3 节", "分析时本地 main 领先 origin/main 2 个提交"),
+    ("版本与环境", "main@2182868；Windows 11；Python 3.12.16；Node 24.22.3；FastAPI 0.156.8；扩展验证 agentplan/deepseek-v4-flash；前期 pilot qwen3.7-plus", "docs/正式测试报告.md 第 3 节", "分析时本地 main 领先 origin/main 2 个提交"),
     ("后端测试", "117 passed, 1 skipped, 0 failed，约 10.05 秒", "evals/formal_results/evidence/pytest.txt", "跳过：symlink，Windows 账户限制；Starlette/httpx 弃用警告"),
     ("前端检查", "tsc --noEmit、Vite build、4 组脚本全部通过", "evals/formal_results/evidence/frontend-*.txt、check-*.txt", "embed.js 独立脚本提示为预期"),
     ("检索评测", "开发集 18 正 / 5 负：Top-1 13、Top-5 17；验收 5 正 / 3 负：Top-1/Top-5 5/5", "evals/formal_results/evidence/retrieval-*.txt", "无答案题零候选均为 0；需模型判断拒答"),
     ("40 题离线", "40 题，预期受影响 25；全量 40、文件版本 25、快照保守 33、高优先 25", "evals/formal_results/evidence/offline-impact-rerun.json", "规则看过开发集；高优先双百不代表泛化"),
     ("指标公式", "Precision = TP/(TP+FP)；Recall = TP/(TP+FN)；预计少调用 = 1 − 选中/40", "docs/课程报告.md 第 6.3 节", "TP 真阳、FP 误报、FN 漏检"),
-    ("真实模型", "8 题、16 次调用、22,350 Token、33.72 秒；4/4 高风险命中", "evals/agent_insight/live_impact_results.json", "单次运行；模拟变更，非上游真实发布"),
-    ("Token 节省口径", "仅高风险新版 Token 5,530 / 全量新版 11,260 → 预计少 50.89%", "evals/formal_results/measurements.json", "实验实际生成全部 8 题新版；这是推算，不是实际节省"),
+    ("真实模型（扩展）", "50 题 × 3 个独立修订场景 = 150 组；200 次有效调用；31/31 受影响题列为高风险，43 个高风险候选、12 误报（查准率 72.1%）", "evals/agent_insight/live_impact_results.json", "agentplan/deepseek-v4-flash；模拟变更；另有 150 次修订重跑被弃用"),
+    ("真实模型（前期 pilot）", "8 题、16 次调用、22,350 Token、33.72 秒；4/4 高风险命中", "evals/agent_insight/live_impact_results_qwen_pilot.json", "qwen3.7-plus；已不作为扩展验证主结论"),
+    ("Token 节省口径（扩展）", "仅高风险新版 73,128 / 全量新版 235,978 → 预计少 69.01%（162,850 Token）", "evals/formal_results/live_impact_large_summary.json", "实验实际生成全部 150 次新版；这是推算，不是实际节省"),
     ("证据审计流", "3 条历史记录（2 高 1 未变），批量生成 2 条，471 Token，审核通过 2 条，复用 2 条无新增调用", "docs/最终功能验收记录.md；storage/final-acceptance/live-reviewed.json", "真实前后端闭环；原始运行库在本机忽略目录"),
     ("已知边界", "无向量语义；扫描 PDF OCR、旧 DOC/XLS 未实现；手动同步；无多租户鉴权；另一台电脑完全复现待做", "docs/课程报告.md 第 8 节；docs/正式测试报告.md 第 8 节", "不能把样本内通过说成任意场景保证"),
     ("聚合与制图", "build_measurements.py → make_figures.py → build_docx.py / build_ppt.py / build_workbook.py", "evals/formal_results/", "仅在重新跑真实模型时会产生费用；建议写新输出文件"),

@@ -269,38 +269,49 @@ def offline_charts():
 
 
 def live_tokens():
+    live = DATA["live_impact"]
+    o = live["overall"]
+    t = live["token_usage"]
     c = Canvas(1800, 800, WHITE)
-    c.text((70, 36), "真实模型小样本：qwen3.7-plus 的新旧答案对照", 33, NAVY, True)
-    c.text((70, 86), "4 篇公开文档 + 模拟变更 · 8 题 · 旧/新各生成 1 次，共 16 次模型调用", 21, MUTED)
+    c.text((70, 34), "真实模型扩展验证：50 题 × 3 种修订", 34, NAVY, True)
+    c.text((70, 86), f'模型 {live["model"]} · 200 次有效调用 · 150 组新旧配对 · 42 道有答案 + 8 道无答案', 21, MUTED)
     tiles = [
-        ("16", "次模型调用", BLUE, PALE_BLUE),
-        ("22,350", "Token 总用量", PURPLE, "#F0ECFF"),
-        ("33.72 s", "累计耗时", TEAL, PALE_TEAL),
-        ("4 / 4", "高风险命中", AMBER, PALE_AMBER),
+        ("31 / 31", "受影响题全部列为高风险", BLUE, PALE_BLUE),
+        ("72.1%", "高优先级查准率（31 / 43）", TEAL, PALE_TEAL),
+        ("69.0%", "预计新版 Token 节省（推算）", PURPLE, "#F0ECFF"),
+        ("200", "有效模型调用（50 基线 + 150 新版）", AMBER, PALE_AMBER),
     ]
     for i, (big, small, color, fill) in enumerate(tiles):
         x = 70 + i * 422
-        c.rr((x, 145, x + 388, 256), 20, fill)
-        c.text((x + 24, 163), big, 45, color, True, latin=True)
-        c.text((x + 26, 220), small, 21, MUTED)
-    # stacked bar
-    c.text((70, 317), "新版回答 Token：全量 8 题 vs 仅高优先级 4 题", 26, NAVY, True)
-    total = 11260
-    high = 5530
-    left, right, y, h = 70, 1730, 385, 70
-    wide = right - left
-    hw = wide * high / total
-    c.rr((left, y, left + hw - 3, y + h), 16, AMBER)
-    c.rr((left + hw + 3, y, right, y + h), 16, "#B9C7DB")
-    c.text((left + 24, y + h / 2), "高优先级 4 题 · 5,530 Token", 25, WHITE, True, "lm")
-    c.text((left + hw + 24, y + h / 2), "其余 4 题 · 5,730 Token", 25, NAVY, True, "lm")
-    c.text((70, 487), "如果只为高风险项生成新版回答，预计节省 5,730 Token（50.89%）。", 29, NAVY, True)
-    c.rr((70, 552, 1730, 690), 20, PALE_AMBER)
-    c.text((96, 576), "口径说明", 23, "#A96813", True)
-    c.text((96, 617), "50.89% 是按已实测单题用量推算的节省，不是本轮真实节省；为了得到参考，实验实际仍生成全部 8 道新版回答。", 22, INK, max_width=1580)
-    c.text((70, 722), "真实效果题：分页 20→50、执行上限 10→15 分钟、删除被引文档、新增短信资料；4/4 被列为高优先级且新版证据正确变化。", 19, MUTED, max_width=1650)
+        c.rr((x, 140, x + 388, 252), 20, fill)
+        c.text((x + 24, 157), big, 44, color, True, latin=True)
+        c.text((x + 26, 216), small, 20, MUTED)
+    # Three independent revision scenarios: stacked horizontal bars.
+    c.text((70, 297), "三个修订场景：命中（蓝）与高优先级误报（橙）", 26, NAVY, True)
+    rows = [
+        ("R1", "默认值 / 统计 / 导出", 11, 6, 17, "64.7%"),
+        ("R2", "权限 / 字段 / 版本分析", 11, 3, 14, "78.6%"),
+        ("R3", "删除注册文档 + 新增证据", 9, 3, 12, "75.0%"),
+    ]
+    unit = 29
+    left = 505
+    for i, (sid, name, tp, fp, flagged, precision) in enumerate(rows):
+        y = 355 + i * 73
+        c.text((70, y + 8), sid, 25, BLUE_DARK, True, latin=True)
+        c.text((132, y + 9), name, 23, NAVY, True)
+        c.rr((left, y, left + tp * unit - 3, y + 43), 10, BLUE_DARK)
+        c.text((left + 14, y + 21), f"命中 {tp}", 21, WHITE, True, "lm")
+        c.rr((left + tp * unit + 3, y, left + flagged * unit, y + 43), 10, AMBER)
+        if fp:
+            c.text((left + tp * unit + 14, y + 21), f"误报 {fp}", 21, NAVY, True, "lm")
+        c.text((left + flagged * unit + 18, y + 21), f"{flagged} 个高风险 · 查准率 {precision}", 21, INK, True, "lm")
+    # Token economy box (estimate, not actual saving).
+    c.rr((70, 582, 1730, 704), 18, PALE_AMBER)
+    c.text((96, 601), "若仅生成 43 个高优先级候选", 23, "#9A5D0F", True)
+    c.text((96, 638), f'新版全量实耗 {t["all_150_new_answers"]:,} Token　→　仅高风险 {t["all_150_high_priority_new_answers"]:,} Token，预计少 {t["all_150_new_answers"] - t["all_150_high_priority_new_answers"]:,}（{t["potential_new_token_saving_pct"]:.2f}%）', 24, NAVY, True, max_width=1590)
+    c.text((70, 724), "口径：200 次为保留结果的有效调用（另有 150 次修订重跑被弃用）；节省为按实测量推算，不是实际账单下降。", 18, MUTED, max_width=1650)
+    c.text((70, 758), "边界：31 道受影响题无一漏检；12 个高优先级误报来自检索重排或 new_evidence。单模型、单轮，不外推。", 18, ROSE, max_width=1650)
     c.save("live-tokens.png")
-
 
 def retrieval_chart():
     c = Canvas(1800, 800, WHITE)

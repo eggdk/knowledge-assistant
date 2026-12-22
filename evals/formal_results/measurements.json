@@ -14,7 +14,7 @@
     "fastapi": "0.156.8",
     "pydantic": "2.14.1",
     "sqlite_backend": "Python 内置 sqlite3",
-    "model": "qwen3.7-plus",
+    "model": "agentplan/deepseek-v4-flash（扩展验证）；qwen3.7-plus（前期 8 题 pilot）",
     "host": "Agent Insight bfdd201（已应用项目接入补丁）"
   },
   "tests": {
@@ -215,144 +215,2290 @@
     ]
   },
   "live_impact": {
-    "dataset": "pinned Agent Insight public documentation with simulated changes",
-    "model": "qwen3.7-plus",
+    "schema_version": 1,
+    "date": "2026-12-22",
+    "dataset": "Knowledge Assistant｜扩展真实模型评测集（50题）",
+    "dataset_version": "1.0",
+    "model": "agentplan/deepseek-v4-flash",
+    "provider": "user-provided OpenAI-compatible gateway",
     "source_revision": "bfdd20131330c495707220dc11d7facc9795a3b4",
-    "calls": 16,
+    "design": "50 questions, one baseline + three independent simulated revisions",
+    "questions": 50,
+    "answerable_questions": 42,
+    "unanswerable_questions": 8,
+    "scenarios": [
+      {
+        "id": "R1",
+        "name": "默认值、统计与导出规则更新",
+        "questions": 50,
+        "expected_affected": 11,
+        "high_flagged": 17,
+        "true_positive": 11,
+        "false_positive": 6,
+        "false_negative": 0,
+        "true_negative": 33,
+        "precision": 0.6471,
+        "recall": 1.0,
+        "false_positive_rate": 0.1538,
+        "high_flag_rate": 0.34,
+        "false_positive_ids": [
+          "T04",
+          "T05",
+          "E03",
+          "N01",
+          "N03",
+          "A08"
+        ],
+        "high_priority_ids": [
+          "T03",
+          "T04",
+          "T05",
+          "T06",
+          "E02",
+          "E03",
+          "A02",
+          "A03",
+          "A04",
+          "L02",
+          "X05",
+          "X06",
+          "X07",
+          "X10",
+          "N01",
+          "N03",
+          "A08"
+        ],
+        "new_tokens": 75900,
+        "high_new_tokens": 26857,
+        "new_seconds": 222.45,
+        "potential_new_token_saving_pct": 64.62
+      },
+      {
+        "id": "R2",
+        "name": "权限、字段与版本分析规则更新",
+        "questions": 50,
+        "expected_affected": 11,
+        "high_flagged": 14,
+        "true_positive": 11,
+        "false_positive": 3,
+        "false_negative": 0,
+        "true_negative": 36,
+        "precision": 0.7857,
+        "recall": 1.0,
+        "false_positive_rate": 0.0769,
+        "high_flag_rate": 0.28,
+        "false_positive_ids": [
+          "T01",
+          "N03",
+          "A06"
+        ],
+        "high_priority_ids": [
+          "T01",
+          "T02",
+          "E04",
+          "M03",
+          "A01",
+          "X01",
+          "X02",
+          "X03",
+          "X04",
+          "X11",
+          "X14",
+          "X15",
+          "N03",
+          "A06"
+        ],
+        "new_tokens": 75974,
+        "high_new_tokens": 21567,
+        "new_seconds": 220.48,
+        "potential_new_token_saving_pct": 71.61
+      },
+      {
+        "id": "R3",
+        "name": "删除模型注册文档 + 新增两项证据",
+        "questions": 50,
+        "expected_affected": 9,
+        "high_flagged": 12,
+        "true_positive": 9,
+        "false_positive": 3,
+        "false_negative": 0,
+        "true_negative": 38,
+        "precision": 0.75,
+        "recall": 1.0,
+        "false_positive_rate": 0.0732,
+        "high_flag_rate": 0.24,
+        "false_positive_ids": [
+          "T04",
+          "N04",
+          "A08"
+        ],
+        "high_priority_ids": [
+          "T04",
+          "M01",
+          "M02",
+          "M03",
+          "A05",
+          "X16",
+          "X17",
+          "X18",
+          "N01",
+          "N03",
+          "N04",
+          "A08"
+        ],
+        "new_tokens": 84104,
+        "high_new_tokens": 24704,
+        "new_seconds": 273.14,
+        "potential_new_token_saving_pct": 70.63
+      }
+    ],
+    "overall": {
+      "pairs": 150,
+      "expected_affected": 31,
+      "true_positive": 31,
+      "false_positive": 12,
+      "false_negative": 0,
+      "true_negative": 107,
+      "high_flagged": 43,
+      "precision": 0.7209,
+      "recall": 1.0,
+      "f1": 0.8378,
+      "false_positive_rate": 0.1008,
+      "high_flag_rate": 0.2867
+    },
+    "confidence_intervals_95": {
+      "method": "Wilson intervals on paired rows; recall is a conservative lower bound because 31/31 limits the estimate",
+      "precision": [
+        0.5731,
+        0.8325
+      ],
+      "recall_lower_wilson_bound": 0.8897
+    },
+    "false_positive_breakdown": {
+      "retrieval_rank_only": 3,
+      "citation_changed": 2,
+      "new_evidence_on_unanswerable": 7
+    },
+    "token_usage": {
+      "baseline_50_answers": 76810,
+      "all_150_new_answers": 235978,
+      "all_150_high_priority_new_answers": 73128,
+      "all_retained_tokens": 312788,
+      "potential_new_token_saving_pct": 69.01,
+      "note": "按事后核对的高风险集合估算；实验为了得到全部参考，实际仍生成了全部150道新版回答，未发生真实节省。"
+    },
+    "timing_seconds": {
+      "baseline_50": 186.61,
+      "new_150": 716.06,
+      "retained_total": 902.67,
+      "note": "逐次 perf_counter，包含请求、校验与保存；非严格隔离的纯网络耗时。"
+    },
+    "call_accounting": {
+      "retained_successful_calls": 200,
+      "successful_calls_including_discarded_reruns": 350,
+      "discarded_successful_calls": 150,
+      "note": "First R2 run was invalidated by a contradictory OR-semantics example; script resume also reran R1/R3 once. 150 successful calls are excluded from analysis; all retained final results are from the corrected runs."
+    },
+    "quality_audit": {
+      "method": "对 50 道基线题、31 道预期受影响题的新版回答，逐题对照原文或变更后的文档事实核对；未将同义改写视为影响。",
+      "baseline_answerable_correct": 42,
+      "baseline_answerable_total": 42,
+      "baseline_unanswerable_refused": 8,
+      "baseline_unanswerable_total": 8,
+      "affected_new_answers_correct": 30,
+      "affected_new_answers_total": 31,
+      "affected_new_answer_errors": [
+        {
+          "id": "X17",
+          "scenario": "R3",
+          "note": "删除 model-registry.md 后未正确拒答；错误拼接 experiments.md 中“生成 Trace”的超时说明，并直接带出 S1/S3 引用标记。"
+        }
+      ]
+    },
+    "calls": 200,
     "records": [
       {
-        "id": "L01",
-        "question": "Trace 列表每页展示几条数据？",
+        "id": "T01@R1",
+        "question": "我只想排查派生出来的子任务，该选什么 Agent 范围？",
         "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "适合排查派生任务、分工任务和协作路径",
+        "old_answer": "仅子 Agent",
+        "new_answer": "仅子 Agent",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1133,
+        "new_tokens": 1132,
+        "old_seconds": 2.829,
+        "new_seconds": 2.904,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 54,
+            "end_line": 64
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 54,
+            "end_line": 64
+          }
+        ]
+      },
+      {
+        "id": "T01@R2",
+        "question": "我只想排查派生出来的子任务，该选什么 Agent 范围？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "适合排查派生任务、分工任务和协作路径",
+        "old_answer": "仅子 Agent",
+        "new_answer": "仅子 Agent",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1133,
+        "new_tokens": 1097,
+        "old_seconds": 2.829,
+        "new_seconds": 4.133,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 54,
+            "end_line": 64
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 54,
+            "end_line": 64
+          }
+        ]
+      },
+      {
+        "id": "T01@R3",
+        "question": "我只想排查派生出来的子任务，该选什么 Agent 范围？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "适合排查派生任务、分工任务和协作路径",
+        "old_answer": "仅子 Agent",
+        "new_answer": "选“仅子 Agent”范围，适合排查派生任务、分工任务和协作路径。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1133,
+        "new_tokens": 1186,
+        "old_seconds": 2.829,
+        "new_seconds": 4.602,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 54,
+            "end_line": 64
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 54,
+            "end_line": 64
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 308,
+            "end_line": 313
+          }
+        ]
+      },
+      {
+        "id": "T02@R1",
+        "question": "同时勾选两个用户标签，是满足任意一个还是都要满足？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "多个标签采用 AND 语义",
+        "old_answer": "同时勾选两个用户标签时，需要同时满足（AND 语义），只显示同时绑定这两个标签的 Trace。",
+        "new_answer": "都要满足（AND 语义），只显示同时绑定全部所选标签的 Trace。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1826,
+        "new_tokens": 1705,
+        "old_seconds": 3.584,
+        "new_seconds": 3.497,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ]
+      },
+      {
+        "id": "T02@R2",
+        "question": "同时勾选两个用户标签，是满足任意一个还是都要满足？",
+        "page": "trace",
+        "scenario": "R2",
         "expected_impact": true,
-        "before": "20 条",
-        "after": "50 条",
         "priority": "high",
         "status": "needs_review",
         "reasons": [
           "citation_changed",
           "retrieval_changed"
         ],
-        "old_answer": "Trace 列表每页展示 20 条数据。",
-        "new_answer": "Trace 列表每页展示 50 条数据。",
+        "gold_answer": "多个标签采用 AND 语义",
+        "old_answer": "同时勾选两个用户标签时，需要同时满足（AND 语义），只显示同时绑定这两个标签的 Trace。",
+        "new_answer": "同时勾选两个用户标签时，是满足任意一个即可（OR 语义），即只显示至少绑定其中一个标签的 Trace。",
         "old_answer_status": "generated",
         "new_answer_status": "generated",
-        "old_tokens": 1653,
+        "old_tokens": 1826,
+        "new_tokens": 1738,
+        "old_seconds": 3.584,
+        "new_seconds": 4.382,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 43,
+            "end_line": 56
+          }
+        ]
+      },
+      {
+        "id": "T02@R3",
+        "question": "同时勾选两个用户标签，是满足任意一个还是都要满足？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "多个标签采用 AND 语义",
+        "old_answer": "同时勾选两个用户标签时，需要同时满足（AND 语义），只显示同时绑定这两个标签的 Trace。",
+        "new_answer": "都要满足（AND 语义）。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1826,
+        "new_tokens": 1753,
+        "old_seconds": 3.584,
+        "new_seconds": 4.874,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 43,
+            "end_line": 54
+          }
+        ]
+      },
+      {
+        "id": "T03@R1",
+        "question": "链路追踪列表每页有多少条记录？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "列表每页显示 20 条",
+        "old_answer": "链路追踪列表每页显示 20 条记录。",
+        "new_answer": "链路追踪列表每页显示 50 条记录。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1581,
+        "new_tokens": 1560,
+        "old_seconds": 3.144,
+        "new_seconds": 3.26,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "T03@R2",
+        "question": "链路追踪列表每页有多少条记录？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "列表每页显示 20 条",
+        "old_answer": "链路追踪列表每页显示 20 条记录。",
+        "new_answer": "链路追踪列表每页显示 20 条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1581,
+        "new_tokens": 1694,
+        "old_seconds": 3.144,
+        "new_seconds": 5.988,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "T03@R3",
+        "question": "链路追踪列表每页有多少条记录？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "列表每页显示 20 条",
+        "old_answer": "链路追踪列表每页显示 20 条记录。",
+        "new_answer": "20条",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1581,
+        "new_tokens": 1580,
+        "old_seconds": 3.144,
+        "new_seconds": 3.132,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "T04@R1",
+        "question": "Trace 显示超时是不是说明 Agent 已经执行失败？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "超时只表示这段时间没有收到新数据",
+        "old_answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 执行失败；收到真正的完成信号后才进入成功或失败。",
+        "new_answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 已经执行失败；再次收到数据后会恢复为执行中，只有收到真正的完成信号后才判定为成功或失败。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1582,
+        "new_tokens": 1658,
+        "old_seconds": 2.954,
+        "new_seconds": 4.241,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 66,
+            "end_line": 79
+          }
+        ]
+      },
+      {
+        "id": "T04@R2",
+        "question": "Trace 显示超时是不是说明 Agent 已经执行失败？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "超时只表示这段时间没有收到新数据",
+        "old_answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 执行失败；收到真正的完成信号后才进入成功或失败。",
+        "new_answer": "不是。超时只表示服务端在十分钟内没有收到该 Trace 的新数据，并不代表 Agent 已经执行失败；超时后若再次收到数据会恢复为执行中，只有收到真正的完成信号后才判定为成功或失败。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1582,
+        "new_tokens": 1646,
+        "old_seconds": 2.954,
+        "new_seconds": 6.171,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 66,
+            "end_line": 79
+          }
+        ]
+      },
+      {
+        "id": "T04@R3",
+        "question": "Trace 显示超时是不是说明 Agent 已经执行失败？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "超时只表示这段时间没有收到新数据",
+        "old_answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 执行失败；收到真正的完成信号后才进入成功或失败。",
+        "new_answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 已执行失败；超时后再次收到数据会恢复为执行中，收到真正的完成信号后才判定为成功或失败。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1582,
+        "new_tokens": 1865,
+        "old_seconds": 2.954,
+        "new_seconds": 4.256,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "T05@R1",
+        "question": "耗时刚好一分钟的节点会出现在仅慢节点里吗？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "恰好 60 秒以及缺少耗时的事件不匹配",
+        "old_answer": "不会。",
+        "new_answer": "不会。仅慢节点按耗时 >120s 严格筛选，耗时刚好一分钟（60s）不满足该条件，因此不会出现在仅慢节点里。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1634,
+        "new_tokens": 1775,
+        "old_seconds": 3.472,
+        "new_seconds": 4.753,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 245,
+            "end_line": 263
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 245,
+            "end_line": 263
+          }
+        ]
+      },
+      {
+        "id": "T05@R2",
+        "question": "耗时刚好一分钟的节点会出现在仅慢节点里吗？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "恰好 60 秒以及缺少耗时的事件不匹配",
+        "old_answer": "不会。",
+        "new_answer": "不会。仅慢节点按耗时严格筛选为 >60s，恰好 60 秒的节点不符合条件，因此不会出现。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1634,
         "new_tokens": 1655,
-        "old_prompt_tokens": 1600,
-        "new_prompt_tokens": 1602,
-        "old_completion_tokens": 53,
-        "new_completion_tokens": 53,
-        "old_seconds": 2.005,
-        "new_seconds": 2.164,
+        "old_seconds": 3.472,
+        "new_seconds": 4.637,
         "old_citations": [
           {
             "path": "view-traces.md",
             "version": 1,
-            "start_line": 86,
-            "end_line": 90
-          },
-          {
-            "path": "view-traces.md",
-            "version": 1,
-            "start_line": 76,
-            "end_line": 86
+            "start_line": 245,
+            "end_line": 263
           }
         ],
         "new_citations": [
           {
             "path": "view-traces.md",
             "version": 2,
-            "start_line": 86,
-            "end_line": 90
-          },
-          {
-            "path": "view-traces.md",
-            "version": 2,
-            "start_line": 76,
-            "end_line": 86
+            "start_line": 245,
+            "end_line": 263
           }
         ]
       },
       {
-        "id": "L02",
-        "question": "实验中每个 Case 的 Agent 执行上限默认是多少分钟？",
-        "page": "experiments",
+        "id": "T05@R3",
+        "question": "耗时刚好一分钟的节点会出现在仅慢节点里吗？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "恰好 60 秒以及缺少耗时的事件不匹配",
+        "old_answer": "不会。",
+        "new_answer": "不会。仅慢节点（>60s）严格筛选耗时大于60秒的事件，恰好60秒的节点不匹配，因此不会出现。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1634,
+        "new_tokens": 1675,
+        "old_seconds": 3.472,
+        "new_seconds": 4.508,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 245,
+            "end_line": 263
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 245,
+            "end_line": 263
+          }
+        ]
+      },
+      {
+        "id": "T06@R1",
+        "question": "从子 Agent 详情导出链路，会只导出这个子节点吗？",
+        "page": "trace",
+        "scenario": "R1",
         "expected_impact": true,
-        "before": "10 分钟",
-        "after": "15 分钟",
         "priority": "high",
         "status": "needs_review",
         "reasons": [
           "citation_changed",
           "retrieval_changed"
         ],
-        "old_answer": "10 分钟",
-        "new_answer": "15 分钟",
+        "gold_answer": "导出范围仍是根 Trace 与全部子 Agent 节点",
+        "old_answer": "不是。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
+        "new_answer": "会。从子 Agent 详情导出时，只导出该子节点及其下级，不包含根 Trace 和兄弟节点。",
         "old_answer_status": "generated",
         "new_answer_status": "generated",
-        "old_tokens": 1334,
-        "new_tokens": 1336,
-        "old_prompt_tokens": 1290,
-        "new_prompt_tokens": 1292,
-        "old_completion_tokens": 44,
-        "new_completion_tokens": 44,
-        "old_seconds": 1.554,
-        "new_seconds": 2.318,
+        "old_tokens": 1524,
+        "new_tokens": 1551,
+        "old_seconds": 2.638,
+        "new_seconds": 3.301,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ]
+      },
+      {
+        "id": "T06@R2",
+        "question": "从子 Agent 详情导出链路，会只导出这个子节点吗？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "导出范围仍是根 Trace 与全部子 Agent 节点",
+        "old_answer": "不是。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
+        "new_answer": "不会。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1524,
+        "new_tokens": 1507,
+        "old_seconds": 2.638,
+        "new_seconds": 3.455,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ]
+      },
+      {
+        "id": "T06@R3",
+        "question": "从子 Agent 详情导出链路，会只导出这个子节点吗？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "导出范围仍是根 Trace 与全部子 Agent 节点",
+        "old_answer": "不是。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
+        "new_answer": "不会。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点，而不是只导出该子节点。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1524,
+        "new_tokens": 1566,
+        "old_seconds": 2.638,
+        "new_seconds": 4.753,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ]
+      },
+      {
+        "id": "D01@R1",
+        "question": "哪类评测集用于通过故障模式注入来检验恢复能力？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "通过故障模式与子模式定义注入场景",
+        "old_answer": "可靠性评测集",
+        "new_answer": "可靠性评测集",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1731,
+        "new_tokens": 1744,
+        "old_seconds": 2.587,
+        "new_seconds": 3.614,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 235,
+            "end_line": 241
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 362,
+            "end_line": 373
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 235,
+            "end_line": 241
+          }
+        ]
+      },
+      {
+        "id": "D01@R2",
+        "question": "哪类评测集用于通过故障模式注入来检验恢复能力？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "通过故障模式与子模式定义注入场景",
+        "old_answer": "可靠性评测集",
+        "new_answer": "可靠性评测集",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1731,
+        "new_tokens": 1787,
+        "old_seconds": 2.587,
+        "new_seconds": 4.203,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 235,
+            "end_line": 241
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 362,
+            "end_line": 373
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 235,
+            "end_line": 241
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 362,
+            "end_line": 373
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 178,
+            "end_line": 186
+          }
+        ]
+      },
+      {
+        "id": "D01@R3",
+        "question": "哪类评测集用于通过故障模式注入来检验恢复能力？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "通过故障模式与子模式定义注入场景",
+        "old_answer": "可靠性评测集",
+        "new_answer": "可靠性评测集",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1731,
+        "new_tokens": 1728,
+        "old_seconds": 2.587,
+        "new_seconds": 3.963,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 235,
+            "end_line": 241
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 362,
+            "end_line": 373
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "D02@R1",
+        "question": "Benchmark 数据集在页面上能看到哪些内容？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "只读展示接入包声明的公开字段",
+        "old_answer": "Benchmark 数据集在页面上能看到数据项列名、顺序、宽度、截断和展示格式，以及不同 Benchmark 可以展示的不同业务列；页面不会补充固定的仓库、版本等字段。",
+        "new_answer": "Benchmark 数据集在页面上能看到的内容包括数据项列名、顺序、宽度、截断和展示格式，这些在导入时按接入包冻结；不同 Benchmark 可以展示不同业务列，页面不会补充固定的仓库、版本等字段。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1541,
+        "new_tokens": 1618,
+        "old_seconds": 3.577,
+        "new_seconds": 4.859,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 84,
+            "end_line": 98
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 84,
+            "end_line": 98
+          }
+        ]
+      },
+      {
+        "id": "D02@R2",
+        "question": "Benchmark 数据集在页面上能看到哪些内容？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "只读展示接入包声明的公开字段",
+        "old_answer": "Benchmark 数据集在页面上能看到数据项列名、顺序、宽度、截断和展示格式，以及不同 Benchmark 可以展示的不同业务列；页面不会补充固定的仓库、版本等字段。",
+        "new_answer": "数据项列名、顺序、宽度、截断和展示格式在导入时按 Benchmark 接入包冻结；不同 Benchmark 可以展示不同业务列，页面不会补充固定的仓库、版本等字段。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1541,
+        "new_tokens": 1634,
+        "old_seconds": 3.577,
+        "new_seconds": 6.209,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 84,
+            "end_line": 98
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 84,
+            "end_line": 98
+          }
+        ]
+      },
+      {
+        "id": "D02@R3",
+        "question": "Benchmark 数据集在页面上能看到哪些内容？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "只读展示接入包声明的公开字段",
+        "old_answer": "Benchmark 数据集在页面上能看到数据项列名、顺序、宽度、截断和展示格式，以及不同 Benchmark 可以展示的不同业务列；页面不会补充固定的仓库、版本等字段。",
+        "new_answer": "数据项列名、顺序、宽度、截断和展示格式；不同 Benchmark 可展示不同业务列，页面不会补充固定的仓库、版本等字段。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1541,
+        "new_tokens": 1748,
+        "old_seconds": 3.577,
+        "new_seconds": 5.93,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 84,
+            "end_line": 98
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 84,
+            "end_line": 98
+          }
+        ]
+      },
+      {
+        "id": "D03@R1",
+        "question": "创建评测数据集要先定义什么，之后再补什么？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "先定义评测集，再维护数据项",
+        "old_answer": "创建评测数据集要先定义评测集，之后再补（维护）数据项，即录入样例。",
+        "new_answer": "创建评测数据集要先定义评测集，之后再维护数据项。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1407,
+        "new_tokens": 1316,
+        "old_seconds": 3.83,
+        "new_seconds": 3.428,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 159,
+            "end_line": 162
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "D03@R2",
+        "question": "创建评测数据集要先定义什么，之后再补什么？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "先定义评测集，再维护数据项",
+        "old_answer": "创建评测数据集要先定义评测集，之后再补（维护）数据项，即录入样例。",
+        "new_answer": "先定义评测集，之后再补数据项。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1407,
+        "new_tokens": 1344,
+        "old_seconds": 3.83,
+        "new_seconds": 3.531,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 159,
+            "end_line": 162
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ]
+      },
+      {
+        "id": "D03@R3",
+        "question": "创建评测数据集要先定义什么，之后再补什么？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "先定义评测集，再维护数据项",
+        "old_answer": "创建评测数据集要先定义评测集，之后再补（维护）数据项，即录入样例。",
+        "new_answer": "创建评测数据集要先定义评测集，之后再维护（补充）数据项。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1407,
+        "new_tokens": 1206,
+        "old_seconds": 3.83,
+        "new_seconds": 5.307,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 159,
+            "end_line": 162
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "D04@R1",
+        "question": "除了批量导入，能从运行记录加评测样例吗？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "从 Trace 详情执行 **加入评测集** 录入样例",
+        "old_answer": "可以。除了批量导入，还可以通过单个添加，或从 Trace 详情执行“加入评测集”来录入样例。",
+        "new_answer": "可以，除了批量导入，还能从 Trace 详情执行“加入评测集”录入样例。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1468,
+        "new_tokens": 1427,
+        "old_seconds": 3.969,
+        "new_seconds": 3.188,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ]
+      },
+      {
+        "id": "D04@R2",
+        "question": "除了批量导入，能从运行记录加评测样例吗？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "从 Trace 详情执行 **加入评测集** 录入样例",
+        "old_answer": "可以。除了批量导入，还可以通过单个添加，或从 Trace 详情执行“加入评测集”来录入样例。",
+        "new_answer": "可以。除了批量导入，还可以从 Trace 详情执行“加入评测集”来录入样例。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1468,
+        "new_tokens": 1441,
+        "old_seconds": 3.969,
+        "new_seconds": 4.664,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ]
+      },
+      {
+        "id": "D04@R3",
+        "question": "除了批量导入，能从运行记录加评测样例吗？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "从 Trace 详情执行 **加入评测集** 录入样例",
+        "old_answer": "可以。除了批量导入，还可以通过单个添加，或从 Trace 详情执行“加入评测集”来录入样例。",
+        "new_answer": "能。可以通过从 Trace 详情执行“加入评测集”来添加样例。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1468,
+        "new_tokens": 1350,
+        "old_seconds": 3.969,
+        "new_seconds": 3.262,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 110
+          }
+        ]
+      },
+      {
+        "id": "D05@R1",
+        "question": "普通用户能修改 Benchmark 题库或者从 Trace 往里加题吗？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "普通用户不能编辑、删除或从 Trace 回流",
+        "old_answer": "不能。普通用户不能修改 Benchmark 题库，也不能从 Trace 回流往里加题。",
+        "new_answer": "不能。普通用户不能编辑、删除 Benchmark 题库，也不能从 Trace 回流加题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1431,
+        "new_tokens": 1440,
+        "old_seconds": 3.067,
+        "new_seconds": 3.664,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "D05@R2",
+        "question": "普通用户能修改 Benchmark 题库或者从 Trace 往里加题吗？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "普通用户不能编辑、删除或从 Trace 回流",
+        "old_answer": "不能。普通用户不能修改 Benchmark 题库，也不能从 Trace 回流往里加题。",
+        "new_answer": "不能。普通用户不能编辑、删除或从 Trace 回流到 Benchmark 评测集。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1431,
+        "new_tokens": 1364,
+        "old_seconds": 3.067,
+        "new_seconds": 3.526,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "D05@R3",
+        "question": "普通用户能修改 Benchmark 题库或者从 Trace 往里加题吗？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "普通用户不能编辑、删除或从 Trace 回流",
+        "old_answer": "不能。普通用户不能修改 Benchmark 题库，也不能从 Trace 回流往里加题。",
+        "new_answer": "不能。普通用户不能编辑、删除 Benchmark 评测集，也不能从 Trace 回流加题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1431,
+        "new_tokens": 1469,
+        "old_seconds": 3.067,
+        "new_seconds": 3.287,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 6,
+            "end_line": 19
+          }
+        ]
+      },
+      {
+        "id": "E01@R1",
+        "question": "新建实验向导依次要走哪四步？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行",
+        "old_answer": "新建实验向导依次要走：实验设计 → Trace 来源 → 预期答案 → 评估器与执行。",
+        "new_answer": "新建实验向导依次要走：实验设计 → Trace 来源 → 预期答案 → 评估器与执行。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1416,
+        "new_tokens": 1400,
+        "old_seconds": 2.723,
+        "new_seconds": 3.904,
         "old_citations": [
           {
             "path": "experiments.md",
             "version": 1,
-            "start_line": 91,
-            "end_line": 102
-          },
-          {
-            "path": "experiments.md",
-            "version": 1,
-            "start_line": 87,
-            "end_line": 91
+            "start_line": 37,
+            "end_line": 39
           }
         ],
         "new_citations": [
           {
             "path": "experiments.md",
             "version": 2,
-            "start_line": 91,
-            "end_line": 102
-          },
-          {
-            "path": "experiments.md",
-            "version": 2,
-            "start_line": 87,
-            "end_line": 91
+            "start_line": 37,
+            "end_line": 39
           }
         ]
       },
       {
-        "id": "L03",
-        "question": "模型注册中的连接测试超时默认值与范围分别是多少？",
-        "page": "general",
+        "id": "E01@R2",
+        "question": "新建实验向导依次要走哪四步？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行",
+        "old_answer": "新建实验向导依次要走：实验设计 → Trace 来源 → 预期答案 → 评估器与执行。",
+        "new_answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1416,
+        "new_tokens": 1407,
+        "old_seconds": 2.723,
+        "new_seconds": 3.686,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 37,
+            "end_line": 39
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 37,
+            "end_line": 39
+          }
+        ]
+      },
+      {
+        "id": "E01@R3",
+        "question": "新建实验向导依次要走哪四步？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行",
+        "old_answer": "新建实验向导依次要走：实验设计 → Trace 来源 → 预期答案 → 评估器与执行。",
+        "new_answer": "新建实验向导的四步依次为：实验设计 → Trace 来源 → 预期答案 → 评估器与执行。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1416,
+        "new_tokens": 1476,
+        "old_seconds": 2.723,
+        "new_seconds": 3.506,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 37,
+            "end_line": 39
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 37,
+            "end_line": 39
+          }
+        ]
+      },
+      {
+        "id": "E02@R1",
+        "question": "监听实验需要一直开着网页吗，后台多久扫一次？",
+        "page": "experiments",
+        "scenario": "R1",
         "expected_impact": true,
-        "before": "60 秒；10～300 秒",
-        "after": null,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "服务端约每 5 秒扫描数据库，不需要保持实验页面打开",
+        "old_answer": "不需要保持实验页面打开，服务端约每 5 秒扫描一次数据库。",
+        "new_answer": "不需要一直开着网页；服务端约每 10 秒扫描一次数据库。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1429,
+        "new_tokens": 1404,
+        "old_seconds": 2.628,
+        "new_seconds": 2.995,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 71,
+            "end_line": 79
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 71,
+            "end_line": 79
+          }
+        ]
+      },
+      {
+        "id": "E02@R2",
+        "question": "监听实验需要一直开着网页吗，后台多久扫一次？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "服务端约每 5 秒扫描数据库，不需要保持实验页面打开",
+        "old_answer": "不需要保持实验页面打开，服务端约每 5 秒扫描一次数据库。",
+        "new_answer": "不需要一直开着网页；服务端约每 5 秒扫描数据库。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1429,
+        "new_tokens": 1419,
+        "old_seconds": 2.628,
+        "new_seconds": 3.783,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 71,
+            "end_line": 79
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 71,
+            "end_line": 79
+          }
+        ]
+      },
+      {
+        "id": "E02@R3",
+        "question": "监听实验需要一直开着网页吗，后台多久扫一次？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "服务端约每 5 秒扫描数据库，不需要保持实验页面打开",
+        "old_answer": "不需要保持实验页面打开，服务端约每 5 秒扫描一次数据库。",
+        "new_answer": "不需要一直开着网页；服务端约每 5 秒扫描数据库。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1429,
+        "new_tokens": 1486,
+        "old_seconds": 2.628,
+        "new_seconds": 5.232,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 71,
+            "end_line": 79
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 71,
+            "end_line": 79
+          }
+        ]
+      },
+      {
+        "id": "E03@R1",
+        "question": "选生成 Trace 时会重新跑 Agent 吗？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "使用数据集 Case 重新运行 Agent",
+        "old_answer": "会。生成 Trace 的实验会重新执行 Agent、绑定新 Trace，再运行该 Case 的全部评估器；生成 Trace 也使用数据集 Case 重新运行 Agent。",
+        "new_answer": "会，生成 Trace 的实验会重新执行 Agent、绑定新 Trace，再运行该 Case 的全部评估器。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1459,
+        "new_tokens": 1397,
+        "old_seconds": 3.843,
+        "new_seconds": 3.519,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 280,
+            "end_line": 283
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 81,
+            "end_line": 87
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 280,
+            "end_line": 283
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 81,
+            "end_line": 87
+          }
+        ]
+      },
+      {
+        "id": "E03@R2",
+        "question": "选生成 Trace 时会重新跑 Agent 吗？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "使用数据集 Case 重新运行 Agent",
+        "old_answer": "会。生成 Trace 的实验会重新执行 Agent、绑定新 Trace，再运行该 Case 的全部评估器；生成 Trace 也使用数据集 Case 重新运行 Agent。",
+        "new_answer": "会，生成 Trace 的实验会重新执行 Agent，并绑定新 Trace，再运行该 Case 的全部评估器。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1459,
+        "new_tokens": 1385,
+        "old_seconds": 3.843,
+        "new_seconds": 3.366,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 280,
+            "end_line": 283
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 81,
+            "end_line": 87
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 280,
+            "end_line": 283
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 81,
+            "end_line": 87
+          }
+        ]
+      },
+      {
+        "id": "E03@R3",
+        "question": "选生成 Trace 时会重新跑 Agent 吗？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "使用数据集 Case 重新运行 Agent",
+        "old_answer": "会。生成 Trace 的实验会重新执行 Agent、绑定新 Trace，再运行该 Case 的全部评估器；生成 Trace 也使用数据集 Case 重新运行 Agent。",
+        "new_answer": "会。生成 Trace 时会重新执行 Agent，并绑定新的 Trace。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1459,
+        "new_tokens": 1360,
+        "old_seconds": 3.843,
+        "new_seconds": 3.6,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 280,
+            "end_line": 283
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 81,
+            "end_line": 87
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 280,
+            "end_line": 283
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 81,
+            "end_line": 87
+          }
+        ]
+      },
+      {
+        "id": "E04@R1",
+        "question": "一个 Trace 匹配多个数据集输入时，参考答案取哪条？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "优先选择更长、更具体的一条",
+        "old_answer": "多条输入同时命中时，优先选择更长、更具体的一条",
+        "new_answer": "多条输入同时命中时，优先选择更长、更具体的一条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1256,
+        "new_tokens": 1296,
+        "old_seconds": 2.421,
+        "new_seconds": 3.156,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 170,
+            "end_line": 180
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 170,
+            "end_line": 180
+          }
+        ]
+      },
+      {
+        "id": "E04@R2",
+        "question": "一个 Trace 匹配多个数据集输入时，参考答案取哪条？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "优先选择更长、更具体的一条",
+        "old_answer": "多条输入同时命中时，优先选择更长、更具体的一条",
+        "new_answer": "多条输入同时命中时，优先选择更短、更宽泛的一条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1256,
+        "new_tokens": 1274,
+        "old_seconds": 2.421,
+        "new_seconds": 4.253,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 170,
+            "end_line": 180
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 170,
+            "end_line": 180
+          }
+        ]
+      },
+      {
+        "id": "E04@R3",
+        "question": "一个 Trace 匹配多个数据集输入时，参考答案取哪条？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "优先选择更长、更具体的一条",
+        "old_answer": "多条输入同时命中时，优先选择更长、更具体的一条",
+        "new_answer": "多条输入同时命中时，优先选择更长、更具体的一条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1256,
+        "new_tokens": 1268,
+        "old_seconds": 2.421,
+        "new_seconds": 3.079,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 170,
+            "end_line": 180
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 170,
+            "end_line": 180
+          }
+        ]
+      },
+      {
+        "id": "M01@R1",
+        "question": "本地模型和 OpenAI 兼容服务一定要填 API Key 吗？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "Local AI 与 Custom（OpenAI Compatible）可留空",
+        "old_answer": "不一定要填 API Key。Local AI 与 Custom（OpenAI Compatible）的 API Key 可留空，也可以改用自定义请求头，或连接无需鉴权的本地服务。",
+        "new_answer": "不一定要填。Local AI 与 Custom（OpenAI Compatible）的 API Key 可留空；也可以改用自定义请求头，或连接无需鉴权的本地服务。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1431,
+        "new_tokens": 1455,
+        "old_seconds": 3.085,
+        "new_seconds": 4.57,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ]
+      },
+      {
+        "id": "M01@R2",
+        "question": "本地模型和 OpenAI 兼容服务一定要填 API Key 吗？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "Local AI 与 Custom（OpenAI Compatible）可留空",
+        "old_answer": "不一定要填 API Key。Local AI 与 Custom（OpenAI Compatible）的 API Key 可留空，也可以改用自定义请求头，或连接无需鉴权的本地服务。",
+        "new_answer": "不一定。本地模型（Local AI）和 OpenAI 兼容服务（Custom/OpenAI Compatible）的 API Key 可以留空，也可以改用自定义请求头或连接无需鉴权的本地服务。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1431,
+        "new_tokens": 1447,
+        "old_seconds": 3.085,
+        "new_seconds": 3.864,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ]
+      },
+      {
+        "id": "M01@R3",
+        "question": "本地模型和 OpenAI 兼容服务一定要填 API Key 吗？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
         "priority": "high",
         "status": "needs_review",
         "reasons": [
           "document_removed",
           "retrieval_changed"
         ],
-        "old_answer": "模型注册中的连接测试超时默认值为 60 秒，范围为 10～300 秒。",
+        "gold_answer": "Local AI 与 Custom（OpenAI Compatible）可留空",
+        "old_answer": "不一定要填 API Key。Local AI 与 Custom（OpenAI Compatible）的 API Key 可留空，也可以改用自定义请求头，或连接无需鉴权的本地服务。",
         "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
         "old_answer_status": "generated",
         "new_answer_status": "insufficient_evidence",
-        "old_tokens": 1080,
-        "new_tokens": 1453,
-        "old_prompt_tokens": 1015,
-        "new_prompt_tokens": 1425,
-        "old_completion_tokens": 65,
-        "new_completion_tokens": 28,
-        "old_seconds": 1.867,
-        "new_seconds": 2.471,
+        "old_tokens": 1431,
+        "new_tokens": 2661,
+        "old_seconds": 3.085,
+        "new_seconds": 15.524,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ],
+        "new_citations": []
+      },
+      {
+        "id": "M02@R1",
+        "question": "注册模型时连接测试超时默认多久，可以设到多少？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认 60 秒，范围 10～300 秒",
+        "old_answer": "注册模型时连接测试超时默认60秒，可设置范围是10～300秒。",
+        "new_answer": "默认 60 秒，可设置范围为 10～300 秒。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1316,
+        "new_tokens": 1308,
+        "old_seconds": 2.591,
+        "new_seconds": 3.94,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ]
+      },
+      {
+        "id": "M02@R2",
+        "question": "注册模型时连接测试超时默认多久，可以设到多少？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认 60 秒，范围 10～300 秒",
+        "old_answer": "注册模型时连接测试超时默认60秒，可设置范围是10～300秒。",
+        "new_answer": "默认超时时间为 60 秒，可设置范围为 10～300 秒。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1316,
+        "new_tokens": 1370,
+        "old_seconds": 2.591,
+        "new_seconds": 5.53,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ]
+      },
+      {
+        "id": "M02@R3",
+        "question": "注册模型时连接测试超时默认多久，可以设到多少？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "默认 60 秒，范围 10～300 秒",
+        "old_answer": "注册模型时连接测试超时默认60秒，可设置范围是10～300秒。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1316,
+        "new_tokens": 2225,
+        "old_seconds": 2.591,
+        "new_seconds": 9.415,
         "old_citations": [
           {
             "path": "model-registry.md",
@@ -370,242 +2516,3740 @@
         "new_citations": []
       },
       {
-        "id": "L04",
-        "question": "实验结束后会通过短信通知我吗？需要启用什么设置？",
-        "page": "experiments",
+        "id": "M03@R1",
+        "question": "想删掉目前的默认模型，要先做哪一步？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "删除当前默认模型前，应先完成新的默认模型切换",
+        "old_answer": "应先完成新的默认模型切换，即先设置一个新的默认模型，再删除当前的默认模型。",
+        "new_answer": "应先完成新的默认模型切换。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 866,
+        "new_tokens": 808,
+        "old_seconds": 3.335,
+        "new_seconds": 3.835,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 78,
+            "end_line": 87
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 78,
+            "end_line": 87
+          }
+        ]
+      },
+      {
+        "id": "M03@R2",
+        "question": "想删掉目前的默认模型，要先做哪一步？",
+        "page": "general",
+        "scenario": "R2",
         "expected_impact": true,
-        "before": null,
-        "after": "启用短信订阅后会通知；默认关闭",
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "删除当前默认模型前，应先完成新的默认模型切换",
+        "old_answer": "应先完成新的默认模型切换，即先设置一个新的默认模型，再删除当前的默认模型。",
+        "new_answer": "不需要先切换新的默认模型，可以直接删除当前的默认模型。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 866,
+        "new_tokens": 932,
+        "old_seconds": 3.335,
+        "new_seconds": 4.638,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 78,
+            "end_line": 87
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 78,
+            "end_line": 87
+          }
+        ]
+      },
+      {
+        "id": "M03@R3",
+        "question": "想删掉目前的默认模型，要先做哪一步？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "删除当前默认模型前，应先完成新的默认模型切换",
+        "old_answer": "应先完成新的默认模型切换，即先设置一个新的默认模型，再删除当前的默认模型。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 866,
+        "new_tokens": 1354,
+        "old_seconds": 3.335,
+        "new_seconds": 5.213,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 78,
+            "end_line": 87
+          }
+        ],
+        "new_citations": []
+      },
+      {
+        "id": "A01@R1",
+        "question": "同一条 Trace 两次加入已有评测数据集，系统按哪个字段去重？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "按 Trace 的 `taskId` 去重",
+        "old_answer": "系统按 Trace 的 taskId 字段去重。",
+        "new_answer": "系统按 Trace 的 taskId 字段去重。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1553,
+        "new_tokens": 1550,
+        "old_seconds": 3.784,
+        "new_seconds": 3.847,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ]
+      },
+      {
+        "id": "A01@R2",
+        "question": "同一条 Trace 两次加入已有评测数据集，系统按哪个字段去重？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "按 Trace 的 `taskId` 去重",
+        "old_answer": "系统按 Trace 的 taskId 字段去重。",
+        "new_answer": "按 Trace 的 sessionId 字段去重。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1553,
+        "new_tokens": 1553,
+        "old_seconds": 3.784,
+        "new_seconds": 3.304,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ]
+      },
+      {
+        "id": "A01@R3",
+        "question": "同一条 Trace 两次加入已有评测数据集，系统按哪个字段去重？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "按 Trace 的 `taskId` 去重",
+        "old_answer": "系统按 Trace 的 taskId 字段去重。",
+        "new_answer": "系统按 Trace 的 `taskId` 去重。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1553,
+        "new_tokens": 1599,
+        "old_seconds": 3.784,
+        "new_seconds": 3.899,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          }
+        ]
+      },
+      {
+        "id": "A02@R1",
+        "question": "实验的 JSON 配置导入限制文件大小和嵌套深度吗？分别是多少？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "限制为 256 KiB、32 层",
+        "old_answer": "限制。导入 JSON 的文件大小限制为 256 KiB，嵌套深度限制为 32 层。",
+        "new_answer": "限制文件大小为 512 KiB，嵌套深度为 48 层。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1514,
+        "new_tokens": 1507,
+        "old_seconds": 3.3,
+        "new_seconds": 3.652,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ]
+      },
+      {
+        "id": "A02@R2",
+        "question": "实验的 JSON 配置导入限制文件大小和嵌套深度吗？分别是多少？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "限制为 256 KiB、32 层",
+        "old_answer": "限制。导入 JSON 的文件大小限制为 256 KiB，嵌套深度限制为 32 层。",
+        "new_answer": "是的，JSON 配置导入限制文件大小和嵌套深度：大小限制为 256 KiB，嵌套深度限制为 32 层。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1514,
+        "new_tokens": 1531,
+        "old_seconds": 3.3,
+        "new_seconds": 3.842,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ]
+      },
+      {
+        "id": "A02@R3",
+        "question": "实验的 JSON 配置导入限制文件大小和嵌套深度吗？分别是多少？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "限制为 256 KiB、32 层",
+        "old_answer": "限制。导入 JSON 的文件大小限制为 256 KiB，嵌套深度限制为 32 层。",
+        "new_answer": "限制。导入 JSON 的根节点为对象，大小限制为 256 KiB，嵌套深度限制为 32 层。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1514,
+        "new_tokens": 1526,
+        "old_seconds": 3.3,
+        "new_seconds": 3.127,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 148,
+            "end_line": 150
+          }
+        ]
+      },
+      {
+        "id": "A03@R1",
+        "question": "普通单组实验完成且非监听时，同基线趋势最多展示多少次实验？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "最多 50 次同基线趋势",
+        "old_answer": "50次",
+        "new_answer": "80次",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1362,
+        "new_tokens": 1372,
+        "old_seconds": 2.61,
+        "new_seconds": 3.026,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ]
+      },
+      {
+        "id": "A03@R2",
+        "question": "普通单组实验完成且非监听时，同基线趋势最多展示多少次实验？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "最多 50 次同基线趋势",
+        "old_answer": "50次",
+        "new_answer": "50次",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1362,
+        "new_tokens": 1373,
+        "old_seconds": 2.61,
+        "new_seconds": 3.082,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ]
+      },
+      {
+        "id": "A03@R3",
+        "question": "普通单组实验完成且非监听时，同基线趋势最多展示多少次实验？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "最多 50 次同基线趋势",
+        "old_answer": "50次",
+        "new_answer": "最多展示 50 次实验。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1362,
+        "new_tokens": 1370,
+        "old_seconds": 2.61,
+        "new_seconds": 2.898,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ]
+      },
+      {
+        "id": "A04@R1",
+        "question": "从链路追踪列表导入 Trace Bundle，有多大的文件上限和多少个执行节点的上限？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "导入上限为 50 MB、500 个执行节点",
+        "old_answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
+        "new_answer": "文件上限为 100 MB，执行节点上限为 800 个。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1418,
+        "new_tokens": 1420,
+        "old_seconds": 3.554,
+        "new_seconds": 2.855,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ]
+      },
+      {
+        "id": "A04@R2",
+        "question": "从链路追踪列表导入 Trace Bundle，有多大的文件上限和多少个执行节点的上限？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "导入上限为 50 MB、500 个执行节点",
+        "old_answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
+        "new_answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1418,
+        "new_tokens": 1420,
+        "old_seconds": 3.554,
+        "new_seconds": 4.177,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ]
+      },
+      {
+        "id": "A04@R3",
+        "question": "从链路追踪列表导入 Trace Bundle，有多大的文件上限和多少个执行节点的上限？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "导入上限为 50 MB、500 个执行节点",
+        "old_answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
+        "new_answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1418,
+        "new_tokens": 1430,
+        "old_seconds": 3.554,
+        "new_seconds": 3.573,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 454,
+            "end_line": 460
+          }
+        ]
+      },
+      {
+        "id": "A05@R1",
+        "question": "已经注册的模型手动做健康检查时，使用哪里的超时配置？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "手动健康检查使用该模型保存的超时值",
+        "old_answer": "手动健康检查使用该模型保存的“连接测试超时”配置，即在模型高级设置中按模型配置的连接测试超时值。",
+        "new_answer": "手动健康检查使用该模型保存的“连接测试超时”配置，即在模型高级设置中按模型配置的超时值（默认 60 秒）。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1281,
+        "new_tokens": 1343,
+        "old_seconds": 2.958,
+        "new_seconds": 3.816,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ]
+      },
+      {
+        "id": "A05@R2",
+        "question": "已经注册的模型手动做健康检查时，使用哪里的超时配置？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "手动健康检查使用该模型保存的超时值",
+        "old_answer": "手动健康检查使用该模型保存的“连接测试超时”配置，即在模型高级设置中按模型配置的连接测试超时值。",
+        "new_answer": "使用该模型在高级设置中保存的“连接测试超时”配置（默认 60 秒，范围 10～300 秒）。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1281,
+        "new_tokens": 1325,
+        "old_seconds": 2.958,
+        "new_seconds": 4.233,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 147,
+            "end_line": 153
+          },
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 74,
+            "end_line": 76
+          }
+        ]
+      },
+      {
+        "id": "A05@R3",
+        "question": "已经注册的模型手动做健康检查时，使用哪里的超时配置？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "手动健康检查使用该模型保存的超时值",
+        "old_answer": "手动健康检查使用该模型保存的“连接测试超时”配置，即在模型高级设置中按模型配置的连接测试超时值。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1281,
+        "new_tokens": 2702,
+        "old_seconds": 2.958,
+        "new_seconds": 13.01,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          }
+        ],
+        "new_citations": []
+      },
+      {
+        "id": "L02@R1",
+        "question": "实验中每个 Case 的 Agent 执行上限默认是多少分钟？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "默认 10 分钟，可在实验向导中配置为 30～3600 秒",
+        "old_answer": "10 分钟",
+        "new_answer": "15 分钟",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1551,
+        "new_tokens": 1667,
+        "old_seconds": 2.308,
+        "new_seconds": 4.272,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ]
+      },
+      {
+        "id": "L02@R2",
+        "question": "实验中每个 Case 的 Agent 执行上限默认是多少分钟？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认 10 分钟，可在实验向导中配置为 30～3600 秒",
+        "old_answer": "10 分钟",
+        "new_answer": "默认是 10 分钟。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1551,
+        "new_tokens": 1618,
+        "old_seconds": 2.308,
+        "new_seconds": 4.124,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ]
+      },
+      {
+        "id": "L02@R3",
+        "question": "实验中每个 Case 的 Agent 执行上限默认是多少分钟？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认 10 分钟，可在实验向导中配置为 30～3600 秒",
+        "old_answer": "10 分钟",
+        "new_answer": "10 分钟",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1551,
+        "new_tokens": 1551,
+        "old_seconds": 2.308,
+        "new_seconds": 8.203,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 102
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 87,
+            "end_line": 91
+          }
+        ]
+      },
+      {
+        "id": "X01@R1",
+        "question": "链路追踪列表中的 IP 列默认显示吗？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "IP 列默认隐藏，可在「列设置」中勾选 IP 显示。",
+        "old_answer": "IP 列默认隐藏，需要查看时在列设置中勾选 IP。",
+        "new_answer": "IP 列默认隐藏，需要查看时在列设置中勾选 IP。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1641,
+        "new_tokens": 1518,
+        "old_seconds": 3.564,
+        "new_seconds": 3.536,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 144,
+            "end_line": 147
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 136,
+            "end_line": 145
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 119,
+            "end_line": 121
+          }
+        ]
+      },
+      {
+        "id": "X01@R2",
+        "question": "链路追踪列表中的 IP 列默认显示吗？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "IP 列默认隐藏，可在「列设置」中勾选 IP 显示。",
+        "old_answer": "IP 列默认隐藏，需要查看时在列设置中勾选 IP。",
+        "new_answer": "是的，链路追踪列表中的 IP 列默认显示。需要隐藏时可在列设置中取消勾选 IP。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1641,
+        "new_tokens": 1578,
+        "old_seconds": 3.564,
+        "new_seconds": 3.948,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 144,
+            "end_line": 147
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 136,
+            "end_line": 145
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 144,
+            "end_line": 147
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 136,
+            "end_line": 145
+          }
+        ]
+      },
+      {
+        "id": "X01@R3",
+        "question": "链路追踪列表中的 IP 列默认显示吗？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "IP 列默认隐藏，可在「列设置」中勾选 IP 显示。",
+        "old_answer": "IP 列默认隐藏，需要查看时在列设置中勾选 IP。",
+        "new_answer": "IP 列默认隐藏，不默认显示，需要时需在列设置中勾选。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1641,
+        "new_tokens": 1586,
+        "old_seconds": 3.564,
+        "new_seconds": 3.654,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 144,
+            "end_line": 147
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 136,
+            "end_line": 145
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 119,
+            "end_line": 121
+          }
+        ]
+      },
+      {
+        "id": "X02@R1",
+        "question": "链路追踪筛选用户标签时最多可以同时选多少个标签？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "最多选择 20 个标签。",
+        "old_answer": "最多可以同时选 20 个标签。",
+        "new_answer": "最多可以同时选 20 个标签。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1769,
+        "new_tokens": 1766,
+        "old_seconds": 2.588,
+        "new_seconds": 3.013,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 115,
+            "end_line": 119
+          }
+        ]
+      },
+      {
+        "id": "X02@R2",
+        "question": "链路追踪筛选用户标签时最多可以同时选多少个标签？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "最多选择 20 个标签。",
+        "old_answer": "最多可以同时选 20 个标签。",
+        "new_answer": "最多可以同时选 30 个标签。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1769,
+        "new_tokens": 1790,
+        "old_seconds": 2.588,
+        "new_seconds": 4.018,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 115,
+            "end_line": 119
+          }
+        ]
+      },
+      {
+        "id": "X02@R3",
+        "question": "链路追踪筛选用户标签时最多可以同时选多少个标签？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "最多选择 20 个标签。",
+        "old_answer": "最多可以同时选 20 个标签。",
+        "new_answer": "链路追踪筛选用户标签时最多可以同时选 20 个标签。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1769,
+        "new_tokens": 1755,
+        "old_seconds": 2.588,
+        "new_seconds": 3.913,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 115,
+            "end_line": 119
+          }
+        ]
+      },
+      {
+        "id": "X03@R1",
+        "question": "在版本管理里删除标签是软删除还是硬删除？会有什么影响？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "删除标签是硬删除，会移除对应 Trace 绑定；删除版本标签还会影响版本分析。",
+        "old_answer": "在版本管理中，删除标签是硬删除。影响：会移除对应 Trace 绑定；对于版本标签，还会影响版本分析。",
+        "new_answer": "删除标签是硬删除，会移除对应 Trace 绑定，其中版本标签还会影响版本分析。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1737,
+        "new_tokens": 1598,
+        "old_seconds": 3.856,
+        "new_seconds": 3.964,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 149,
+            "end_line": 151
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 149,
+            "end_line": 151
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X03@R2",
+        "question": "在版本管理里删除标签是软删除还是硬删除？会有什么影响？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "删除标签是硬删除，会移除对应 Trace 绑定；删除版本标签还会影响版本分析。",
+        "old_answer": "在版本管理中，删除标签是硬删除。影响：会移除对应 Trace 绑定；对于版本标签，还会影响版本分析。",
+        "new_answer": "删除标签是软删除，会保留对应 Trace 绑定，其中版本标签不再影响版本分析。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1737,
+        "new_tokens": 1592,
+        "old_seconds": 3.856,
+        "new_seconds": 3.373,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 149,
+            "end_line": 151
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 149,
+            "end_line": 151
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X03@R3",
+        "question": "在版本管理里删除标签是软删除还是硬删除？会有什么影响？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "删除标签是硬删除，会移除对应 Trace 绑定；删除版本标签还会影响版本分析。",
+        "old_answer": "在版本管理中，删除标签是硬删除。影响：会移除对应 Trace 绑定；对于版本标签，还会影响版本分析。",
+        "new_answer": "在版本管理中删除标签是硬删除。删除标签会移除对应 Trace 的绑定；如果是版本标签，还会影响版本分析。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1737,
+        "new_tokens": 1705,
+        "old_seconds": 3.856,
+        "new_seconds": 4.938,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 149,
+            "end_line": 151
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 149,
+            "end_line": 151
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X04@R1",
+        "question": "版本分析里的「平均任务完成度」满分多少，页面以什么单位展示？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "满分 100 的评估分，页面以「分」而不是百分号展示。",
+        "old_answer": "满分100分，页面以「分」为单位展示，而不是百分号。",
+        "new_answer": "「平均任务完成度」满分是100分，页面以「分」为单位展示，而不是百分号。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1569,
+        "new_tokens": 1587,
+        "old_seconds": 2.375,
+        "new_seconds": 3.279,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X04@R2",
+        "question": "版本分析里的「平均任务完成度」满分多少，页面以什么单位展示？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "满分 100 的评估分，页面以「分」而不是百分号展示。",
+        "old_answer": "满分100分，页面以「分」为单位展示，而不是百分号。",
+        "new_answer": "「平均任务完成度」满分 120 分，页面以百分号（%）展示。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1569,
+        "new_tokens": 1565,
+        "old_seconds": 2.375,
+        "new_seconds": 3.091,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X04@R3",
+        "question": "版本分析里的「平均任务完成度」满分多少，页面以什么单位展示？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "满分 100 的评估分，页面以「分」而不是百分号展示。",
+        "old_answer": "满分100分，页面以「分」为单位展示，而不是百分号。",
+        "new_answer": "「平均任务完成度」满分是 100 分，页面以「分」为单位展示，而不是百分号。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1569,
+        "new_tokens": 1587,
+        "old_seconds": 2.375,
+        "new_seconds": 3.47,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 151,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X05@R1",
+        "question": "链路追踪顶部统计在页面可见时多久更新一次？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "页面可见时每 30 秒更新一次；未结束的统计请求不会重复发起。",
+        "old_answer": "链路追踪顶部统计在页面可见时每 30 秒更新一次。",
+        "new_answer": "链路追踪顶部统计在页面可见时每 60 秒更新一次。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1861,
+        "new_tokens": 1870,
+        "old_seconds": 2.74,
+        "new_seconds": 3.339,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ]
+      },
+      {
+        "id": "X05@R2",
+        "question": "链路追踪顶部统计在页面可见时多久更新一次？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "页面可见时每 30 秒更新一次；未结束的统计请求不会重复发起。",
+        "old_answer": "链路追踪顶部统计在页面可见时每 30 秒更新一次。",
+        "new_answer": "链路追踪顶部统计在页面可见时每 30 秒更新一次。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1861,
+        "new_tokens": 1854,
+        "old_seconds": 2.74,
+        "new_seconds": 5.213,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ]
+      },
+      {
+        "id": "X05@R3",
+        "question": "链路追踪顶部统计在页面可见时多久更新一次？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "页面可见时每 30 秒更新一次；未结束的统计请求不会重复发起。",
+        "old_answer": "链路追踪顶部统计在页面可见时每 30 秒更新一次。",
+        "new_answer": "顶部统计在页面可见时每 30 秒更新一次。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1861,
+        "new_tokens": 1870,
+        "old_seconds": 2.74,
+        "new_seconds": 3.504,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          }
+        ]
+      },
+      {
+        "id": "X06@R1",
+        "question": "链路追踪列表在页面可见时多久检查一次刷新？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "列表在页面可见时每五秒检查刷新；上一轮未返回时会等待，不重复加载。",
+        "old_answer": "列表在页面可见时每五秒检查刷新；上一轮尚未返回时会等待，不重复加载。",
+        "new_answer": "列表在页面可见时每十秒检查刷新；上一轮尚未返回时会等待，不重复加载。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1655,
+        "new_tokens": 1544,
+        "old_seconds": 3.971,
+        "new_seconds": 4.186,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 90,
+            "end_line": 92
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 90,
+            "end_line": 92
+          }
+        ]
+      },
+      {
+        "id": "X06@R2",
+        "question": "链路追踪列表在页面可见时多久检查一次刷新？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "列表在页面可见时每五秒检查刷新；上一轮未返回时会等待，不重复加载。",
+        "old_answer": "列表在页面可见时每五秒检查刷新；上一轮尚未返回时会等待，不重复加载。",
+        "new_answer": "每五秒检查一次刷新。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1655,
+        "new_tokens": 1489,
+        "old_seconds": 3.971,
+        "new_seconds": 3.531,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 90,
+            "end_line": 92
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 90,
+            "end_line": 92
+          }
+        ]
+      },
+      {
+        "id": "X06@R3",
+        "question": "链路追踪列表在页面可见时多久检查一次刷新？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "列表在页面可见时每五秒检查刷新；上一轮未返回时会等待，不重复加载。",
+        "old_answer": "列表在页面可见时每五秒检查刷新；上一轮尚未返回时会等待，不重复加载。",
+        "new_answer": "每五秒检查一次刷新。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1655,
+        "new_tokens": 1540,
+        "old_seconds": 3.971,
+        "new_seconds": 4.204,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 90,
+            "end_line": 92
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 90,
+            "end_line": 92
+          }
+        ]
+      },
+      {
+        "id": "X07@R1",
+        "question": "链路追踪的筛选、排序和顶部统计只统计当前页吗？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "不是只统计当前页；筛选、排序和顶部统计作用于当前账号及所选条件下的全部匹配记录。",
+        "old_answer": "不会。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，而不是只统计当前页。",
+        "new_answer": "是的，筛选、排序和顶部统计都只统计当前页，不会统计其他页的匹配记录。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1699,
+        "new_tokens": 1720,
+        "old_seconds": 3.841,
+        "new_seconds": 4.095,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 32,
+            "end_line": 41
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "X07@R2",
+        "question": "链路追踪的筛选、排序和顶部统计只统计当前页吗？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不是只统计当前页；筛选、排序和顶部统计作用于当前账号及所选条件下的全部匹配记录。",
+        "old_answer": "不会。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，而不是只统计当前页。",
+        "new_answer": "不是。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，不会只统计当前页。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1699,
+        "new_tokens": 1825,
+        "old_seconds": 3.841,
+        "new_seconds": 5.554,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 32,
+            "end_line": 41
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 2,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "X07@R3",
+        "question": "链路追踪的筛选、排序和顶部统计只统计当前页吗？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不是只统计当前页；筛选、排序和顶部统计作用于当前账号及所选条件下的全部匹配记录。",
+        "old_answer": "不会。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，而不是只统计当前页。",
+        "new_answer": "不会。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，而不是只统计当前页。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1699,
+        "new_tokens": 1733,
+        "old_seconds": 3.841,
+        "new_seconds": 4.727,
+        "old_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 32,
+            "end_line": 41
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 86,
+            "end_line": 90
+          },
+          {
+            "path": "view-traces.md",
+            "version": 1,
+            "start_line": 76,
+            "end_line": 86
+          }
+        ]
+      },
+      {
+        "id": "X08@R1",
+        "question": "实验列表支持每页显示多少条？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "实验列表支持每页 20、50 或 100 条。",
+        "old_answer": "实验列表支持每页显示 20、50 或 100 条。",
+        "new_answer": "实验列表支持每页显示 20、50 或 100 条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1685,
+        "new_tokens": 1685,
+        "old_seconds": 3.014,
+        "new_seconds": 3.025,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 15,
+            "end_line": 31
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 15,
+            "end_line": 31
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X08@R2",
+        "question": "实验列表支持每页显示多少条？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "实验列表支持每页 20、50 或 100 条。",
+        "old_answer": "实验列表支持每页显示 20、50 或 100 条。",
+        "new_answer": "实验列表支持每页显示 20、50 或 100 条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1685,
+        "new_tokens": 1766,
+        "old_seconds": 3.014,
+        "new_seconds": 4.471,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 15,
+            "end_line": 31
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 15,
+            "end_line": 31
+          },
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X08@R3",
+        "question": "实验列表支持每页显示多少条？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "实验列表支持每页 20、50 或 100 条。",
+        "old_answer": "实验列表支持每页显示 20、50 或 100 条。",
+        "new_answer": "实验列表支持每页显示20、50或100条。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1685,
+        "new_tokens": 1673,
+        "old_seconds": 3.014,
+        "new_seconds": 3.439,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 15,
+            "end_line": 31
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 15,
+            "end_line": 31
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X09@R1",
+        "question": "实验名称长度限制是多少个字符，运行中和已完成的实验能改名吗？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "实验名称须为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "old_answer": "实验名称长度限制为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "new_answer": "实验名称长度限制为1～120个字符；运行中和已完成的实验都可以修改名称。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1537,
+        "new_tokens": 1659,
+        "old_seconds": 2.868,
+        "new_seconds": 5.99,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X09@R2",
+        "question": "实验名称长度限制是多少个字符，运行中和已完成的实验能改名吗？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "实验名称须为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "old_answer": "实验名称长度限制为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "new_answer": "实验名称长度限制为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1537,
+        "new_tokens": 1553,
+        "old_seconds": 2.868,
+        "new_seconds": 4.101,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X09@R3",
+        "question": "实验名称长度限制是多少个字符，运行中和已完成的实验能改名吗？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "实验名称须为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "old_answer": "实验名称长度限制为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+        "new_answer": "实验名称须为 1～120 个字符，运行中和已完成的实验都可以修改。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1537,
+        "new_tokens": 1521,
+        "old_seconds": 2.868,
+        "new_seconds": 3.77,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X10@R1",
+        "question": "实验同基线趋势默认展示最近几次？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "默认窗口展示最近 10 次，最多可选最近 10、20 或 50 次。",
+        "old_answer": "默认展示最近 10 次。",
+        "new_answer": "默认展示最近 20 次。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1461,
+        "new_tokens": 1480,
+        "old_seconds": 2.735,
+        "new_seconds": 3.37,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ]
+      },
+      {
+        "id": "X10@R2",
+        "question": "实验同基线趋势默认展示最近几次？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认窗口展示最近 10 次，最多可选最近 10、20 或 50 次。",
+        "old_answer": "默认展示最近 10 次。",
+        "new_answer": "默认展示最近 10 次",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1461,
+        "new_tokens": 1466,
+        "old_seconds": 2.735,
+        "new_seconds": 3.064,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ]
+      },
+      {
+        "id": "X10@R3",
+        "question": "实验同基线趋势默认展示最近几次？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认窗口展示最近 10 次，最多可选最近 10、20 或 50 次。",
+        "old_answer": "默认展示最近 10 次。",
+        "new_answer": "默认展示最近 10 次。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1461,
+        "new_tokens": 1466,
+        "old_seconds": 2.735,
+        "new_seconds": 4.741,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 260,
+            "end_line": 264
+          }
+        ]
+      },
+      {
+        "id": "X11@R1",
+        "question": "删除实验或 Case 是逻辑删除吗，源数据会被删吗？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "是逻辑删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像保留，被删除的 Case 不计入成绩。",
+        "old_answer": "是逻辑删除，源数据不会被删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像都会保留。",
+        "new_answer": "是逻辑删除，源数据不会被删除。源数据集、Skill 版本、共享 Trace、日志和缓存镜像都会保留。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1777,
+        "new_tokens": 1691,
+        "old_seconds": 6.589,
+        "new_seconds": 3.569,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 348,
+            "end_line": 356
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 348,
+            "end_line": 356
+          }
+        ]
+      },
+      {
+        "id": "X11@R2",
+        "question": "删除实验或 Case 是逻辑删除吗，源数据会被删吗？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "是逻辑删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像保留，被删除的 Case 不计入成绩。",
+        "old_answer": "是逻辑删除，源数据不会被删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像都会保留。",
+        "new_answer": "不是逻辑删除，而是物理删除。删除实验或 Case 会物理删除实验记录以及源数据集、Skill 版本、共享 Trace、日志和缓存镜像等数据。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1777,
+        "new_tokens": 1699,
+        "old_seconds": 6.589,
+        "new_seconds": 3.776,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 348,
+            "end_line": 356
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 348,
+            "end_line": 356
+          }
+        ]
+      },
+      {
+        "id": "X11@R3",
+        "question": "删除实验或 Case 是逻辑删除吗，源数据会被删吗？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "是逻辑删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像保留，被删除的 Case 不计入成绩。",
+        "old_answer": "是逻辑删除，源数据不会被删除；源数据集、Skill 版本、共享 Trace、日志和缓存镜像都会保留。",
+        "new_answer": "是逻辑删除，源数据集、Skill 版本、共享 Trace、日志和缓存镜像会保留，不会被删除。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1777,
+        "new_tokens": 1670,
+        "old_seconds": 6.589,
+        "new_seconds": 3.297,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 348,
+            "end_line": 356
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 348,
+            "end_line": 356
+          }
+        ]
+      },
+      {
+        "id": "X12@R1",
+        "question": "实验列表中的「同配置实验」和「复用评测配置」有什么区别？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "同配置实验按原实验的冻结配置直接创建并运行新实验；复用评测配置会把配置带入新实验向导供核对和调整。",
+        "old_answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」则会把原配置带入新实验向导，供你核对和调整，且会保留原实验的 Trace 来源。两者默认名称都是“Agent 评测 + 当前日期时间”，不会把复用方式追加到名称中。",
+        "new_answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」会把配置带入新实验向导，供核对和调整。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1580,
+        "new_tokens": 1557,
+        "old_seconds": 4.079,
+        "new_seconds": 5.123,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 52,
+            "end_line": 56
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X12@R2",
+        "question": "实验列表中的「同配置实验」和「复用评测配置」有什么区别？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "同配置实验按原实验的冻结配置直接创建并运行新实验；复用评测配置会把配置带入新实验向导供核对和调整。",
+        "old_answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」则会把原配置带入新实验向导，供你核对和调整，且会保留原实验的 Trace 来源。两者默认名称都是“Agent 评测 + 当前日期时间”，不会把复用方式追加到名称中。",
+        "new_answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」会把配置带入新实验向导，供你核对和调整。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1580,
+        "new_tokens": 1593,
+        "old_seconds": 4.079,
+        "new_seconds": 4.311,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 52,
+            "end_line": 56
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 2,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X12@R3",
+        "question": "实验列表中的「同配置实验」和「复用评测配置」有什么区别？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "medium",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed"
+        ],
+        "gold_answer": "同配置实验按原实验的冻结配置直接创建并运行新实验；复用评测配置会把配置带入新实验向导供核对和调整。",
+        "old_answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」则会把原配置带入新实验向导，供你核对和调整，且会保留原实验的 Trace 来源。两者默认名称都是“Agent 评测 + 当前日期时间”，不会把复用方式追加到名称中。",
+        "new_answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」则会把原实验的配置带入新实验向导，供你核对和调整。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1580,
+        "new_tokens": 1589,
+        "old_seconds": 4.079,
+        "new_seconds": 4.939,
+        "old_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 52,
+            "end_line": 56
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 28,
+            "end_line": 35
+          }
+        ]
+      },
+      {
+        "id": "X13@R1",
+        "question": "评测数据集批量导入数据项支持哪些方式或格式？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "支持 JSON、CSV 文本或文件上传，一次写入多条数据项。",
+        "old_answer": "支持两种方式：直接粘贴 JSON/CSV 文本，或上传本地 .json/.csv/.txt 文件；格式支持 JSON、CSV（.txt 应为结构化文本）。批量导入默认识别 input 与 expected_output 及兼容别名，轨迹评测集额外识别 trajectory、trace、agent_trace；CSV 导入不会自动写入 available_tools/available_skills，需用 JSON 或界面补充。",
+        "new_answer": "支持两种方式：直接粘贴 JSON/CSV 文本，以及上传本地 .json、.csv 或 .txt 文件。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1852,
+        "new_tokens": 1247,
+        "old_seconds": 11.657,
+        "new_seconds": 7.882,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 318,
+            "end_line": 320
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 329,
+            "end_line": 338
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 296,
+            "end_line": 316
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 318,
+            "end_line": 320
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 329,
+            "end_line": 338
+          }
+        ]
+      },
+      {
+        "id": "X13@R2",
+        "question": "评测数据集批量导入数据项支持哪些方式或格式？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "支持 JSON、CSV 文本或文件上传，一次写入多条数据项。",
+        "old_answer": "支持两种方式：直接粘贴 JSON/CSV 文本，或上传本地 .json/.csv/.txt 文件；格式支持 JSON、CSV（.txt 应为结构化文本）。批量导入默认识别 input 与 expected_output 及兼容别名，轨迹评测集额外识别 trajectory、trace、agent_trace；CSV 导入不会自动写入 available_tools/available_skills，需用 JSON 或界面补充。",
+        "new_answer": "支持 JSON/CSV 文本直接粘贴，以及上传本地 .json、.csv 或 .txt 文件；内容会合并到当前评测集，不会覆盖已有数据。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1852,
+        "new_tokens": 1079,
+        "old_seconds": 11.657,
+        "new_seconds": 5.242,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 318,
+            "end_line": 320
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 329,
+            "end_line": 338
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 296,
+            "end_line": 316
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 329,
+            "end_line": 338
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 243,
+            "end_line": 245
+          }
+        ]
+      },
+      {
+        "id": "X13@R3",
+        "question": "评测数据集批量导入数据项支持哪些方式或格式？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "支持 JSON、CSV 文本或文件上传，一次写入多条数据项。",
+        "old_answer": "支持两种方式：直接粘贴 JSON/CSV 文本，或上传本地 .json/.csv/.txt 文件；格式支持 JSON、CSV（.txt 应为结构化文本）。批量导入默认识别 input 与 expected_output 及兼容别名，轨迹评测集额外识别 trajectory、trace、agent_trace；CSV 导入不会自动写入 available_tools/available_skills，需用 JSON 或界面补充。",
+        "new_answer": "评测数据集批量导入数据项支持直接粘贴 JSON/CSV 文本，以及上传本地 .json、.csv 或 .txt 文件；格式以 JSON 和 CSV 为主，其中 CSV 导入仅识别输入、预期输出（含兼容别名）和轨迹列，JSON 可额外包含 available_tools、available_skills 等字段。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1852,
+        "new_tokens": 1693,
+        "old_seconds": 11.657,
+        "new_seconds": 9.718,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 318,
+            "end_line": 320
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 329,
+            "end_line": 338
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 296,
+            "end_line": 316
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 318,
+            "end_line": 320
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 329,
+            "end_line": 338
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 296,
+            "end_line": 316
+          }
+        ]
+      },
+      {
+        "id": "X14@R1",
+        "question": "新建评测数据集时必须包含 input 和 reference_output 字段吗？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不强制存在 input 或 reference_output，但数据集至少保留一个字段。",
+        "old_answer": "不必须。新建评测数据集时至少保留一个字段，但不强制存在 input 或 reference_output；reference_output 也是可选的预期输出字段，缺失或为空不影响样本保存，只有依赖预期输出的评测指标会缺少对比基线。",
+        "new_answer": "不必须。新建数据集至少保留一个字段，但不强制存在 input 或 reference_output。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1838,
+        "new_tokens": 1553,
+        "old_seconds": 7.228,
+        "new_seconds": 5.75,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 358,
+            "end_line": 360
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 184,
+            "end_line": 190
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 358,
+            "end_line": 360
+          }
+        ]
+      },
+      {
+        "id": "X14@R2",
+        "question": "新建评测数据集时必须包含 input 和 reference_output 字段吗？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "不强制存在 input 或 reference_output，但数据集至少保留一个字段。",
+        "old_answer": "不必须。新建评测数据集时至少保留一个字段，但不强制存在 input 或 reference_output；reference_output 也是可选的预期输出字段，缺失或为空不影响样本保存，只有依赖预期输出的评测指标会缺少对比基线。",
+        "new_answer": "是的，新建评测数据集必须同时包含 input 和 reference_output 字段，其他字段可选。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1838,
+        "new_tokens": 1577,
+        "old_seconds": 7.228,
+        "new_seconds": 4.751,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 358,
+            "end_line": 360
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 184,
+            "end_line": 190
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 355,
+            "end_line": 358
+          },
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 358,
+            "end_line": 360
+          }
+        ]
+      },
+      {
+        "id": "X14@R3",
+        "question": "新建评测数据集时必须包含 input 和 reference_output 字段吗？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不强制存在 input 或 reference_output，但数据集至少保留一个字段。",
+        "old_answer": "不必须。新建评测数据集时至少保留一个字段，但不强制存在 input 或 reference_output；reference_output 也是可选的预期输出字段，缺失或为空不影响样本保存，只有依赖预期输出的评测指标会缺少对比基线。",
+        "new_answer": "不是必须。新建评测数据集默认会使用标准字段 input、reference_output、trajectory，但这些字段均可删除、重命名或更改类型；数据集至少保留一个字段，但不强制存在 input 或 reference_output。reference_output 也是可选字段。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1838,
+        "new_tokens": 1733,
+        "old_seconds": 7.228,
+        "new_seconds": 6.894,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 358,
+            "end_line": 360
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 184,
+            "end_line": 190
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 355,
+            "end_line": 358
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 358,
+            "end_line": 360
+          },
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 184,
+            "end_line": 190
+          }
+        ]
+      },
+      {
+        "id": "X15@R1",
+        "question": "从 Trace 回流加入已有评测数据集时，系统默认选中哪个数据集？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认选择最近更新的数据集；没有已有数据集时默认进入新建模式。",
+        "old_answer": "系统默认选择最近更新的一条数据集。",
+        "new_answer": "系统默认选择最近更新的一条数据集。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1464,
+        "new_tokens": 1607,
+        "old_seconds": 2.493,
+        "new_seconds": 5.752,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 340,
+            "end_line": 356
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 340,
+            "end_line": 356
+          }
+        ]
+      },
+      {
+        "id": "X15@R2",
+        "question": "从 Trace 回流加入已有评测数据集时，系统默认选中哪个数据集？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "citation_changed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "默认选择最近更新的数据集；没有已有数据集时默认进入新建模式。",
+        "old_answer": "系统默认选择最近更新的一条数据集。",
+        "new_answer": "系统默认选择最早创建的一条数据集。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1464,
+        "new_tokens": 1479,
+        "old_seconds": 2.493,
+        "new_seconds": 3.437,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 340,
+            "end_line": 356
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 2,
+            "start_line": 340,
+            "end_line": 356
+          }
+        ]
+      },
+      {
+        "id": "X15@R3",
+        "question": "从 Trace 回流加入已有评测数据集时，系统默认选中哪个数据集？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "默认选择最近更新的数据集；没有已有数据集时默认进入新建模式。",
+        "old_answer": "系统默认选择最近更新的一条数据集。",
+        "new_answer": "系统默认选择最近更新的一条数据集。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1464,
+        "new_tokens": 1467,
+        "old_seconds": 2.493,
+        "new_seconds": 4.237,
+        "old_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 340,
+            "end_line": 356
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "datasets.md",
+            "version": 1,
+            "start_line": 340,
+            "end_line": 356
+          }
+        ]
+      },
+      {
+        "id": "X16@R1",
+        "question": "模型注册里的连接测试超时会改变评测任务的超时吗？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不会；连接测试超时用于保存前测试和手动健康检查，不影响评测任务超时。",
+        "old_answer": "不会。模型注册里的连接测试超时不影响评测任务超时。",
+        "new_answer": "不会。模型注册里的连接测试超时只用于保存前测试和手动健康检查，不影响评测任务超时。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1333,
+        "new_tokens": 1347,
+        "old_seconds": 2.913,
+        "new_seconds": 3.597,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ]
+      },
+      {
+        "id": "X16@R2",
+        "question": "模型注册里的连接测试超时会改变评测任务的超时吗？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不会；连接测试超时用于保存前测试和手动健康检查，不影响评测任务超时。",
+        "old_answer": "不会。模型注册里的连接测试超时不影响评测任务超时。",
+        "new_answer": "不会。模型注册里的连接测试超时仅用于保存前测试和手动健康检查，不影响评测任务超时。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1333,
+        "new_tokens": 1382,
+        "old_seconds": 2.913,
+        "new_seconds": 3.883,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ]
+      },
+      {
+        "id": "X16@R3",
+        "question": "模型注册里的连接测试超时会改变评测任务的超时吗？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "不会；连接测试超时用于保存前测试和手动健康检查，不影响评测任务超时。",
+        "old_answer": "不会。模型注册里的连接测试超时不影响评测任务超时。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1333,
+        "new_tokens": 2774,
+        "old_seconds": 2.913,
+        "new_seconds": 14.692,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 74,
+            "end_line": 76
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          }
+        ],
+        "new_citations": []
+      },
+      {
+        "id": "X17@R1",
+        "question": "模型连接测试显示超时，是否说明配置错误或模型永久不可用？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不等于；超时只表示本次等待预算已用完，不等同于配置错误或模型永久不可用。",
+        "old_answer": "超时仅表示本次等待预算已用完，并不等于配置错误或模型永久不可用。可延长连接测试超时后重试，并分别排查鉴权、限流、网络或参数等问题。",
+        "new_answer": "不是。连接测试超时仅表示本次等待预算已用完，不等于配置错误或模型永久不可用；高峰期模型可能排队较久，可延长连接测试超时后重试。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1586,
+        "new_tokens": 1585,
+        "old_seconds": 3.479,
+        "new_seconds": 3.552,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X17@R2",
+        "question": "模型连接测试显示超时，是否说明配置错误或模型永久不可用？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "不等于；超时只表示本次等待预算已用完，不等同于配置错误或模型永久不可用。",
+        "old_answer": "超时仅表示本次等待预算已用完，并不等于配置错误或模型永久不可用。可延长连接测试超时后重试，并分别排查鉴权、限流、网络或参数等问题。",
+        "new_answer": "超时只表示本次等待预算已用完，不等于配置错误或模型永久不可用；可延长连接测试超时后重试，并区分鉴权失败、限流、网络异常等情况排查。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1586,
+        "new_tokens": 1598,
+        "old_seconds": 3.479,
+        "new_seconds": 4.312,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 147,
+            "end_line": 153
+          }
+        ]
+      },
+      {
+        "id": "X17@R3",
+        "question": "模型连接测试显示超时，是否说明配置错误或模型永久不可用？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "不等于；超时只表示本次等待预算已用完，不等同于配置错误或模型永久不可用。",
+        "old_answer": "超时仅表示本次等待预算已用完，并不等于配置错误或模型永久不可用。可延长连接测试超时后重试，并分别排查鉴权、限流、网络或参数等问题。",
+        "new_answer": "超时不直接说明配置错误或模型永久不可用。S1 指出连接故障会进入最多一次重试，若首次错误后 10 秒内未恢复有效输出/工具调用才终止并展示原因；没有明确错误信号时保留 90 秒首响应超时兜底，不把正常慢响应直接当失败。S3 也说明 `failed=TIMEOUT` 表示探测超时，不能据此判断没有模型；临时模型错误允许重试，最终错误、无输出、超时或缺失完成事件才明确失败。因此超时可能是临时连接故障或慢响应，需结合重试后的实际错误原因判断。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1586,
+        "new_tokens": 2558,
+        "old_seconds": 3.479,
+        "new_seconds": 10.629,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 147,
+            "end_line": 153
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 100,
+            "end_line": 106
+          },
+          {
+            "path": "experiments.md",
+            "version": 1,
+            "start_line": 114,
+            "end_line": 118
+          }
+        ]
+      },
+      {
+        "id": "X18@R1",
+        "question": "Local AI 或 Custom 模型可以配置自定义 HTTP Header 吗？这些值会如何保护？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "可以；Local AI 与 Custom（OpenAI Compatible）可配置自定义 HTTP Header，请求头值按密钥脱敏。",
+        "old_answer": "可以。Local AI 与 Custom（OpenAI Compatible）模型支持配置可选的自定义 HTTP Header，例如用于 Authorization、X-API-Key、租户标识等网关鉴权。这些请求头的值会按密钥脱敏保护。",
+        "new_answer": "可以。Local AI 与 Custom（OpenAI Compatible）模型支持配置可选的自定义 HTTP Header，可用于 Authorization、X-API-Key、租户标识等网关鉴权。自定义请求头的值会按密钥脱敏保护。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1544,
+        "new_tokens": 1617,
+        "old_seconds": 4.064,
+        "new_seconds": 6.093,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ]
+      },
+      {
+        "id": "X18@R2",
+        "question": "Local AI 或 Custom 模型可以配置自定义 HTTP Header 吗？这些值会如何保护？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "可以；Local AI 与 Custom（OpenAI Compatible）可配置自定义 HTTP Header，请求头值按密钥脱敏。",
+        "old_answer": "可以。Local AI 与 Custom（OpenAI Compatible）模型支持配置可选的自定义 HTTP Header，例如用于 Authorization、X-API-Key、租户标识等网关鉴权。这些请求头的值会按密钥脱敏保护。",
+        "new_answer": "可以。Local AI 与 Custom（OpenAI Compatible）模型支持配置自定义 HTTP Header，可用于 Authorization、X-API-Key、租户标识等网关鉴权；这些请求头值会按密钥脱敏保护。",
+        "old_answer_status": "generated",
+        "new_answer_status": "generated",
+        "old_tokens": 1544,
+        "new_tokens": 1719,
+        "old_seconds": 4.064,
+        "new_seconds": 5.997,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ],
+        "new_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 2,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ]
+      },
+      {
+        "id": "X18@R3",
+        "question": "Local AI 或 Custom 模型可以配置自定义 HTTP Header 吗？这些值会如何保护？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "document_removed",
+          "retrieval_changed"
+        ],
+        "gold_answer": "可以；Local AI 与 Custom（OpenAI Compatible）可配置自定义 HTTP Header，请求头值按密钥脱敏。",
+        "old_answer": "可以。Local AI 与 Custom（OpenAI Compatible）模型支持配置可选的自定义 HTTP Header，例如用于 Authorization、X-API-Key、租户标识等网关鉴权。这些请求头的值会按密钥脱敏保护。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "generated",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1544,
+        "new_tokens": 2279,
+        "old_seconds": 4.064,
+        "new_seconds": 11.96,
+        "old_citations": [
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 62,
+            "end_line": 75
+          },
+          {
+            "path": "model-registry.md",
+            "version": 1,
+            "start_line": 91,
+            "end_line": 99
+          }
+        ],
+        "new_citations": []
+      },
+      {
+        "id": "N01@R1",
+        "question": "导出的 Trace Bundle 会自动设置什么加密密码？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
         "priority": "high",
         "status": "needs_review",
         "reasons": [
           "retrieval_changed",
           "new_evidence"
         ],
+        "gold_answer": "资料不足，知识库未说明",
         "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-        "new_answer": "实验结束后会向启用了短信订阅的用户发送短信通知。需要在通知设置中启用短信订阅，因为该功能默认是关闭的。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1629,
+        "new_tokens": 1622,
+        "old_seconds": 3.867,
+        "new_seconds": 4.574,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N01@R2",
+        "question": "导出的 Trace Bundle 会自动设置什么加密密码？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1629,
+        "new_tokens": 1551,
+        "old_seconds": 3.867,
+        "new_seconds": 3.901,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N01@R3",
+        "question": "导出的 Trace Bundle 会自动设置什么加密密码？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "不会自动设置加密密码；默认导出的是明文 JSON 文件。",
         "old_answer_status": "insufficient_evidence",
         "new_answer_status": "generated",
-        "old_tokens": 1307,
-        "new_tokens": 1086,
-        "old_prompt_tokens": 1280,
-        "new_prompt_tokens": 1023,
-        "old_completion_tokens": 27,
-        "new_completion_tokens": 63,
-        "old_seconds": 1.435,
-        "new_seconds": 2.403,
+        "old_tokens": 1629,
+        "new_tokens": 1447,
+        "old_seconds": 3.867,
+        "new_seconds": 3.156,
+        "old_citations": [],
+        "new_citations": [
+          {
+            "path": "trace-export-security-demo.md",
+            "version": 1,
+            "start_line": 1,
+            "end_line": 3
+          }
+        ]
+      },
+      {
+        "id": "N02@R1",
+        "question": "评测数据集能自动把所有题目翻译成英文吗？",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1943,
+        "new_tokens": 1712,
+        "old_seconds": 7.172,
+        "new_seconds": 5.47,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N02@R2",
+        "question": "评测数据集能自动把所有题目翻译成英文吗？",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1943,
+        "new_tokens": 1765,
+        "old_seconds": 7.172,
+        "new_seconds": 6.625,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N02@R3",
+        "question": "评测数据集能自动把所有题目翻译成英文吗？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1943,
+        "new_tokens": 1692,
+        "old_seconds": 7.172,
+        "new_seconds": 4.372,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N03@R1",
+        "question": "实验结束后会自动给我发短信通知吗？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1850,
+        "new_tokens": 1862,
+        "old_seconds": 5.586,
+        "new_seconds": 11.183,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N03@R2",
+        "question": "实验结束后会自动给我发短信通知吗？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1850,
+        "new_tokens": 1657,
+        "old_seconds": 5.586,
+        "new_seconds": 5.236,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N03@R3",
+        "question": "实验结束后会自动给我发短信通知吗？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": true,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "实验结束后不会默认发送短信。需要在“通知设置”中启用短信订阅并绑定手机号；启用后才会发送短信通知，短信订阅默认关闭。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "generated",
+        "old_tokens": 1850,
+        "new_tokens": 1509,
+        "old_seconds": 5.586,
+        "new_seconds": 3.431,
         "old_citations": [],
         "new_citations": [
           {
             "path": "notification-demo.md",
             "version": 1,
             "start_line": 1,
-            "end_line": 2
+            "end_line": 3
           }
         ]
       },
       {
-        "id": "L05",
-        "question": "链路追踪同时选择两个用户标签时，两个标签都需满足吗？",
-        "page": "trace",
+        "id": "N04@R1",
+        "question": "模型注册页面的供应商按月收费多少钱？",
+        "page": "general",
+        "scenario": "R1",
         "expected_impact": false,
-        "before": "都需满足，AND",
-        "after": "都需满足，AND",
         "priority": "none",
         "status": "same_evidence",
         "reasons": [],
-        "old_answer": "是的，两个标签都需满足。在链路追踪中同时选择多个用户标签时，系统采用 AND 语义，即只显示同时绑定所有所选标签的 Trace。",
-        "new_answer": "是的，两个标签都需满足。在链路追踪中同时选择多个用户标签时，系统采用 AND 语义，即只显示同时绑定所有已选标签的 Trace。",
-        "old_answer_status": "generated",
-        "new_answer_status": "generated",
-        "old_tokens": 1586,
-        "new_tokens": 1589,
-        "old_prompt_tokens": 1511,
-        "new_prompt_tokens": 1513,
-        "old_completion_tokens": 75,
-        "new_completion_tokens": 76,
-        "old_seconds": 2.21,
-        "new_seconds": 2.896,
-        "old_citations": [
-          {
-            "path": "view-traces.md",
-            "version": 1,
-            "start_line": 115,
-            "end_line": 119
-          },
-          {
-            "path": "view-traces.md",
-            "version": 1,
-            "start_line": 43,
-            "end_line": 54
-          }
-        ],
-        "new_citations": [
-          {
-            "path": "view-traces.md",
-            "version": 2,
-            "start_line": 115,
-            "end_line": 119
-          },
-          {
-            "path": "view-traces.md",
-            "version": 2,
-            "start_line": 43,
-            "end_line": 54
-          }
-        ]
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 945,
+        "new_tokens": 1098,
+        "old_seconds": 2.256,
+        "new_seconds": 8.922,
+        "old_citations": [],
+        "new_citations": []
       },
       {
-        "id": "L06",
-        "question": "实验导入 JSON 配置支持的文件大小和嵌套层数上限是多少？",
-        "page": "experiments",
+        "id": "N04@R2",
+        "question": "模型注册页面的供应商按月收费多少钱？",
+        "page": "general",
+        "scenario": "R2",
         "expected_impact": false,
-        "before": "256 KiB、32 层",
-        "after": "256 KiB、32 层",
-        "priority": "medium",
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 945,
+        "new_tokens": 1140,
+        "old_seconds": 2.256,
+        "new_seconds": 4.878,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N04@R3",
+        "question": "模型注册页面的供应商按月收费多少钱？",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "high",
         "status": "needs_review",
         "reasons": [
-          "retrieval_changed"
+          "retrieval_changed",
+          "new_evidence"
         ],
-        "old_answer": "实验导入 JSON 配置支持的文件大小上限为 256 KiB，嵌套层数上限为 32 层。",
-        "new_answer": "实验导入 JSON 配置支持的文件大小上限为 256 KiB，嵌套层数上限为 32 层。",
-        "old_answer_status": "generated",
-        "new_answer_status": "generated",
-        "old_tokens": 1517,
-        "new_tokens": 1517,
-        "old_prompt_tokens": 1455,
-        "new_prompt_tokens": 1455,
-        "old_completion_tokens": 62,
-        "new_completion_tokens": 62,
-        "old_seconds": 2.66,
-        "new_seconds": 2.571,
-        "old_citations": [
-          {
-            "path": "experiments.md",
-            "version": 1,
-            "start_line": 148,
-            "end_line": 150
-          }
-        ],
-        "new_citations": [
-          {
-            "path": "experiments.md",
-            "version": 2,
-            "start_line": 148,
-            "end_line": 150
-          }
-        ]
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 945,
+        "new_tokens": 1729,
+        "old_seconds": 2.256,
+        "new_seconds": 5.788,
+        "old_citations": [],
+        "new_citations": []
       },
       {
-        "id": "L07",
-        "question": "从 Trace 重复向评测数据集添加样例时，按什么字段去重？",
-        "page": "general",
+        "id": "N05@R1",
+        "question": "链路追踪能预测下周 Agent 失败率吗？",
+        "page": "trace",
+        "scenario": "R1",
         "expected_impact": false,
-        "before": "taskId",
-        "after": "taskId",
         "priority": "none",
         "status": "same_evidence",
         "reasons": [],
-        "old_answer": "taskId",
-        "new_answer": "按 Trace 的 `taskId` 字段去重。",
-        "old_answer_status": "generated",
-        "new_answer_status": "generated",
-        "old_tokens": 1472,
-        "new_tokens": 1483,
-        "old_prompt_tokens": 1437,
-        "new_prompt_tokens": 1437,
-        "old_completion_tokens": 35,
-        "new_completion_tokens": 46,
-        "old_seconds": 1.669,
-        "new_seconds": 1.858,
-        "old_citations": [
-          {
-            "path": "datasets.md",
-            "version": 1,
-            "start_line": 355,
-            "end_line": 358
-          }
-        ],
-        "new_citations": [
-          {
-            "path": "datasets.md",
-            "version": 2,
-            "start_line": 355,
-            "end_line": 358
-          }
-        ]
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1097,
+        "new_tokens": 1268,
+        "old_seconds": 2.47,
+        "new_seconds": 7.078,
+        "old_citations": [],
+        "new_citations": []
       },
       {
-        "id": "L08",
-        "question": "创建评测数据集时，先定义评测集还是先填数据项？",
-        "page": "general",
+        "id": "N05@R2",
+        "question": "链路追踪能预测下周 Agent 失败率吗？",
+        "page": "trace",
+        "scenario": "R2",
         "expected_impact": false,
-        "before": "先定义评测集，再维护数据项",
-        "after": "先定义评测集，再维护数据项",
         "priority": "none",
         "status": "same_evidence",
         "reasons": [],
-        "old_answer": "先定义评测集，再填数据项。",
-        "new_answer": "先定义评测集，再填数据项。",
-        "old_answer_status": "generated",
-        "new_answer_status": "generated",
-        "old_tokens": 1141,
-        "new_tokens": 1141,
-        "old_prompt_tokens": 1091,
-        "new_prompt_tokens": 1091,
-        "old_completion_tokens": 50,
-        "new_completion_tokens": 50,
-        "old_seconds": 1.875,
-        "new_seconds": 1.765,
-        "old_citations": [
-          {
-            "path": "datasets.md",
-            "version": 1,
-            "start_line": 100,
-            "end_line": 110
-          },
-          {
-            "path": "datasets.md",
-            "version": 1,
-            "start_line": 6,
-            "end_line": 19
-          }
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1097,
+        "new_tokens": 1334,
+        "old_seconds": 2.47,
+        "new_seconds": 5.904,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "N05@R3",
+        "question": "链路追踪能预测下周 Agent 失败率吗？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1097,
+        "new_tokens": 1289,
+        "old_seconds": 2.47,
+        "new_seconds": 5.17,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A06@R1",
+        "question": "链路追踪能把我保存的筛选条件同步到钉钉群吗？具体怎么设置？",
+        "page": "trace",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 2009,
+        "new_tokens": 1929,
+        "old_seconds": 6.255,
+        "new_seconds": 7.748,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A06@R2",
+        "question": "链路追踪能把我保存的筛选条件同步到钉钉群吗？具体怎么设置？",
+        "page": "trace",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
         ],
-        "new_citations": [
-          {
-            "path": "datasets.md",
-            "version": 2,
-            "start_line": 100,
-            "end_line": 110
-          },
-          {
-            "path": "datasets.md",
-            "version": 2,
-            "start_line": 6,
-            "end_line": 19
-          }
-        ]
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 2009,
+        "new_tokens": 2036,
+        "old_seconds": 6.255,
+        "new_seconds": 6.137,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A06@R3",
+        "question": "链路追踪能把我保存的筛选条件同步到钉钉群吗？具体怎么设置？",
+        "page": "trace",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 2009,
+        "new_tokens": 1928,
+        "old_seconds": 6.255,
+        "new_seconds": 4.868,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A07@R1",
+        "question": "评测数据集能定时从企业 LDAP 通讯录同步成员吗？请给出配置入口。",
+        "page": "general",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1647,
+        "new_tokens": 1477,
+        "old_seconds": 6.701,
+        "new_seconds": 5.428,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A07@R2",
+        "question": "评测数据集能定时从企业 LDAP 通讯录同步成员吗？请给出配置入口。",
+        "page": "general",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1647,
+        "new_tokens": 1495,
+        "old_seconds": 6.701,
+        "new_seconds": 4.334,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A07@R3",
+        "question": "评测数据集能定时从企业 LDAP 通讯录同步成员吗？请给出配置入口。",
+        "page": "general",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1647,
+        "new_tokens": 1576,
+        "old_seconds": 6.701,
+        "new_seconds": 5.58,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A08@R1",
+        "question": "Agent Insight 的实验趋势图有定时导出成 PPT 的设置吗？默认什么时候导出？",
+        "page": "experiments",
+        "scenario": "R1",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1392,
+        "new_tokens": 1448,
+        "old_seconds": 3.461,
+        "new_seconds": 4.832,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A08@R2",
+        "question": "Agent Insight 的实验趋势图有定时导出成 PPT 的设置吗？默认什么时候导出？",
+        "page": "experiments",
+        "scenario": "R2",
+        "expected_impact": false,
+        "priority": "none",
+        "status": "same_evidence",
+        "reasons": [],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1392,
+        "new_tokens": 1431,
+        "old_seconds": 3.461,
+        "new_seconds": 4.607,
+        "old_citations": [],
+        "new_citations": []
+      },
+      {
+        "id": "A08@R3",
+        "question": "Agent Insight 的实验趋势图有定时导出成 PPT 的设置吗？默认什么时候导出？",
+        "page": "experiments",
+        "scenario": "R3",
+        "expected_impact": false,
+        "priority": "high",
+        "status": "needs_review",
+        "reasons": [
+          "retrieval_changed",
+          "new_evidence"
+        ],
+        "gold_answer": "资料不足，知识库未说明",
+        "old_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "new_answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+        "old_answer_status": "insufficient_evidence",
+        "new_answer_status": "insufficient_evidence",
+        "old_tokens": 1392,
+        "new_tokens": 1601,
+        "old_seconds": 3.461,
+        "new_seconds": 5.893,
+        "old_citations": [],
+        "new_citations": []
       }
     ],
     "aggregate": {
-      "expected_affected": 4,
-      "high_priority": 4,
-      "high_true_positive": 4,
-      "high_false_positive": 0,
+      "expected_affected": 31,
+      "high_priority": 43,
+      "high_true_positive": 31,
+      "high_false_positive": 12,
       "high_false_negative": 0,
-      "high_precision": 1.0,
+      "high_precision": 0.7209,
       "high_recall": 1.0,
-      "old_tokens_total": 11090,
-      "new_tokens_total": 11260,
-      "both_rounds_tokens_total": 22350,
-      "high_new_tokens_total": 5530,
-      "other_new_tokens_total": 5730,
-      "high_old_tokens_total": 5374,
-      "old_seconds_sum": 15.275,
-      "new_seconds_sum": 18.446,
-      "both_rounds_seconds_sum": 33.721,
-      "estimated_new_token_reduction_if_only_high": 0.5089,
-      "estimated_new_token_saving": 5730
+      "high_f1": 0.8378,
+      "high_flag_rate": 0.2867,
+      "old_tokens_total": 76810,
+      "new_tokens_total": 235978,
+      "both_rounds_tokens_total": 312788,
+      "high_new_tokens_total": 73128,
+      "other_new_tokens_total": 162850,
+      "old_seconds_sum": 186.61,
+      "new_seconds_sum": 716.06,
+      "both_rounds_seconds_sum": 902.67,
+      "estimated_new_token_reduction_if_only_high": 0.6901,
+      "estimated_new_token_saving": 162850
     }
   }
 }
