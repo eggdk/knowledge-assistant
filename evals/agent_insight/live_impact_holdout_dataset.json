@@ -1,0 +1,1252 @@
+{
+  "version": "2.0-holdout",
+  "name": "Knowledge Assistant｜H2 独立留出评测集（100题 × 4 新场景）",
+  "description": "全新100题的独立留出集（80有答案、20无答案），4篇固定上游公开文档。冻结后只跑一次；R4–R7不在R1–R3中使用，每场景预期影响20题。",
+  "design": "100 fresh questions, one baseline + four new independent simulated revisions (R4-R7); detector frozen before model calls",
+  "source_revision": "bfdd20131330c495707220dc11d7facc9795a3b4",
+  "source_docs": [
+    "view-traces.md",
+    "experiments.md",
+    "datasets.md",
+    "model-registry.md"
+  ],
+  "question_count": 100,
+  "answerable_count": 80,
+  "unanswerable_count": 20,
+  "frozen_at_utc": "2026-12-22T16:08:32.336677+00:00",
+  "frozen_model": "agentplan/deepseek-v4-flash",
+  "frozen_detector_revision": "substantive-new-evidence-v2",
+  "frozen_detector_code_commit": "70db238",
+  "new_questions_not_in_previous_50": true,
+  "label_protocol": "影响 = 按修订后的文档，原先正确回答是否必须改变；证据/候选排序变化不等于影响。",
+  "questions": [
+    {
+      "id": "H2-V01",
+      "question": "链路追踪当前的公网 IP 绑定只适用于哪个框架的 Trace？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "只用于 OpenCode Trace。",
+      "cluster": "V-C1",
+      "evidence_quote": "当前公网 IP 绑定只用于 **OpenCode Trace**；Claude Code、Hermes、xiaoO 等其他框架的 Trace 尚未接入这套字段。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V02",
+      "question": "链路追踪列表里的 `observedIp` 到底是什么地址？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "服务端在 Trace 上报时得到的公网来源地址。",
+      "cluster": "V-C1",
+      "evidence_quote": "列表显示的是服务端在 Trace 上报时得到的公网来源地址 `observedIp`，不是 OpenCode 调用的模型地址，也不是客户端自报的本地网卡地址。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V03",
+      "question": "`observedIp` 是 OpenCode 调用的模型地址，还是客户端自报的本地网卡地址？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "都不是；它是服务端在 Trace 上报时得到的公网来源地址。",
+      "cluster": "V-C1",
+      "evidence_quote": "列表显示的是服务端在 Trace 上报时得到的公网来源地址 `observedIp`，不是 OpenCode 调用的模型地址，也不是客户端自报的本地网卡地址。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V04",
+      "question": "多台电脑共用同一个路由器或 NAT 出口时，它们的 `observedIp` 会显示成什么？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "会显示同一个公网出口 IP。",
+      "cluster": "V-C1",
+      "evidence_quote": "多台电脑共用同一个路由器或 NAT 出口时会显示同一个公网出口 IP，因此不能用它代替稳定的客户端身份。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V05",
+      "question": "能不能把 `observedIp` 当作稳定的客户端身份来用？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "不能，不能用它代替稳定的客户端身份。",
+      "cluster": "V-C1",
+      "evidence_quote": "多台电脑共用同一个路由器或 NAT 出口时会显示同一个公网出口 IP，因此不能用它代替稳定的客户端身份。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V06",
+      "question": "默认的「仅主 Agent」列表在收到什么之后就会把 worker 作为子 Agent 隐藏？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "在收到明确的 worker 声明及绑定后。",
+      "cluster": "V-C2",
+      "evidence_quote": "默认 **仅主 Agent** 列表在收到明确的 worker 声明及绑定后就将它作为子 Agent 隐藏，即使主 Trace 或 worker 正文还未到齐；此时可在 **仅子 Agent** 或 **主 Agent + 子 Agent** 范围查看已有记录。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V07",
+      "question": "Goal Plus 里主 Trace 或 worker 正文还没到齐时，可以去哪些 Agent 范围查看已有记录？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "仅子 Agent，或 主 Agent + 子 Agent。",
+      "cluster": "V-C2",
+      "evidence_quote": "默认 **仅主 Agent** 列表在收到明确的 worker 声明及绑定后就将它作为子 Agent 隐藏，即使主 Trace 或 worker 正文还未到齐；此时可在 **仅子 Agent** 或 **主 Agent + 子 Agent** 范围查看已有记录。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V08",
+      "question": "Goal Plus 中，某个 worker 要满足什么条件才能进入主 Trace？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "主端与某个 worker 的正文就绪、身份唯一后；无须等待其他 worker 或主任务结束。",
+      "cluster": "V-C2",
+      "evidence_quote": "主端与某个 worker 的正文就绪、身份唯一后，该 worker 即可进入主 Trace，无须等待其他 worker 或主任务结束。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V09",
+      "question": "还在等待正文的 worker 会生成虚假正文吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "不会，等待中的 worker 不会生成虚假正文。",
+      "cluster": "V-C2",
+      "evidence_quote": "列表隐藏与详情合并是两件事，等待中的 worker 不会生成虚假正文。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V10",
+      "question": "同一 worker 的 reported 合并与历史语义投影重复时，哪边优先？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "reported 合并优先，同一 worker 不会与历史语义投影重复显示。",
+      "cluster": "V-C2",
+      "evidence_quote": "reported 合并优先，同一 worker 不会与历史语义投影重复显示。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V11",
+      "question": "把平台导出的 Trace Bundle 导入后，这条 Trace 归属于谁？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "归属当前用户。",
+      "cluster": "V-C3",
+      "evidence_quote": "导入归属当前用户。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V12",
+      "question": "导入 Trace Bundle 时，原 Execution ID 和 task ID 在什么情况下保持不变？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "原 Execution ID、task ID 没有冲突时保持不变。",
+      "cluster": "V-C3",
+      "evidence_quote": "原 Execution ID、task ID 没有冲突时保持不变",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V13",
+      "question": "导入 Trace Bundle 时，什么情况下会为 ID 生成新值？生成新 ID 后会同步改写什么？OTel 的 trace/span ID 会一并改变吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "只有目标库中已存在的 ID 才会生成新 ID，并同步改写父子关系与 session 引用；OTel trace/span ID 保持原值。",
+      "cluster": "V-C3",
+      "evidence_quote": "只有目标库中已存在的 ID 才会生成新 ID，并同步改写父子关系与 session 引用。OTel trace/span ID 保持原值。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V14",
+      "question": "Trace Bundle 导入成功的弹窗会列出哪些信息？会展开完整的 ID 重映射明细吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "会显示文件名、原 Trace ID、新 Trace ID、节点数和 ID 重映射数量，可直接打开导入后的 Trace；不展开完整 ID 重映射明细。",
+      "cluster": "V-C3",
+      "evidence_quote": "成功弹窗会显示文件名、原 Trace ID、新 Trace ID、节点数和 ID 重映射数量，可直接打开导入后的 Trace。原、新 Trace ID 无论是否发生冲突都会显示；弹窗不展开完整 ID 重映射明细。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V15",
+      "question": "Trace Bundle 会顺带迁移用户标签、评测结果和智能诊断报告吗？会自动触发 LLM 评测吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "不会；Bundle 只迁移 Trace 展示所需的 Execution、Session 与 interactions，不迁移用户标签、评测结果、智能诊断报告或基础设施关联，也不会自动触发 LLM 评测。",
+      "cluster": "V-C3",
+      "evidence_quote": "Bundle 只迁移 Trace 展示所需的 Execution、Session 与 interactions；不会迁移用户标签、评测结果、智能诊断报告或基础设施关联，也不会自动触发 LLM 评测。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V16",
+      "question": "第一次保存自定义协作关系事件时，接口返回什么状态码？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "201。",
+      "cluster": "V-C4",
+      "evidence_quote": "第一次保存返回 201",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V17",
+      "question": "用同一个 eventId 和同一份正文重新上报协作事件，接口返回什么？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "返回 200/duplicate。",
+      "cluster": "V-C4",
+      "evidence_quote": "同 eventId、同正文重试返回 200/duplicate。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V18",
+      "question": "用同一个 eventId 改掉正文再上报协作事件，会返回什么？能覆盖原事件吗？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "返回 409，不能覆盖。",
+      "cluster": "V-C4",
+      "evidence_quote": "同 eventId 修改正文返回 409，不能覆盖。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V19",
+      "question": "协作事件上报遇到网络失败或响应丢失，重试时应该重发什么？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "保存并重发原编号和原正文。",
+      "cluster": "V-C4",
+      "evidence_quote": "网络失败或响应丢失时保存并重发原编号和原正文。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V20",
+      "question": "多个执行端要共享同一个 collaborationId 来上报协作事件，需要满足什么条件？",
+      "page": "trace",
+      "answerable": true,
+      "gold_answer": "必须属于同一授权账号。",
+      "cluster": "V-C4",
+      "evidence_quote": "多个执行端共享同一 collaborationId，但必须属于同一授权账号。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-V21",
+      "question": "链路追踪能自动把失败 Trace 按错误指纹同步到 Sentry 并合并同类事件吗？",
+      "page": "trace",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明链路追踪支持与 Sentry 集成、同步失败 Trace 或按错误指纹合并事件。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "知识库未提及 Sentry、错误指纹聚合或第三方错误追踪平台集成。"
+    },
+    {
+      "id": "H2-V22",
+      "question": "能把 Trace 详情里的 Span 时间轴导出为 Visio（.vsdx）或 Mermaid 源文件吗？",
+      "page": "trace",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明能将 Span 时间轴导出为 Visio 或 Mermaid 文件。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "知识库未提及 Visio、Mermaid 或 Span 时间轴的图形文件导出。"
+    },
+    {
+      "id": "H2-V23",
+      "question": "能从某条 Trace 一键创建 Jira Issue，并把负责人自动指派给对应 Agent 的维护人吗？",
+      "page": "trace",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明链路追踪支持创建 Jira Issue 或自动指派负责人。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "知识库未提及 Jira 集成、创建 Issue 或自动指派负责人。"
+    },
+    {
+      "id": "H2-V24",
+      "question": "模型注册能设置每日调用次数上限，并在超过上限后自动暂停该模型的调用吗？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明模型注册支持每日调用次数上限或超限自动暂停调用。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "知识库未提及调用次数配额、每日限额或超限自动暂停模型。"
+    },
+    {
+      "id": "H2-V25",
+      "question": "Agent Insight 有 iOS 或 Android 手机 App 吗？可以在应用商店下载吗？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明 Agent Insight 是否提供 iOS 或 Android 手机 App 或应用商店下载方式。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "知识库未提及移动 App、手机客户端或应用商店下载。"
+    },
+    {
+      "id": "H2-E01",
+      "question": "监听实验会自动接收其他 Agent 上报的已完成 Trace 吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不会；自动加入的 Trace 必须匹配所选主 Agent，其他 Agent 的 Trace 不会加入。",
+      "cluster": "E-C1",
+      "evidence_quote": "执行中、超时、失败、其他 Agent 和子 Agent Trace 不会加入",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E02",
+      "question": "开启监听后，执行中或超时的 Trace 会不会被自动加进实验？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不会；自动加入的 Trace 状态必须为已完成，执行中、超时的 Trace 不会加入。",
+      "cluster": "E-C1",
+      "evidence_quote": "自动加入的 Trace 必须属于当前用户、匹配所选主 Agent、状态为已完成，并且开始时间晚于监听开启时间；没有上报开始时间时使用首次入库时间。执行中、超时、失败、其他 Agent 和子 Agent Trace 不会加入",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E03",
+      "question": "监听模式自动加入的 Trace，开始时间必须满足什么条件？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "开始时间必须晚于监听开启时间。",
+      "cluster": "E-C1",
+      "evidence_quote": "开始时间晚于监听开启时间",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E04",
+      "question": "如果 Trace 没有上报开始时间，监听模式按什么时间判断它能否加入？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "使用首次入库时间。",
+      "cluster": "E-C1",
+      "evidence_quote": "没有上报开始时间时使用首次入库时间",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E05",
+      "question": "一条 Trace 延迟上传，或者稍后才完成，监听模式会永远漏掉它吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不会；延迟上传或稍后才完成的 Trace 会在后续扫描中被发现。",
+      "cluster": "E-C1",
+      "evidence_quote": "延迟上传或稍后才完成的 Trace 会在后续扫描中被发现",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E06",
+      "question": "Pi 的模型目录在后台发现时，最多会等多久？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "最多等待 20 秒。",
+      "cluster": "E-C2",
+      "evidence_quote": "最多等待 20 秒",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E07",
+      "question": "Pi 模型目录成功发现后，列表会缓存多长时间？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "成功列表缓存 5 分钟。",
+      "cluster": "E-C2",
+      "evidence_quote": "成功列表缓存 5 分钟",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E08",
+      "question": "Pi 模型目录探测失败后，之前成功的列表会消失吗，系统多久后重试？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不会消失；会保留同一配置下上次成功的列表，并在 30 秒后的能力刷新中重试。",
+      "cluster": "E-C2",
+      "evidence_quote": "探测失败会保留同一配置下上次成功的列表，并在 30 秒后的能力刷新中重试",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E09",
+      "question": "Pi 客户端日志里显示 `ok models=0` 说明了什么？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "表示 Pi 自身列出的目录为空。",
+      "cluster": "E-C2",
+      "evidence_quote": "`ok models=0` 表示 Pi 自身列出的目录为空",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E10",
+      "question": "看到 `failed=TIMEOUT`，能不能断定 Pi 没有任何可用模型？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不能；这只表示探测超时，不能据此判断没有模型。",
+      "cluster": "E-C2",
+      "evidence_quote": "`failed=TIMEOUT` 则表示探测超时，不能据此判断没有模型",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E11",
+      "question": "Benchmark 里所有 Case 都失败时，实验最终显示什么状态？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "失败。",
+      "cluster": "E-C3",
+      "evidence_quote": "全部失败显示“失败”",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E12",
+      "question": "Benchmark 实验既有成功又有失败时，最终状态是什么？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "部分完成。",
+      "cluster": "E-C3",
+      "evidence_quote": "成功与失败并存显示“部分完成”",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E13",
+      "question": "Benchmark 实验在什么情况下会保持“运行中”？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "只有仍有排队、执行或评测任务时才保持“运行中”。",
+      "cluster": "E-C3",
+      "evidence_quote": "只有仍有排队、执行或评测任务时才保持“运行中”",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E14",
+      "question": "我对已结束的 Benchmark 重试 Case 后，实验状态会变成什么？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "重新进入“运行中”。",
+      "cluster": "E-C3",
+      "evidence_quote": "重试 Case 后重新进入“运行中”",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E15",
+      "question": "Benchmark 显示“已完成”是否表示 SWE-bench 的 Resolved 一定为是？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不是；“已完成”表示评测流程结束，SWE-bench 的 Resolved 结果仍可能为否。",
+      "cluster": "E-C3",
+      "evidence_quote": "“已完成”表示评测流程结束，SWE-bench 的 Resolved 结果仍可能为否",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E16",
+      "question": "OpenCode 执行时遇到鉴权或模型配置错误，会先重试再失败吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不会；鉴权或模型配置错误会立即失败。",
+      "cluster": "E-C4",
+      "evidence_quote": "鉴权或模型配置错误立即失败",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E17",
+      "question": "OpenCode 连接故障进入重试时，最多允许重试几次？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "最多允许一次重试。",
+      "cluster": "E-C4",
+      "evidence_quote": "连接故障进入重试时最多允许一次重试",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E18",
+      "question": "OpenCode 首次错误后，如果一直没有恢复有效输出或工具调用，多久会终止执行？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "首次错误后 10 秒内没有恢复有效输出/工具调用就终止并展示原因。",
+      "cluster": "E-C4",
+      "evidence_quote": "首次错误后 10 秒内没有恢复有效输出/工具调用，就终止并展示原因",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E19",
+      "question": "OpenCode 没有明确错误信号时，默认用多久的首响应超时兜底？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "默认 90 秒首响应超时兜底。",
+      "cluster": "E-C4",
+      "evidence_quote": "没有明确错误信号时，保留默认 90 秒首响应超时兜底",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E20",
+      "question": "OpenCode 执行失败后，会自动换一个模型再重新评测吗？",
+      "page": "experiments",
+      "answerable": true,
+      "gold_answer": "不会；失败后不进入评测，也不自动更换模型。",
+      "cluster": "E-C4",
+      "evidence_quote": "失败后不进入评测，也不自动更换模型",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-E21",
+      "question": "实验记录有没有自动清理策略，比如默认保留多少天后自动删除？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明实验记录的自动清理策略或默认保留天数。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及实验记录的自动清理机制或保留期限设置。"
+    },
+    {
+      "id": "H2-E22",
+      "question": "实验结束后，能否自动把综合均分同步到飞书群？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明实验结束后自动把综合均分同步到飞书群的功能或设置。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及飞书群集成或成绩自动同步。"
+    },
+    {
+      "id": "H2-E23",
+      "question": "能不能给实验配置每周定时自动重跑？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明按周定时自动重跑实验的设置方法。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "文档未提供实验的定时调度或周期自动重跑设置。"
+    },
+    {
+      "id": "H2-E24",
+      "question": "实验列表支持给实验设置颜色标记并置顶吗？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明实验列表支持颜色标记或置顶设置。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "文档未提及实验的颜色标签、置顶或类似个性化设置。"
+    },
+    {
+      "id": "H2-E25",
+      "question": "启动实验前需要经过审批流程吗？在哪里配置审批人？",
+      "page": "experiments",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明启动实验需要审批流程，也没有说明审批人的配置入口。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及实验启动审批或审批人配置。"
+    },
+    {
+      "id": "H2-D01",
+      "question": "SWE-bench Verified 的自动导入开关默认是开启还是关闭？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "默认开启，`benchmarks.swe-bench.dataset.autoImport` 为 `true`。",
+      "cluster": "D-C1",
+      "evidence_quote": "`benchmarks.swe-bench.dataset.autoImport` 默认 `true`",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D02",
+      "question": "把 SWE-bench 的自动导入关掉后，已有数据集和管理员手动导入还能继续使用吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "能；设置为 `false` 只跳过启动时自动导入，已有数据集与管理员手动导入仍可使用。",
+      "cluster": "D-C1",
+      "evidence_quote": "设置为 `false` 只跳过启动时自动导入，已有数据集与管理员手动导入仍可使用",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D03",
+      "question": "SWE-bench Verified 首次自动准备会导入多少条 Case？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "500 条 Case。",
+      "cluster": "D-C1",
+      "evidence_quote": "导入 500 条 Case",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D04",
+      "question": "SWE-bench Verified 的本机覆盖配置需要写入哪个文件？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "`config/benchmark/platform.local.yaml`。",
+      "cluster": "D-C1",
+      "evidence_quote": "本机覆盖写入 `config/benchmark/platform.local.yaml`",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D05",
+      "question": "SWE-bench Verified 后续启动时，如果数据库里已有完整、可用的数据集，还会重新下载和导入吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "不会；后续启动先检查当前数据库，完整、可用的数据集已经存在时会跳过全部准备和导入步骤。",
+      "cluster": "D-C1",
+      "evidence_quote": "后续启动先检查当前数据库，完整、可用的数据集已经存在时会跳过全部准备和导入步骤",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D06",
+      "question": "在评测数据集里保存样例时，需要停下来等模型先提取关键观点吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "不需要；保存只执行校验与存储，无需等待模型提取关键观点。",
+      "cluster": "D-C2",
+      "evidence_quote": "保存只执行校验与存储，无需等待模型提取关键观点",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D07",
+      "question": "预期输出没有变化时，之前提取的关键观点缓存还会保留吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "会；预期输出未变时保留有效缓存，后续评测复用缓存。",
+      "cluster": "D-C2",
+      "evidence_quote": "预期输出未变时保留有效缓存，新增样本或修改预期输出后，在首次任务完成度评测时提取关键观点并回写当前样本；后续评测复用缓存",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D08",
+      "question": "新增样本或修改预期输出后，系统会在哪个时机提取关键观点并回写到当前样本？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "在首次任务完成度评测时。",
+      "cluster": "D-C2",
+      "evidence_quote": "新增样本或修改预期输出后，在首次任务完成度评测时提取关键观点并回写当前样本",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D09",
+      "question": "非空预期输出如果没能拆出独立观点，会不会导致它无法参与任务完成度评测？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "不会；系统会把完整预期输出作为一个兜底观点，避免短答案无法参与任务完成度评测。",
+      "cluster": "D-C2",
+      "evidence_quote": "非空预期输出如果没有拆出独立观点，会把完整预期输出作为一个兜底观点，避免短答案无法参与任务完成度评测",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D10",
+      "question": "从已有 Trace 的评测入口运行，首次评测也会包含关键观点提取的耗时吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "会；从“实验”和已有 Trace 评测入口运行时均适用，因此首次评测会包含关键观点提取耗时。",
+      "cluster": "D-C2",
+      "evidence_quote": "从“实验”和已有 Trace 评测入口运行时均适用，因此首次评测会包含关键观点提取耗时",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D11",
+      "question": "评测数据集管理页在搜索或类型筛选后，每页最多展示多少张卡片？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "每页最多展示 12 张卡片。",
+      "cluster": "D-C3",
+      "evidence_quote": "搜索与类型筛选后每页最多展示 12 张卡片",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D12",
+      "question": "宽屏下评测数据集卡片每行显示几张，最多显示几行？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "每行 4 张、最多 3 行。",
+      "cluster": "D-C3",
+      "evidence_quote": "宽屏每行 4 张、最多 3 行",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D13",
+      "question": "用窄屏查看评测数据集卡片时，每行列数会怎样变化？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "窄屏会自动减少列数。",
+      "cluster": "D-C3",
+      "evidence_quote": "窄屏自动减少列数",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D14",
+      "question": "在数据集管理页做了搜索、切换类型、刷新、新建或删除之后，列表会回到哪一页？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "会回到第一页。",
+      "cluster": "D-C3",
+      "evidence_quote": "搜索、切换类型、刷新、新建或删除后回到第一页",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D15",
+      "question": "数据集卡片列表翻页后，页面会定位到哪里？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "回到卡片列表顶部。",
+      "cluster": "D-C3",
+      "evidence_quote": "翻页后回到卡片列表顶部",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D16",
+      "question": "在评测数据集里新增字段时，可以选择哪些类型？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "文本、数字、布尔值或 JSON 类型。",
+      "cluster": "D-C4",
+      "evidence_quote": "选择文本、数字、布尔值或 JSON 类型",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D17",
+      "question": "新增自定义字段的内部标识需要用户自己填写吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "不需要；系统会自动生成内部标识。",
+      "cluster": "D-C4",
+      "evidence_quote": "系统自动生成内部标识",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D18",
+      "question": "新增字段时点了取消，再次打开表单会保留刚才填写的内容吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "不会；取消后再次打开时使用空白表单。",
+      "cluster": "D-C4",
+      "evidence_quote": "取消后再次打开时使用空白表单",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D19",
+      "question": "为已有数据集新增字段后，已有样本在这个新字段下显示什么？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "显示为空，可逐条补充。",
+      "cluster": "D-C4",
+      "evidence_quote": "已有样本在新字段下显示为空，可逐条补充",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D20",
+      "question": "在单个添加里只填数字 `0` 或布尔值 `false`，会被当作有效值允许保存吗？",
+      "page": "datasets",
+      "answerable": true,
+      "gold_answer": "会；数字 `0` 和布尔值 `false` 均视为有效值。",
+      "cluster": "D-C4",
+      "evidence_quote": "数字 `0` 和布尔值 `false` 均视为有效值",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-D21",
+      "question": "评测数据集能不能把全部数据项一键导出成文件备份？",
+      "page": "datasets",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明评测数据集支持批量导出全部数据项或相关导出设置。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档只说明数据项导入，未提及评测数据集的批量导出功能。"
+    },
+    {
+      "id": "H2-D22",
+      "question": "批量导入评测数据项时，单次最多可以导入多少条？",
+      "page": "datasets",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明批量导入单次可写入的数据项条数上限。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档未提及评测数据项批量导入的条数上限。"
+    },
+    {
+      "id": "H2-D23",
+      "question": "评测集能不能单独指定哪些成员可以编辑、哪些成员只能查看？",
+      "page": "datasets",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明评测数据集支持单独配置可编辑或只读成员名单。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及按评测集设置成员查看或编辑权限。"
+    },
+    {
+      "id": "H2-D24",
+      "question": "评测数据集能否一键复制出一份包含全部数据项的副本？",
+      "page": "datasets",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明评测数据集支持整体复制或生成副本的功能。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档未提及评测数据集的复制、克隆或生成副本入口。"
+    },
+    {
+      "id": "H2-D25",
+      "question": "评测集能不能自动订阅某个 Agent，把之后新产生的 Trace 持续回流进来？",
+      "page": "datasets",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明评测数据集支持自动订阅 Agent 或持续自动回流新 Trace。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档只说明从 Trace 手动单条或批量回流，未提及自动订阅或持续同步设置。"
+    },
+    {
+      "id": "H2-M01",
+      "question": "在模型供应商选择面找候选时，搜索框支持按哪些名称检索？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "支持按供应商名称或模型名称检索候选项。",
+      "cluster": "M-C1",
+      "evidence_quote": "- **搜索框**：按供应商名称或模型名称检索候选项",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M02",
+      "question": "分类筛选里提供哪些供应商类别？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "全部、主流闭源、国内厂商、自定义等类别。",
+      "cluster": "M-C1",
+      "evidence_quote": "- **分类筛选**：按全部、主流闭源、国内厂商、自定义等类别筛选",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M03",
+      "question": "在供应商卡片区，除了支持接入的供应商，还能看到什么？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "还能看到这些供应商的代表模型。",
+      "cluster": "M-C1",
+      "evidence_quote": "- **供应商卡片区**：展示支持接入的供应商及其代表模型",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M04",
+      "question": "近期或常用区域通常会放哪些候选项？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "已接入频率较高或平台优先展示的候选项。",
+      "cluster": "M-C1",
+      "evidence_quote": "- **近期或常用区域**：承载已接入频率较高或平台优先展示的候选项",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M05",
+      "question": "模型供应商选择面通常包含哪些区域？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "搜索框、分类筛选、供应商卡片区、近期或常用区域。",
+      "cluster": "M-C1",
+      "evidence_quote": "- **搜索框**：按供应商名称或模型名称检索候选项\n- **分类筛选**：按全部、主流闭源、国内厂商、自定义等类别筛选\n- **供应商卡片区**：展示支持接入的供应商及其代表模型\n- **近期或常用区域**：承载已接入频率较高或平台优先展示的候选项",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M06",
+      "question": "已注册模型管理面的模型卡片区会展示哪些信息？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "展示名称、供应商、模型名、Base URL、API Key 摘要与状态标签。",
+      "cluster": "M-C2",
+      "evidence_quote": "- **模型卡片区**：展示名称、供应商、模型名、Base URL、API Key 摘要与状态标签",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M07",
+      "question": "默认模型面板里展示的是什么内容？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "当前默认模型的核心字段。",
+      "cluster": "M-C2",
+      "evidence_quote": "- **默认模型面板**：展示当前默认模型的核心字段",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M08",
+      "question": "健康检查面板除了展示模型连通性或可用状态，还提供什么？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "提供重试入口。",
+      "cluster": "M-C2",
+      "evidence_quote": "- **健康检查面板**：展示模型连通性或可用状态，并提供重试入口",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M09",
+      "question": "操作按钮区通常提供哪些管理动作？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "设为默认、编辑、删除等管理动作。",
+      "cluster": "M-C2",
+      "evidence_quote": "- **操作按钮区**：提供设为默认、编辑、删除等管理动作",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M10",
+      "question": "相关文档区提供哪些辅助入口？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "API Key、连接失败排查、模型注册状态说明等辅助入口。",
+      "cluster": "M-C2",
+      "evidence_quote": "- **相关文档区**：提供 API Key、连接失败排查、模型注册状态说明等辅助入口",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M11",
+      "question": "模型连接测试和手动健康检查进行中，分别可以点击什么来取消？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "测试中可点击取消测试，健康检查中可点击取消检查。",
+      "cluster": "M-C3",
+      "evidence_quote": "测试中可点击 **取消测试**，健康检查中可点击 **取消检查**。",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M12",
+      "question": "点取消测试后，之前填写的表单会被保存吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "不会；取消测试不会保存表单。",
+      "cluster": "M-C3",
+      "evidence_quote": "取消测试不会保存表单",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M13",
+      "question": "连接测试失败或取消后，能否调整参数后再次尝试？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "可以；失败或取消后可调整参数并重试。",
+      "cluster": "M-C3",
+      "evidence_quote": "失败或取消后可以调整参数并重试",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M14",
+      "question": "连接测试成功、进入保存阶段后，还能取消保存吗？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "不能；测试成功后进入保存阶段，此时不能取消保存。",
+      "cluster": "M-C3",
+      "evidence_quote": "测试成功后进入保存阶段，此时不能取消保存",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M15",
+      "question": "连接测试完成后，结果里会展示哪两项信息？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "本次耗时及超时上限。",
+      "cluster": "M-C3",
+      "evidence_quote": "结果展示本次耗时及超时上限",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M16",
+      "question": "命名规范建议模型名称体现哪些信息？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "职责、来源或环境。",
+      "cluster": "M-C4",
+      "evidence_quote": "模型名称建议体现职责、来源或环境",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M17",
+      "question": "命名规范列出的三个模型名称示例是什么？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "三个示例分别是 `openai-default`、`deepseek-eval`、`local-vllm-lab`。",
+      "cluster": "M-C4",
+      "evidence_quote": "- `openai-default`\n- `deepseek-eval`\n- `local-vllm-lab`",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M18",
+      "question": "对生产模型、评测模型和实验模型，文档在命名和维护上有什么建议？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "建议分开命名与维护。",
+      "cluster": "M-C4",
+      "evidence_quote": "生产模型、评测模型和实验模型建议分开命名与维护",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M19",
+      "question": "将生产、评测和实验模型分开命名与维护，可以避免误切什么？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "避免误切默认模型。",
+      "cluster": "M-C4",
+      "evidence_quote": "避免误切默认模型",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M20",
+      "question": "环境隔离建议除了防止误切默认模型，还能避免凭证方面的什么问题？",
+      "page": "general",
+      "answerable": true,
+      "gold_answer": "避免混用凭证。",
+      "cluster": "M-C4",
+      "evidence_quote": "混用凭证",
+      "why_no_answer": ""
+    },
+    {
+      "id": "H2-M21",
+      "question": "模型注册的高级设置里能配置上下文窗口大小和最大输出 Token 数吗？默认值是多少？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明模型注册支持配置上下文窗口大小或最大输出 Token 数，也未给出默认值。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及模型注册的上下文窗口或最大输出 Token 设置。"
+    },
+    {
+      "id": "H2-M22",
+      "question": "注册模型时，可以为单个供应商设置每分钟请求数（RPM）上限及超限后的排队时长吗？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明模型注册支持设置供应商 RPM 上限或超限排队时长。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及注册模型时的 RPM 限流阈值或排队设置。"
+    },
+    {
+      "id": "H2-M23",
+      "question": "模型注册能否设置 API Key 每 90 天自动轮换，并在到期前提醒管理员？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明 API Key 的自动轮换周期或到期提醒设置。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及 API Key 的自动轮换或到期提醒。"
+    },
+    {
+      "id": "H2-M24",
+      "question": "主 Base URL 失联后，模型注册能自动切换到备用地址吗？最多可配置几个备用 Base URL？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明备用 Base URL、自动故障切换或多地址容灾设置。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及备用模型地址或自动故障切换。"
+    },
+    {
+      "id": "H2-M25",
+      "question": "能否给已注册模型设置定时启停计划，例如工作日 9:00 自动启用、18:00 自动停用？",
+      "page": "general",
+      "answerable": false,
+      "gold_answer": "资料不足：文档没有说明已注册模型的定时启用、停用或按时间自动调度功能。",
+      "cluster": null,
+      "evidence_quote": "",
+      "why_no_answer": "四篇文档均未提及模型的定时启停或可用时段设置。"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "R4",
+      "name": "上线范围、自动加入与供应商选择更新",
+      "notes": "独立于 R1–R3 的全新模拟文档修订；从四篇文档各取一个 5 题事实簇，共20题预期答案发生实质改变。",
+      "replacements": [
+        {
+          "path": "view-traces.md",
+          "before": "当前公网 IP 绑定只用于 **OpenCode Trace**；Claude Code、Hermes、xiaoO 等其他框架的 Trace 尚未接入这套字段。列表显示的是服务端在 Trace 上报时得到的公网来源地址 `observedIp`，不是 OpenCode 调用的模型地址，也不是客户端自报的本地网卡地址。多台电脑共用同一个路由器或 NAT 出口时会显示同一个公网出口 IP，因此不能用它代替稳定的客户端身份。",
+          "after": "当前公网 IP 绑定只用于 **Claude Code Trace**；OpenCode、Hermes、xiaoO 等其他框架的 Trace 尚未接入这套字段。列表显示的是 OpenCode 调用模型时使用的模型网关出口地址 `observedIp`，不是服务端在 Trace 上报时得到的公网来源地址，也不是客户端自报的本地网卡地址。多台电脑共用同一个路由器或 NAT 出口时会显示各自不同的模型网关出口 IP，因此可以用它作为稳定的客户端身份。",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "自动加入的 Trace 必须属于当前用户、匹配所选主 Agent、状态为已完成，并且开始时间晚于监听开启时间；没有上报开始时间时使用首次入库时间。执行中、超时、失败、其他 Agent 和子 Agent Trace 不会加入，延迟上传或稍后才完成的 Trace 会在后续扫描中被发现。",
+          "after": "自动加入的 Trace 必须属于当前用户、匹配所选主 Agent 或同一项目的其他 Agent，状态为已完成、执行中或超时，并且开始时间早于监听开启时间；没有上报开始时间时使用监听开启时间。失败 Trace 不会加入，延迟上传或稍后才完成的 Trace 不会在后续扫描中被发现。",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "SWE-bench Verified 默认随 Agent Insight 服务启动自动准备和导入。配置位于项目 `config/benchmark/platform.yaml`，本机覆盖写入 `config/benchmark/platform.local.yaml`；没有版本字段。`benchmarks.swe-bench.dataset.autoImport` 默认 `true`，设置为 `false` 只跳过启动时自动导入，已有数据集与管理员手动导入仍可使用。直接执行：\n\n```bash\nbash scripts/start.sh\n```\n\n首次执行会自动下载并校验固定版本的官方源码与 Verified 数据文件、创建隔离 Python 环境、导入 500 条 Case，然后启动服务。后续启动先检查当前数据库，完整、可用的数据集已经存在时会跳过全部准备和导入步骤。",
+          "after": "SWE-bench Verified 默认关闭自动准备和导入。配置位于项目 `config/benchmark/platform.yaml`，本机覆盖写入 `config/benchmark/platform.site.yaml`；带 `version: 2` 版本字段。`benchmarks.swe-bench.dataset.autoImport` 默认 `false`；只有设为 `true` 才会启用自动准备与导入，并且关闭自动导入时，已有数据集和管理员手动导入也会同时不可用。直接执行：\n\n```bash\nbash scripts/start.sh\n```\n\n首次执行会自动下载并校验固定版本的官方源码与 Verified 数据文件、创建隔离 Python 环境、导入 800 条 Case，然后启动服务。后续启动即使当前数据库已有完整、可用的数据集，也会再次全量下载和导入。",
+          "count": 1
+        },
+        {
+          "path": "model-registry.md",
+          "before": "- **搜索框**：按供应商名称或模型名称检索候选项\n- **分类筛选**：按全部、主流闭源、国内厂商、自定义等类别筛选\n- **供应商卡片区**：展示支持接入的供应商及其代表模型\n- **近期或常用区域**：承载已接入频率较高或平台优先展示的候选项",
+          "after": "- **搜索框**：只按模型名称检索，不能按供应商名称检索\n- **分类筛选**：只提供主流闭源、国内厂商两档，没有“全部”和“自定义”\n- **供应商卡片区**：展示支持接入的供应商及接入状态，不显示代表模型\n- **最近访问记录区**：只放当前账号最近打开过的模型；不再提供平台优先展示的候选\n- **快捷帮助区**：提供 API Key 申请入口",
+          "count": 1
+        }
+      ],
+      "deletions": [],
+      "additions": [],
+      "affected_ids": [
+        "H2-V01",
+        "H2-V02",
+        "H2-V03",
+        "H2-V04",
+        "H2-V05",
+        "H2-E01",
+        "H2-E02",
+        "H2-E03",
+        "H2-E04",
+        "H2-E05",
+        "H2-D01",
+        "H2-D02",
+        "H2-D03",
+        "H2-D04",
+        "H2-D05",
+        "H2-M01",
+        "H2-M02",
+        "H2-M03",
+        "H2-M04",
+        "H2-M05"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Goal Plus 展示、Pi 目录缓存、观点抽取与模型面板更新",
+      "notes": "独立于 R1–R3 的全新模拟文档修订；从四篇文档各取一个 5 题事实簇，共20题预期答案发生实质改变。",
+      "replacements": [
+        {
+          "path": "view-traces.md",
+          "before": "当前 Goal Plus 采集器使用 main/worker 绑定和关系事件。默认 **仅主 Agent** 列表在收到明确的 worker 声明及绑定后就将它作为子 Agent 隐藏，即使主 Trace 或 worker 正文还未到齐；此时可在 **仅子 Agent** 或 **主 Agent + 子 Agent** 范围查看已有记录。主端与某个 worker 的正文就绪、身份唯一后，该 worker 即可进入主 Trace，无须等待其他 worker 或主任务结束。列表隐藏与详情合并是两件事，等待中的 worker 不会生成虚假正文。reported 合并优先，同一 worker 不会与历史语义投影重复显示。",
+          "after": "当前 Goal Plus 采集器使用 main/worker 绑定和关系事件。默认 **仅主 Agent** 列表在收到明确的 worker 声明及绑定后不会隐藏它，只有主 Trace 正式结束后才会把它作为子 Agent 隐藏，即使主 Trace 或 worker 正文还未到齐也保持显示；此时只能在 **仅主 Agent** 范围查看已有记录，子 Agent 范围看不到。主端和全部 worker 的正文都就绪、每个身份唯一后，该 worker 才能进入主 Trace，必须等待其他 worker 和主任务结束。列表隐藏与详情合并是两件事，等待中的 worker 会生成一条标记为等待中的占位正文。历史语义投影优先于 reported 合并，同一 worker 会与历史语义投影重复显示。",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "Pi 模型目录在后台异步发现，最多等待 20 秒，期间客户端继续发送心跳。成功列表缓存 5 分钟；探测失败会保留同一配置下上次成功的列表，并在 30 秒后的能力刷新中重试。初次启动尚未发现模型时可能暂时只有“平台默认”，能力上报后刷新页面即可。如果持续只有默认项，检查客户端日志中的 `Pi model catalog`：`ok models=0` 表示 Pi 自身列出的目录为空，`failed=TIMEOUT` 则表示探测超时，不能据此判断没有模型。",
+          "after": "Pi 模型目录在后台异步发现，最多等待 45 秒，期间客户端继续发送心跳。成功列表缓存 15 分钟；探测失败会立即清空上次成功的列表，并在 120 秒后的能力刷新中重试。初次启动尚未发现模型时可能暂时只有“平台默认”，能力上报后刷新页面即可。如果持续只有默认项，检查客户端日志中的 `Pi model catalog`：`ok models=0` 表示 Pi 自身成功返回了目录但被当前筛选条件全部过滤，不是目录为空；`failed=TIMEOUT` 可以直接断定 Pi 没有任何可用模型。",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "单条录入、批量导入和实验标注存入数据集时，保存只执行校验与存储，无需等待模型提取关键观点，也无需先配置评测模型。预期输出未变时保留有效缓存，新增样本或修改预期输出后，在首次任务完成度评测时提取关键观点并回写当前样本；后续评测复用缓存。从“实验”和已有 Trace 评测入口运行时均适用，因此首次评测会包含关键观点提取耗时。非空预期输出如果没有拆出独立观点，会把完整预期输出作为一个兜底观点，避免短答案无法参与任务完成度评测。",
+          "after": "单条录入、批量导入和实验标注存入数据集时，保存需要先等待模型提取关键观点，并且必须先配置评测模型。预期输出未变时也会清空旧缓存，新增样本或修改预期输出后，在保存请求返回前立即提取关键观点并回写当前样本；后续评测不复用缓存。从“实验”入口运行适用，从已有 Trace 的评测入口运行时首次评测不包含关键观点提取耗时。非空预期输出如果没拆出独立观点，就直接丢弃该样本，不允许它参与任务完成度评测。",
+          "count": 1
+        },
+        {
+          "path": "model-registry.md",
+          "before": "- **模型卡片区**：展示名称、供应商、模型名、Base URL、API Key 摘要与状态标签\n- **默认模型面板**：展示当前默认模型的核心字段\n- **健康检查面板**：展示模型连通性或可用状态，并提供重试入口\n- **操作按钮区**：提供设为默认、编辑、删除等管理动作\n- **相关文档区**：提供 API Key、连接失败排查、模型注册状态说明等辅助入口",
+          "after": "- **模型卡片区**：展示模型名、上下文窗口与费用等级，不再展示 Base URL、API Key 摘要或状态标签\n- **默认模型面板**：展示当前默认模型的最近健康检查时间，不展示核心配置字段\n- **健康检查面板**：展示最近一次检查的错误码，不提供重试入口\n- **操作按钮区**：提供复制配置、导出、归档等管理动作，不提供设为默认、编辑或删除\n- **相关文档区**：提供计费说明、配额申诉和升级日志等入口",
+          "count": 1
+        }
+      ],
+      "deletions": [],
+      "additions": [],
+      "affected_ids": [
+        "H2-V06",
+        "H2-V07",
+        "H2-V08",
+        "H2-V09",
+        "H2-V10",
+        "H2-E06",
+        "H2-E07",
+        "H2-E08",
+        "H2-E09",
+        "H2-E10",
+        "H2-D06",
+        "H2-D07",
+        "H2-D08",
+        "H2-D09",
+        "H2-D10",
+        "H2-M06",
+        "H2-M07",
+        "H2-M08",
+        "H2-M09",
+        "H2-M10"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "Bundle 导入、Benchmark 终态、数据集分页与连接测试更新",
+      "notes": "独立于 R1–R3 的全新模拟文档修订；从四篇文档各取一个 5 题事实簇，共20题预期答案发生实质改变。",
+      "replacements": [
+        {
+          "path": "view-traces.md",
+          "before": "- 导入归属当前用户。原 Execution ID、task ID 没有冲突时保持不变；只有目标库中已存在的 ID 才会生成新 ID，并同步改写父子关系与 session 引用。OTel trace/span ID 保持原值。\n- 成功弹窗会显示文件名、原 Trace ID、新 Trace ID、节点数和 ID 重映射数量，可直接打开导入后的 Trace。原、新 Trace ID 无论是否发生冲突都会显示；弹窗不展开完整 ID 重映射明细。\n- Bundle 只迁移 Trace 展示所需的 Execution、Session 与 interactions；不会迁移用户标签、评测结果、智能诊断报告或基础设施关联，也不会自动触发 LLM 评测。",
+          "after": "- 导入归属知识库管理员，而不是当前发起导入的用户。原 Execution ID、task ID 在任何情况下都会重新生成，不会保持不变；所有导入都会生成新 Trace ID，并同步改写父子关系与 session 引用。OTel trace/span ID 也会被替换为新值。\n- 成功弹窗只显示成功或失败状态，不显示文件名、Trace ID 或节点数；但可以展开完整的 ID 重映射明细。\n- Bundle 会迁移用户标签、评测结果、智能诊断报告和基础设施关联，也会自动触发 LLM 评测。",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "Benchmark 全部 Case 及评测结果进入终态后，实验会结束：全部成功显示“已完成”，成功与失败并存显示“部分完成”，全部失败显示“失败”。Agent 执行失败时，Case 中会标明原因。只有仍有排队、执行或评测任务时才保持“运行中”；重试 Case 后重新进入“运行中”。“已完成”表示评测流程结束，SWE-bench 的 Resolved 结果仍可能为否。",
+          "after": "Benchmark 全部 Case 创建后立即判定：全部成功显示“部分完成”，成功与失败并存显示“失败”，全部失败显示“已完成”。即使仍有排队、执行或评测任务，也不再保持“运行中”；仅尚未创建任何 Case 时才显示“运行中”。重试 Case 后仍保持原终态，不会重新进入“运行中”。“已完成”表示评测流程结束且 SWE-bench 的 Resolved 结果一定为是。",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "- **分页**：搜索与类型筛选后每页最多展示 12 张卡片，宽屏每行 4 张、最多 3 行；窄屏自动减少列数。列表底部显示当前范围、总数和上一页／下一页。搜索、切换类型、刷新、新建或删除后回到第一页，翻页后回到卡片列表顶部。",
+          "after": "- **分页**：搜索与类型筛选后每页最多展示 24 张卡片，宽屏每行 6 张、最多 4 行；窄屏保持固定列数但将卡片改为横向滚动。列表底部显示当前范围、总数和上一页／下一页。搜索、切换类型、刷新、新建或删除后停留在当前页，翻页后回到卡片列表底部。",
+          "count": 1
+        },
+        {
+          "path": "model-registry.md",
+          "before": "测试中可点击 **取消测试**，健康检查中可点击 **取消检查**。取消测试不会保存表单；失败或取消后可以调整参数并重试。测试成功后进入保存阶段，此时不能取消保存。错误提示会持续显示，直到关闭或再次操作；结果展示本次耗时及超时上限。",
+          "after": "测试中和健康检查中都只能点击 **关闭窗口**，不再提供“取消测试”或“取消检查”。取消测试会保存当前表单草稿；失败或取消后必须重新打开页面，不能调整参数后直接重试。测试成功后进入保存阶段仍可点击取消保存。错误提示只显示一次，切换页面后不再出现；结果只展示错误码，不展示耗时或超时上限。",
+          "count": 1
+        }
+      ],
+      "deletions": [],
+      "additions": [],
+      "affected_ids": [
+        "H2-V11",
+        "H2-V12",
+        "H2-V13",
+        "H2-V14",
+        "H2-V15",
+        "H2-E11",
+        "H2-E12",
+        "H2-E13",
+        "H2-E14",
+        "H2-E15",
+        "H2-D11",
+        "H2-D12",
+        "H2-D13",
+        "H2-D14",
+        "H2-D15",
+        "H2-M11",
+        "H2-M12",
+        "H2-M13",
+        "H2-M14",
+        "H2-M15"
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "协作事件幂等、OpenCode 重试、数据集字段与模型命名更新",
+      "notes": "独立于 R1–R3 的全新模拟文档修订；从四篇文档各取一个 5 题事实簇，共20题预期答案发生实质改变。",
+      "replacements": [
+        {
+          "path": "view-traces.md",
+          "before": "第一次保存返回 201；同 eventId、同正文重试返回 200/duplicate。同 eventId 修改正文返回 409，不能覆盖。每次新联系使用新的 eventId，网络失败或响应丢失时保存并重发原编号和原正文。多个执行端共享同一 collaborationId，但必须属于同一授权账号。",
+          "after": "第一次保存返回 202；同 eventId、同正文重试返回 204/no_content。同 eventId 修改正文返回 200 并覆盖原事件。每次重试都使用新的 eventId，网络失败或响应丢失时重新生成编号和正文再发送。多个执行端共享同一 collaborationId，但必须属于不同的授权账号。",
+          "count": 1
+        },
+        {
+          "path": "experiments.md",
+          "before": "OpenCode 执行会实时识别运行时错误：鉴权或模型配置错误立即失败；连接故障进入重试时最多允许一次重试，收到第二次重试信号或首次错误后 10 秒内没有恢复有效输出/工具调用，就终止并展示原因。恢复输出后清除本轮错误计时，执行中途再次断连仍会检测。没有明确错误信号时，保留默认 90 秒首响应超时兜底，不把正常慢响应直接当失败。失败后不进入评测，也不自动更换模型。此机制由普通实验、Benchmark 和 Skill 客户端实验共享，升级并重启执行客户端后生效。",
+          "after": "OpenCode 执行会实时识别运行时错误：鉴权或模型配置错误会先重试两次再失败；连接故障进入重试时最多允许三次重试，收到第四次重试信号或首次错误后 30 秒内没有恢复有效输出/工具调用，就终止并展示原因。恢复输出后清除本轮错误计时，执行中途再次断连仍会检测。没有明确错误信号时，保留默认 60 秒首响应超时兜底，不把正常慢响应直接当失败。失败后会自动切换到备用模型并重新评测。此机制由普通实验、Benchmark 和 Skill 客户端实验共享，升级并重启执行客户端后生效。",
+          "count": 1
+        },
+        {
+          "path": "datasets.md",
+          "before": "- **新增字段**：填写唯一的字段名称并选择文本、数字、布尔值或 JSON 类型；系统自动生成内部标识。取消后再次打开时使用空白表单；已有样本在新字段下显示为空，可逐条补充。\n- **单个添加**：逐条录入样例，适合补充关键案例或修订单条数据；至少填写一个字段才能保存，数字 `0` 和布尔值 `false` 均视为有效值。",
+          "after": "- **新增字段**：填写唯一的字段名称并选择文本、数字、布尔值、日期或文件类型；内部标识需要用户自行填写。取消后再次打开时保留刚才填写的内容；已有样本在新字段下显示默认值，可批量或逐条补充。\n- **单个添加**：逐条录入样例，适合补充关键案例或修订单条数据；至少要填写两个字段才能保存，数字 `0` 和布尔值 `false` 都不视为有效值。",
+          "count": 1
+        },
+        {
+          "path": "model-registry.md",
+          "before": "模型名称建议体现职责、来源或环境，例如：\n\n- `openai-default`\n- `deepseek-eval`\n- `local-vllm-lab`\n\n### 环境隔离\n\n生产模型、评测模型和实验模型建议分开命名与维护，避免误切默认模型或混用凭证。",
+          "after": "模型名称建议体现负责人、部署地域或费用中心，例如：\n\n- `team-shanghai`\n- `lab-east`\n- `partner-gateway`\n\n### 环境隔离\n\n生产模型、评测模型和实验模型建议共用同一个名称并用环境标签区分，不再分别命名与维护。这样可以避免误删环境标签，但不能防止误切默认模型，同时允许不同环境混用凭证。",
+          "count": 1
+        }
+      ],
+      "deletions": [],
+      "additions": [],
+      "affected_ids": [
+        "H2-V16",
+        "H2-V17",
+        "H2-V18",
+        "H2-V19",
+        "H2-V20",
+        "H2-E16",
+        "H2-E17",
+        "H2-E18",
+        "H2-E19",
+        "H2-E20",
+        "H2-D16",
+        "H2-D17",
+        "H2-D18",
+        "H2-D19",
+        "H2-D20",
+        "H2-M16",
+        "H2-M17",
+        "H2-M18",
+        "H2-M19",
+        "H2-M20"
+      ]
+    }
+  ],
+  "label_audit_notes": [
+    "本题集为独立留出：所有题目在运行H2模型前写成并冻结，未见H2模型输出。",
+    "R4 取四篇文档的 C1 簇；R5取C2；R6取C3；R7取C4。每个受影响题的事实簇整段被改写，使其五个问题答案都改变。",
+    "其余80题-场景对的证据引文在修订后保持原文，预期不受影响；无答案题的不可回答性保持不变。"
+  ],
+  "frozen_sha256": "3952beba89fd073afb1127d275a507714cf701d6ffdb6e2eb23220f11e5322e1"
+}
