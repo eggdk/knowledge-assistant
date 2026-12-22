@@ -80,9 +80,11 @@ def _answer_payload(question: str, hits: list[SearchHit], history: Sequence[str]
                     f"{history_instruction}"
                     f"{topic_instruction}"
                     "资料不能支持答案时，选择 insufficient_evidence。"
+                    "片段必须直接回答当前问题；只是术语相近、讲相邻流程的内容不算证据。"
                     "只输出 JSON 对象，字段顺序为 status、answer、citation_ids。"
                     "status 只能是 generated 或 insufficient_evidence；"
                     "有答案时 citation_ids 必须列出支持答案的片段编号（如 S1）。"
+                    "正文需要标注时写 [S1]，不要直接写不带方括号的 S1/S2 内部编号。"
                 ),
             },
             {
@@ -216,6 +218,8 @@ def _validate_answer(
     inline_ids = set(re.findall(r"\[(S\d+)\]", answer))
     if not inline_ids.issubset(citation_ids):
         raise ModelAnswerError("Model answer contains a citation missing from citation_ids")
+    if re.search(r"(?<!\[)S\d+(?!\])", answer):
+        raise ModelAnswerError("Model answer exposes an internal passage label without brackets")
 
     unique_ids = list(dict.fromkeys(citation_ids))
     return GeneratedAnswer(

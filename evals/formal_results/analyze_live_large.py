@@ -6,6 +6,7 @@ Output: evals/formal_results/live_impact_large_summary.json
 from __future__ import annotations
 
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
@@ -18,6 +19,17 @@ SCENARIO_NAMES = {
     "R2": "权限、字段与版本分析规则更新",
     "R3": "删除模型注册文档 + 新增两项证据",
 }
+
+
+def wilson(successes: int, total: int) -> list[float] | None:
+    """Two-sided 95% Wilson score interval for one binomial proportion."""
+    if not total:
+        return None
+    z = 1.959963984540054
+    p = successes / total
+    centre = (p + z * z / (2 * total)) / (1 + z * z / total)
+    margin = z * math.sqrt((p * (1 - p) + z * z / (4 * total)) / total) / (1 + z * z / total)
+    return [round(centre - margin, 4), round(centre + margin, 4)]
 
 
 def _metrics(records: list[dict]) -> dict:
@@ -136,9 +148,9 @@ def main() -> None:
         "scenarios": scenarios,
         "overall": overall,
         "confidence_intervals_95": {
-            "method": "Wilson intervals on paired rows; recall is a conservative lower bound because 31/31 limits the estimate",
-            "precision": [0.5731, 0.8325],
-            "recall_lower_wilson_bound": 0.8897,
+            "method": "Wilson 95% intervals; rows are paired and repeat questions across three scenarios, so intervals are approximate",
+            "precision": wilson(overall["true_positive"], overall["true_positive"] + overall["false_positive"]),
+            "recall": wilson(overall["true_positive"], overall["true_positive"] + overall["false_negative"]),
         },
         "false_positive_breakdown": dict(causes),
         "token_usage": {

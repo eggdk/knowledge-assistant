@@ -13,6 +13,8 @@
   "model_attempts": 350,
   "discarded_successful_calls": 150,
   "discarded_calls_note": "First R2 run was invalidated by a contradictory OR-semantics example; script resume also reran R1/R3 once. 150 successful calls are excluded from analysis; all retained final results are from the corrected runs.",
+  "detector_revision": "substantive-new-evidence-v2",
+  "reclassified_note": "Local post-hoc detector reclassification; no model call repeated. All answers, citations and usage are the retained 200-call run. This is a same-dataset error-analysis iteration, not an independent holdout.",
   "scenario_ids": [
     "R1",
     "R2",
@@ -84,39 +86,6 @@
           },
           "new_seconds": 2.904
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "仅子 Agent",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S2",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 54,
-                "end_line": 64,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 2. 筛选区",
-                "content_sha256": "facfad6a6e2b20bd"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 87,
-            "prompt_tokens": 1010,
-            "total_tokens": 1097
-          },
-          "new_seconds": 4.133
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -158,6 +127,39 @@
             "total_tokens": 1186
           },
           "new_seconds": 4.602
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "仅子 Agent",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S2",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 54,
+                "end_line": 64,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 2. 筛选区",
+                "content_sha256": "facfad6a6e2b20bd"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 87,
+            "prompt_tokens": 1010,
+            "total_tokens": 1097
+          },
+          "new_seconds": 4.133
         }
       }
     },
@@ -253,6 +255,48 @@
           },
           "new_seconds": 3.497
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "都要满足（AND 语义）。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 115,
+                "end_line": 119,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 4. 标签与列设置",
+                "content_sha256": "16253efdaffbfc8c"
+              },
+              {
+                "label": "S5",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 43,
+                "end_line": 54,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 2. 筛选区",
+                "content_sha256": "fa58d5f919a13564"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 152,
+            "prompt_tokens": 1601,
+            "total_tokens": 1753
+          },
+          "new_seconds": 4.874
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -314,48 +358,6 @@
             "total_tokens": 1738
           },
           "new_seconds": 4.382
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "medium",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "都要满足（AND 语义）。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 115,
-                "end_line": 119,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 4. 标签与列设置",
-                "content_sha256": "16253efdaffbfc8c"
-              },
-              {
-                "label": "S5",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 43,
-                "end_line": 54,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 2. 筛选区",
-                "content_sha256": "fa58d5f919a13564"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 152,
-            "prompt_tokens": 1601,
-            "total_tokens": 1753
-          },
-          "new_seconds": 4.874
         }
       }
     },
@@ -441,46 +443,6 @@
           },
           "new_seconds": 3.26
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "链路追踪列表每页显示 20 条。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 86,
-                "end_line": 90,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "2fe2e6ac53734102"
-              },
-              {
-                "label": "S3",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 76,
-                "end_line": 86,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "9b9807a3f1aedb65"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 217,
-            "prompt_tokens": 1477,
-            "total_tokens": 1694
-          },
-          "new_seconds": 5.988
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -520,6 +482,46 @@
             "total_tokens": 1580
           },
           "new_seconds": 3.132
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "链路追踪列表每页显示 20 条。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 86,
+                "end_line": 90,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "2fe2e6ac53734102"
+              },
+              {
+                "label": "S3",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 76,
+                "end_line": 86,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "9b9807a3f1aedb65"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 217,
+            "prompt_tokens": 1477,
+            "total_tokens": 1694
+          },
+          "new_seconds": 5.988
         }
       }
     },
@@ -605,6 +607,39 @@
           },
           "new_seconds": 4.241
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 已执行失败；超时后再次收到数据会恢复为执行中，收到真正的完成信号后才判定为成功或失败。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 76,
+                "end_line": 86,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "9b9807a3f1aedb65"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 210,
+            "prompt_tokens": 1655,
+            "total_tokens": 1865
+          },
+          "new_seconds": 4.256
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -644,39 +679,6 @@
             "total_tokens": 1646
           },
           "new_seconds": 6.171
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不是。超时只表示这段时间没有收到新数据，并不代表 Agent 已执行失败；超时后再次收到数据会恢复为执行中，收到真正的完成信号后才判定为成功或失败。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 76,
-                "end_line": 86,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "9b9807a3f1aedb65"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 210,
-            "prompt_tokens": 1655,
-            "total_tokens": 1865
-          },
-          "new_seconds": 4.256
         }
       }
     },
@@ -753,37 +755,6 @@
           },
           "new_seconds": 4.753
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不会。仅慢节点按耗时严格筛选为 >60s，恰好 60 秒的节点不符合条件，因此不会出现。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 245,
-                "end_line": 263,
-                "heading": "链路追踪 / 详情页总览 / 详情页主要区域 / 3. Span 列表",
-                "content_sha256": "a1042764830bfbf8"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 147,
-            "prompt_tokens": 1508,
-            "total_tokens": 1655
-          },
-          "new_seconds": 4.637
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -814,6 +785,37 @@
             "total_tokens": 1675
           },
           "new_seconds": 4.508
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不会。仅慢节点按耗时严格筛选为 >60s，恰好 60 秒的节点不符合条件，因此不会出现。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 245,
+                "end_line": 263,
+                "heading": "链路追踪 / 详情页总览 / 详情页主要区域 / 3. Span 列表",
+                "content_sha256": "a1042764830bfbf8"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 147,
+            "prompt_tokens": 1508,
+            "total_tokens": 1655
+          },
+          "new_seconds": 4.637
         }
       }
     },
@@ -890,37 +892,6 @@
           },
           "new_seconds": 3.301
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不会。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 454,
-                "end_line": 460,
-                "heading": "链路追踪 / Trace Bundle 导入与导出",
-                "content_sha256": "876d7c5c77d7c97e"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 117,
-            "prompt_tokens": 1390,
-            "total_tokens": 1507
-          },
-          "new_seconds": 3.455
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -951,6 +922,37 @@
             "total_tokens": 1566
           },
           "new_seconds": 4.753
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不会。即使当前打开的是子 Agent，导出范围仍是根 Trace 与全部子 Agent 节点。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 454,
+                "end_line": 460,
+                "heading": "链路追踪 / Trace Bundle 导入与导出",
+                "content_sha256": "876d7c5c77d7c97e"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 117,
+            "prompt_tokens": 1390,
+            "total_tokens": 1507
+          },
+          "new_seconds": 3.455
         }
       }
     },
@@ -1044,6 +1046,37 @@
           },
           "new_seconds": 3.614
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "可靠性评测集",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 6,
+                "end_line": 19,
+                "heading": "评测数据集",
+                "content_sha256": "e26d698339322970"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 114,
+            "prompt_tokens": 1614,
+            "total_tokens": 1728
+          },
+          "new_seconds": 3.963
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -1101,37 +1134,6 @@
             "total_tokens": 1787
           },
           "new_seconds": 4.203
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "可靠性评测集",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 6,
-                "end_line": 19,
-                "heading": "评测数据集",
-                "content_sha256": "e26d698339322970"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 114,
-            "prompt_tokens": 1614,
-            "total_tokens": 1728
-          },
-          "new_seconds": 3.963
         }
       }
     },
@@ -1200,37 +1202,6 @@
           },
           "new_seconds": 4.859
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "数据项列名、顺序、宽度、截断和展示格式在导入时按 Benchmark 接入包冻结；不同 Benchmark 可以展示不同业务列，页面不会补充固定的仓库、版本等字段。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 2,
-                "start_line": 84,
-                "end_line": 98,
-                "heading": "评测数据集 / 管理员导入 Benchmark 数据集",
-                "content_sha256": "747b956be45b5fa8"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 328,
-            "prompt_tokens": 1306,
-            "total_tokens": 1634
-          },
-          "new_seconds": 6.209
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -1263,6 +1234,37 @@
             "total_tokens": 1748
           },
           "new_seconds": 5.93
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "数据项列名、顺序、宽度、截断和展示格式在导入时按 Benchmark 接入包冻结；不同 Benchmark 可以展示不同业务列，页面不会补充固定的仓库、版本等字段。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 2,
+                "start_line": 84,
+                "end_line": 98,
+                "heading": "评测数据集 / 管理员导入 Benchmark 数据集",
+                "content_sha256": "747b956be45b5fa8"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 328,
+            "prompt_tokens": 1306,
+            "total_tokens": 1634
+          },
+          "new_seconds": 6.209
         }
       }
     },
@@ -1338,6 +1340,39 @@
           },
           "new_seconds": 3.428
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "创建评测数据集要先定义评测集，之后再维护（补充）数据项。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 6,
+                "end_line": 19,
+                "heading": "评测数据集",
+                "content_sha256": "e26d698339322970"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 137,
+            "prompt_tokens": 1069,
+            "total_tokens": 1206
+          },
+          "new_seconds": 5.307
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -1377,39 +1412,6 @@
             "total_tokens": 1344
           },
           "new_seconds": 3.531
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "medium",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "创建评测数据集要先定义评测集，之后再维护（补充）数据项。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 6,
-                "end_line": 19,
-                "heading": "评测数据集",
-                "content_sha256": "e26d698339322970"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 137,
-            "prompt_tokens": 1069,
-            "total_tokens": 1206
-          },
-          "new_seconds": 5.307
         }
       }
     },
@@ -1476,37 +1478,6 @@
           },
           "new_seconds": 3.188
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "可以。除了批量导入，还可以从 Trace 详情执行“加入评测集”来录入样例。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S3",
-                "relative_path": "datasets.md",
-                "version_no": 2,
-                "start_line": 100,
-                "end_line": 110,
-                "heading": "评测数据集 / 创建流程概览",
-                "content_sha256": "7527ba0302caa6f8"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 158,
-            "prompt_tokens": 1283,
-            "total_tokens": 1441
-          },
-          "new_seconds": 4.664
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -1539,6 +1510,37 @@
             "total_tokens": 1350
           },
           "new_seconds": 3.262
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "可以。除了批量导入，还可以从 Trace 详情执行“加入评测集”来录入样例。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S3",
+                "relative_path": "datasets.md",
+                "version_no": 2,
+                "start_line": 100,
+                "end_line": 110,
+                "heading": "评测数据集 / 创建流程概览",
+                "content_sha256": "7527ba0302caa6f8"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 158,
+            "prompt_tokens": 1283,
+            "total_tokens": 1441
+          },
+          "new_seconds": 4.664
         }
       }
     },
@@ -1607,37 +1609,6 @@
           },
           "new_seconds": 3.664
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不能。普通用户不能编辑、删除或从 Trace 回流到 Benchmark 评测集。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 2,
-                "start_line": 6,
-                "end_line": 19,
-                "heading": "评测数据集",
-                "content_sha256": "e26d698339322970"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 113,
-            "prompt_tokens": 1251,
-            "total_tokens": 1364
-          },
-          "new_seconds": 3.526
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -1670,6 +1641,37 @@
             "total_tokens": 1469
           },
           "new_seconds": 3.287
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不能。普通用户不能编辑、删除或从 Trace 回流到 Benchmark 评测集。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 2,
+                "start_line": 6,
+                "end_line": 19,
+                "heading": "评测数据集",
+                "content_sha256": "e26d698339322970"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 113,
+            "prompt_tokens": 1251,
+            "total_tokens": 1364
+          },
+          "new_seconds": 3.526
         }
       }
     },
@@ -1738,37 +1740,6 @@
           },
           "new_seconds": 3.904
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S4",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 37,
-                "end_line": 39,
-                "heading": "实验 / 四步创建实验",
-                "content_sha256": "d8e3724a60c2db82"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 106,
-            "prompt_tokens": 1301,
-            "total_tokens": 1407
-          },
-          "new_seconds": 3.686
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -1801,6 +1772,37 @@
             "total_tokens": 1476
           },
           "new_seconds": 3.506
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "实验设计 → Trace 来源 → 预期答案 → 评估器与执行",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S4",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 37,
+                "end_line": 39,
+                "heading": "实验 / 四步创建实验",
+                "content_sha256": "d8e3724a60c2db82"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 106,
+            "prompt_tokens": 1301,
+            "total_tokens": 1407
+          },
+          "new_seconds": 3.686
         }
       }
     },
@@ -1877,37 +1879,6 @@
           },
           "new_seconds": 2.995
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不需要一直开着网页；服务端约每 5 秒扫描数据库。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 71,
-                "end_line": 79,
-                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 选择已有 Trace",
-                "content_sha256": "e73310acffaef856"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 108,
-            "prompt_tokens": 1311,
-            "total_tokens": 1419
-          },
-          "new_seconds": 3.783
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -1938,6 +1909,37 @@
             "total_tokens": 1486
           },
           "new_seconds": 5.232
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不需要一直开着网页；服务端约每 5 秒扫描数据库。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 71,
+                "end_line": 79,
+                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 选择已有 Trace",
+                "content_sha256": "e73310acffaef856"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 1311,
+            "total_tokens": 1419
+          },
+          "new_seconds": 3.783
         }
       }
     },
@@ -1986,7 +1988,7 @@
           "expected_impact": false,
           "impact": {
             "status": "needs_review",
-            "priority": "high",
+            "priority": "medium",
             "reasons": [
               "retrieval_changed"
             ],
@@ -2023,46 +2025,6 @@
             "total_tokens": 1397
           },
           "new_seconds": 3.519
-        },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "会，生成 Trace 的实验会重新执行 Agent，并绑定新 Trace，再运行该 Case 的全部评估器。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 280,
-                "end_line": 283,
-                "heading": "实验 / 查看实验详情 / Case 明细",
-                "content_sha256": "df247359a3361fa5"
-              },
-              {
-                "label": "S5",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 81,
-                "end_line": 87,
-                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 生成新 Trace",
-                "content_sha256": "d692b118532e6fc8"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 146,
-            "prompt_tokens": 1239,
-            "total_tokens": 1385
-          },
-          "new_seconds": 3.366
         },
         "R3": {
           "expected_impact": false,
@@ -2105,6 +2067,46 @@
             "total_tokens": 1360
           },
           "new_seconds": 3.6
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "会，生成 Trace 的实验会重新执行 Agent，并绑定新 Trace，再运行该 Case 的全部评估器。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 280,
+                "end_line": 283,
+                "heading": "实验 / 查看实验详情 / Case 明细",
+                "content_sha256": "df247359a3361fa5"
+              },
+              {
+                "label": "S5",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 81,
+                "end_line": 87,
+                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 生成新 Trace",
+                "content_sha256": "d692b118532e6fc8"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 146,
+            "prompt_tokens": 1239,
+            "total_tokens": 1385
+          },
+          "new_seconds": 3.366
         }
       }
     },
@@ -2171,6 +2173,37 @@
           },
           "new_seconds": 3.156
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "多条输入同时命中时，优先选择更长、更具体的一条。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 1,
+                "start_line": 170,
+                "end_line": 180,
+                "heading": "实验 / 四步创建实验 / 第三步：预期答案 / 选择已有 Trace：从数据集导入匹配",
+                "content_sha256": "986f950205d5da18"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 120,
+            "prompt_tokens": 1148,
+            "total_tokens": 1268
+          },
+          "new_seconds": 3.079
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -2211,37 +2244,6 @@
             "total_tokens": 1274
           },
           "new_seconds": 4.253
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "多条输入同时命中时，优先选择更长、更具体的一条。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 1,
-                "start_line": 170,
-                "end_line": 180,
-                "heading": "实验 / 四步创建实验 / 第三步：预期答案 / 选择已有 Trace：从数据集导入匹配",
-                "content_sha256": "986f950205d5da18"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 120,
-            "prompt_tokens": 1148,
-            "total_tokens": 1268
-          },
-          "new_seconds": 3.079
         }
       }
     },
@@ -2326,6 +2328,43 @@
           },
           "new_seconds": 4.57
         },
+        "R3": {
+          "expected_impact": true,
+          "impact": {
+            "status": "needs_review",
+            "priority": "high",
+            "reasons": [
+              "document_removed",
+              "retrieval_changed"
+            ],
+            "citation_changes": [
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              },
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              }
+            ]
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 1158,
+            "prompt_tokens": 1503,
+            "total_tokens": 2661
+          },
+          "new_seconds": 15.524
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -2365,43 +2404,6 @@
             "total_tokens": 1447
           },
           "new_seconds": 3.864
-        },
-        "R3": {
-          "expected_impact": true,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "document_removed",
-              "retrieval_changed"
-            ],
-            "citation_changes": [
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              },
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              }
-            ]
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 1158,
-            "prompt_tokens": 1503,
-            "total_tokens": 2661
-          },
-          "new_seconds": 15.524
         }
       }
     },
@@ -2486,6 +2488,43 @@
           },
           "new_seconds": 3.94
         },
+        "R3": {
+          "expected_impact": true,
+          "impact": {
+            "status": "needs_review",
+            "priority": "high",
+            "reasons": [
+              "document_removed",
+              "retrieval_changed"
+            ],
+            "citation_changes": [
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              },
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              }
+            ]
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 633,
+            "prompt_tokens": 1592,
+            "total_tokens": 2225
+          },
+          "new_seconds": 9.415
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -2525,43 +2564,6 @@
             "total_tokens": 1370
           },
           "new_seconds": 5.53
-        },
-        "R3": {
-          "expected_impact": true,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "document_removed",
-              "retrieval_changed"
-            ],
-            "citation_changes": [
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              },
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              }
-            ]
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 633,
-            "prompt_tokens": 1592,
-            "total_tokens": 2225
-          },
-          "new_seconds": 9.415
         }
       }
     },
@@ -2628,6 +2630,37 @@
           },
           "new_seconds": 3.835
         },
+        "R3": {
+          "expected_impact": true,
+          "impact": {
+            "status": "needs_review",
+            "priority": "high",
+            "reasons": [
+              "document_removed",
+              "retrieval_changed"
+            ],
+            "citation_changes": [
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              }
+            ]
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 292,
+            "prompt_tokens": 1062,
+            "total_tokens": 1354
+          },
+          "new_seconds": 5.213
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -2668,37 +2701,6 @@
             "total_tokens": 932
           },
           "new_seconds": 4.638
-        },
-        "R3": {
-          "expected_impact": true,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "document_removed",
-              "retrieval_changed"
-            ],
-            "citation_changes": [
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              }
-            ]
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 292,
-            "prompt_tokens": 1062,
-            "total_tokens": 1354
-          },
-          "new_seconds": 5.213
         }
       }
     },
@@ -2765,6 +2767,37 @@
           },
           "new_seconds": 3.847
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "系统按 Trace 的 `taskId` 去重。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 355,
+                "end_line": 358,
+                "heading": "评测数据集 / 从 Trace 回流数据项",
+                "content_sha256": "ec79931015e593b3"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 172,
+            "prompt_tokens": 1427,
+            "total_tokens": 1599
+          },
+          "new_seconds": 3.899
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -2805,37 +2838,6 @@
             "total_tokens": 1553
           },
           "new_seconds": 3.304
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "系统按 Trace 的 `taskId` 去重。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 355,
-                "end_line": 358,
-                "heading": "评测数据集 / 从 Trace 回流数据项",
-                "content_sha256": "ec79931015e593b3"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 172,
-            "prompt_tokens": 1427,
-            "total_tokens": 1599
-          },
-          "new_seconds": 3.899
         }
       }
     },
@@ -2912,37 +2914,6 @@
           },
           "new_seconds": 3.652
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "是的，JSON 配置导入限制文件大小和嵌套深度：大小限制为 256 KiB，嵌套深度限制为 32 层。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 148,
-                "end_line": 150,
-                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / Benchmark 实验",
-                "content_sha256": "196420692206b1a2"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 139,
-            "prompt_tokens": 1392,
-            "total_tokens": 1531
-          },
-          "new_seconds": 3.842
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -2975,6 +2946,37 @@
             "total_tokens": 1526
           },
           "new_seconds": 3.127
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "是的，JSON 配置导入限制文件大小和嵌套深度：大小限制为 256 KiB，嵌套深度限制为 32 层。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 148,
+                "end_line": 150,
+                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / Benchmark 实验",
+                "content_sha256": "196420692206b1a2"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 139,
+            "prompt_tokens": 1392,
+            "total_tokens": 1531
+          },
+          "new_seconds": 3.842
         }
       }
     },
@@ -3051,37 +3053,6 @@
           },
           "new_seconds": 3.026
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "50次",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 260,
-                "end_line": 264,
-                "heading": "实验 / 查看实验详情 / 同评测基线趋势",
-                "content_sha256": "81446b1d35a9ed9b"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 111,
-            "prompt_tokens": 1262,
-            "total_tokens": 1373
-          },
-          "new_seconds": 3.082
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -3112,6 +3083,37 @@
             "total_tokens": 1370
           },
           "new_seconds": 2.898
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "50次",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 260,
+                "end_line": 264,
+                "heading": "实验 / 查看实验详情 / 同评测基线趋势",
+                "content_sha256": "81446b1d35a9ed9b"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 111,
+            "prompt_tokens": 1262,
+            "total_tokens": 1373
+          },
+          "new_seconds": 3.082
         }
       }
     },
@@ -3188,37 +3190,6 @@
           },
           "new_seconds": 2.855
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 454,
-                "end_line": 460,
-                "heading": "链路追踪 / Trace Bundle 导入与导出",
-                "content_sha256": "876d7c5c77d7c97e"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 120,
-            "prompt_tokens": 1300,
-            "total_tokens": 1420
-          },
-          "new_seconds": 4.177
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -3251,6 +3222,37 @@
             "total_tokens": 1430
           },
           "new_seconds": 3.573
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "从链路追踪列表导入 Trace Bundle 的文件上限为 50 MB，执行节点上限为 500 个。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 454,
+                "end_line": 460,
+                "heading": "链路追踪 / Trace Bundle 导入与导出",
+                "content_sha256": "876d7c5c77d7c97e"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 120,
+            "prompt_tokens": 1300,
+            "total_tokens": 1420
+          },
+          "new_seconds": 4.177
         }
       }
     },
@@ -3344,6 +3346,43 @@
           },
           "new_seconds": 3.816
         },
+        "R3": {
+          "expected_impact": true,
+          "impact": {
+            "status": "needs_review",
+            "priority": "high",
+            "reasons": [
+              "document_removed",
+              "retrieval_changed"
+            ],
+            "citation_changes": [
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              },
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              }
+            ]
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 1097,
+            "prompt_tokens": 1605,
+            "total_tokens": 2702
+          },
+          "new_seconds": 13.01
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -3383,43 +3422,6 @@
             "total_tokens": 1325
           },
           "new_seconds": 4.233
-        },
-        "R3": {
-          "expected_impact": true,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "document_removed",
-              "retrieval_changed"
-            ],
-            "citation_changes": [
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              },
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              }
-            ]
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 1097,
-            "prompt_tokens": 1605,
-            "total_tokens": 2702
-          },
-          "new_seconds": 13.01
         }
       }
     },
@@ -3520,46 +3522,6 @@
           },
           "new_seconds": 4.272
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "默认是 10 分钟。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 91,
-                "end_line": 102,
-                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 生成新 Trace",
-                "content_sha256": "c734e67b997268ff"
-              },
-              {
-                "label": "S2",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 87,
-                "end_line": 91,
-                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 生成新 Trace",
-                "content_sha256": "a449cdd53665ae31"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 173,
-            "prompt_tokens": 1445,
-            "total_tokens": 1618
-          },
-          "new_seconds": 4.124
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -3599,6 +3561,46 @@
             "total_tokens": 1551
           },
           "new_seconds": 8.203
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "默认是 10 分钟。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 91,
+                "end_line": 102,
+                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 生成新 Trace",
+                "content_sha256": "c734e67b997268ff"
+              },
+              {
+                "label": "S2",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 87,
+                "end_line": 91,
+                "heading": "实验 / 四步创建实验 / 第二步：选择 Trace 来源 / 生成新 Trace",
+                "content_sha256": "a449cdd53665ae31"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 173,
+            "prompt_tokens": 1445,
+            "total_tokens": 1618
+          },
+          "new_seconds": 4.124
         }
       }
     },
@@ -3683,6 +3685,37 @@
           },
           "new_seconds": 3.536
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "IP 列默认隐藏，不默认显示，需要时需在列设置中勾选。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 119,
+                "end_line": 121,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 4. 标签与列设置",
+                "content_sha256": "b479248e05f7871a"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 159,
+            "prompt_tokens": 1427,
+            "total_tokens": 1586
+          },
+          "new_seconds": 3.654
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -3753,37 +3786,6 @@
             "total_tokens": 1578
           },
           "new_seconds": 3.948
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "IP 列默认隐藏，不默认显示，需要时需在列设置中勾选。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 119,
-                "end_line": 121,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 4. 标签与列设置",
-                "content_sha256": "b479248e05f7871a"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 159,
-            "prompt_tokens": 1427,
-            "total_tokens": 1586
-          },
-          "new_seconds": 3.654
         }
       }
     },
@@ -3850,6 +3852,37 @@
           },
           "new_seconds": 3.013
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "链路追踪筛选用户标签时最多可以同时选 20 个标签。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 115,
+                "end_line": 119,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 4. 标签与列设置",
+                "content_sha256": "16253efdaffbfc8c"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 76,
+            "prompt_tokens": 1679,
+            "total_tokens": 1755
+          },
+          "new_seconds": 3.913
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -3890,37 +3923,6 @@
             "total_tokens": 1790
           },
           "new_seconds": 4.018
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "链路追踪筛选用户标签时最多可以同时选 20 个标签。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 115,
-                "end_line": 119,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 4. 标签与列设置",
-                "content_sha256": "16253efdaffbfc8c"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 76,
-            "prompt_tokens": 1679,
-            "total_tokens": 1755
-          },
-          "new_seconds": 3.913
         }
       }
     },
@@ -4005,6 +4007,48 @@
           },
           "new_seconds": 3.964
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "在版本管理中删除标签是硬删除。删除标签会移除对应 Trace 的绑定；如果是版本标签，还会影响版本分析。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 149,
+                "end_line": 151,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 6. 版本管理与版本分析",
+                "content_sha256": "70c5d467a073ca11"
+              },
+              {
+                "label": "S2",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 151,
+                "end_line": 153,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 6. 版本管理与版本分析",
+                "content_sha256": "0d4bfbaaaa3af623"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 247,
+            "prompt_tokens": 1458,
+            "total_tokens": 1705
+          },
+          "new_seconds": 4.938
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -4060,48 +4104,6 @@
             "total_tokens": 1592
           },
           "new_seconds": 3.373
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "medium",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "在版本管理中删除标签是硬删除。删除标签会移除对应 Trace 的绑定；如果是版本标签，还会影响版本分析。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 149,
-                "end_line": 151,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 6. 版本管理与版本分析",
-                "content_sha256": "70c5d467a073ca11"
-              },
-              {
-                "label": "S2",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 151,
-                "end_line": 153,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 6. 版本管理与版本分析",
-                "content_sha256": "0d4bfbaaaa3af623"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 247,
-            "prompt_tokens": 1458,
-            "total_tokens": 1705
-          },
-          "new_seconds": 4.938
         }
       }
     },
@@ -4168,6 +4170,39 @@
           },
           "new_seconds": 3.279
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "「平均任务完成度」满分是 100 分，页面以「分」为单位展示，而不是百分号。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 151,
+                "end_line": 153,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 6. 版本管理与版本分析",
+                "content_sha256": "0d4bfbaaaa3af623"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 137,
+            "prompt_tokens": 1450,
+            "total_tokens": 1587
+          },
+          "new_seconds": 3.47
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -4208,39 +4243,6 @@
             "total_tokens": 1565
           },
           "new_seconds": 3.091
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "medium",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "「平均任务完成度」满分是 100 分，页面以「分」为单位展示，而不是百分号。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 151,
-                "end_line": 153,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 6. 版本管理与版本分析",
-                "content_sha256": "0d4bfbaaaa3af623"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 137,
-            "prompt_tokens": 1450,
-            "total_tokens": 1587
-          },
-          "new_seconds": 3.47
         }
       }
     },
@@ -4317,6 +4319,37 @@
           },
           "new_seconds": 3.339
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "顶部统计在页面可见时每 30 秒更新一次。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 1,
+                "start_line": 86,
+                "end_line": 90,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "2fe2e6ac53734102"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 1762,
+            "total_tokens": 1870
+          },
+          "new_seconds": 3.504
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -4349,37 +4382,6 @@
             "total_tokens": 1854
           },
           "new_seconds": 5.213
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "顶部统计在页面可见时每 30 秒更新一次。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 1,
-                "start_line": 86,
-                "end_line": 90,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "2fe2e6ac53734102"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 108,
-            "prompt_tokens": 1762,
-            "total_tokens": 1870
-          },
-          "new_seconds": 3.504
         }
       }
     },
@@ -4480,46 +4482,6 @@
           },
           "new_seconds": 4.186
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "每五秒检查一次刷新。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 86,
-                "end_line": 90,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "2fe2e6ac53734102"
-              },
-              {
-                "label": "S2",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 90,
-                "end_line": 92,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "454f0e92b4f795c1"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 105,
-            "prompt_tokens": 1384,
-            "total_tokens": 1489
-          },
-          "new_seconds": 3.531
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -4559,6 +4521,46 @@
             "total_tokens": 1540
           },
           "new_seconds": 4.204
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "每五秒检查一次刷新。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 86,
+                "end_line": 90,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "2fe2e6ac53734102"
+              },
+              {
+                "label": "S2",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 90,
+                "end_line": 92,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "454f0e92b4f795c1"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 105,
+            "prompt_tokens": 1384,
+            "total_tokens": 1489
+          },
+          "new_seconds": 3.531
         }
       }
     },
@@ -4668,46 +4670,6 @@
           },
           "new_seconds": 4.095
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不是。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，不会只统计当前页。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 86,
-                "end_line": 90,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "2fe2e6ac53734102"
-              },
-              {
-                "label": "S2",
-                "relative_path": "view-traces.md",
-                "version_no": 2,
-                "start_line": 76,
-                "end_line": 86,
-                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
-                "content_sha256": "9b9807a3f1aedb65"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 320,
-            "prompt_tokens": 1505,
-            "total_tokens": 1825
-          },
-          "new_seconds": 5.554
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -4747,6 +4709,46 @@
             "total_tokens": 1733
           },
           "new_seconds": 4.727
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不是。筛选、排序和顶部统计都作用于当前账号及所选条件下的全部匹配记录，不会只统计当前页。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 86,
+                "end_line": 90,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "2fe2e6ac53734102"
+              },
+              {
+                "label": "S2",
+                "relative_path": "view-traces.md",
+                "version_no": 2,
+                "start_line": 76,
+                "end_line": 86,
+                "heading": "链路追踪 / 列表页总览 / 列表页主要区域 / 3. 执行记录表格",
+                "content_sha256": "9b9807a3f1aedb65"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 320,
+            "prompt_tokens": 1505,
+            "total_tokens": 1825
+          },
+          "new_seconds": 5.554
         }
       }
     },
@@ -4831,48 +4833,6 @@
           },
           "new_seconds": 3.025
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "medium",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "实验列表支持每页显示 20、50 或 100 条。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 15,
-                "end_line": 31,
-                "heading": "实验 / 实验列表",
-                "content_sha256": "1f97ba6915b4d5da"
-              },
-              {
-                "label": "S2",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 28,
-                "end_line": 35,
-                "heading": "实验 / 实验列表",
-                "content_sha256": "1a2313a80028f571"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 193,
-            "prompt_tokens": 1573,
-            "total_tokens": 1766
-          },
-          "new_seconds": 4.471
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -4914,6 +4874,48 @@
             "total_tokens": 1673
           },
           "new_seconds": 3.439
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "实验列表支持每页显示 20、50 或 100 条。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 15,
+                "end_line": 31,
+                "heading": "实验 / 实验列表",
+                "content_sha256": "1f97ba6915b4d5da"
+              },
+              {
+                "label": "S2",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 28,
+                "end_line": 35,
+                "heading": "实验 / 实验列表",
+                "content_sha256": "1a2313a80028f571"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 193,
+            "prompt_tokens": 1573,
+            "total_tokens": 1766
+          },
+          "new_seconds": 4.471
         }
       }
     },
@@ -4982,37 +4984,6 @@
           },
           "new_seconds": 5.99
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "实验名称长度限制为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 28,
-                "end_line": 35,
-                "heading": "实验 / 实验列表",
-                "content_sha256": "1a2313a80028f571"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 158,
-            "prompt_tokens": 1395,
-            "total_tokens": 1553
-          },
-          "new_seconds": 4.101
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -5043,6 +5014,37 @@
             "total_tokens": 1521
           },
           "new_seconds": 3.77
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "实验名称长度限制为 1～120 个字符；运行中和已完成的实验都可以修改名称。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 28,
+                "end_line": 35,
+                "heading": "实验 / 实验列表",
+                "content_sha256": "1a2313a80028f571"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 158,
+            "prompt_tokens": 1395,
+            "total_tokens": 1553
+          },
+          "new_seconds": 4.101
         }
       }
     },
@@ -5119,37 +5121,6 @@
           },
           "new_seconds": 3.37
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "默认展示最近 10 次",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 260,
-                "end_line": 264,
-                "heading": "实验 / 查看实验详情 / 同评测基线趋势",
-                "content_sha256": "81446b1d35a9ed9b"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 90,
-            "prompt_tokens": 1376,
-            "total_tokens": 1466
-          },
-          "new_seconds": 3.064
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -5180,6 +5151,37 @@
             "total_tokens": 1466
           },
           "new_seconds": 4.741
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "默认展示最近 10 次",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 260,
+                "end_line": 264,
+                "heading": "实验 / 查看实验详情 / 同评测基线趋势",
+                "content_sha256": "81446b1d35a9ed9b"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 90,
+            "prompt_tokens": 1376,
+            "total_tokens": 1466
+          },
+          "new_seconds": 3.064
         }
       }
     },
@@ -5246,6 +5248,37 @@
           },
           "new_seconds": 3.569
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "是逻辑删除，源数据集、Skill 版本、共享 Trace、日志和缓存镜像会保留，不会被删除。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 1,
+                "start_line": 348,
+                "end_line": 356,
+                "heading": "实验 / 停止并删除",
+                "content_sha256": "b16d7ac9a2df2202"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 139,
+            "prompt_tokens": 1531,
+            "total_tokens": 1670
+          },
+          "new_seconds": 3.297
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -5286,37 +5319,6 @@
             "total_tokens": 1699
           },
           "new_seconds": 3.776
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "是逻辑删除，源数据集、Skill 版本、共享 Trace、日志和缓存镜像会保留，不会被删除。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 1,
-                "start_line": 348,
-                "end_line": 356,
-                "heading": "实验 / 停止并删除",
-                "content_sha256": "b16d7ac9a2df2202"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 139,
-            "prompt_tokens": 1531,
-            "total_tokens": 1670
-          },
-          "new_seconds": 3.297
         }
       }
     },
@@ -5392,39 +5394,6 @@
           },
           "new_seconds": 5.123
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "medium",
-            "reasons": [
-              "retrieval_changed"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」会把配置带入新实验向导，供你核对和调整。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "experiments.md",
-                "version_no": 2,
-                "start_line": 28,
-                "end_line": 35,
-                "heading": "实验 / 实验列表",
-                "content_sha256": "1a2313a80028f571"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 192,
-            "prompt_tokens": 1401,
-            "total_tokens": 1593
-          },
-          "new_seconds": 4.311
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -5457,6 +5426,39 @@
             "total_tokens": 1589
           },
           "new_seconds": 4.939
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "「同配置实验」会直接按原实验的冻结配置创建并运行新实验；「复用评测配置」会把配置带入新实验向导，供你核对和调整。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "experiments.md",
+                "version_no": 2,
+                "start_line": 28,
+                "end_line": 35,
+                "heading": "实验 / 实验列表",
+                "content_sha256": "1a2313a80028f571"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 192,
+            "prompt_tokens": 1401,
+            "total_tokens": 1593
+          },
+          "new_seconds": 4.311
         }
       }
     },
@@ -5550,46 +5552,6 @@
           },
           "new_seconds": 7.882
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "支持 JSON/CSV 文本直接粘贴，以及上传本地 .json、.csv 或 .txt 文件；内容会合并到当前评测集，不会覆盖已有数据。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S2",
-                "relative_path": "datasets.md",
-                "version_no": 2,
-                "start_line": 329,
-                "end_line": 338,
-                "heading": "评测数据集 / 批量导入数据项 / 页面功能",
-                "content_sha256": "8e141d1c3b4afcb2"
-              },
-              {
-                "label": "S3",
-                "relative_path": "datasets.md",
-                "version_no": 2,
-                "start_line": 243,
-                "end_line": 245,
-                "heading": "评测数据集 / 批量导入数据项",
-                "content_sha256": "cba0237626540ef4"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 167,
-            "prompt_tokens": 912,
-            "total_tokens": 1079
-          },
-          "new_seconds": 5.242
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -5638,6 +5600,46 @@
             "total_tokens": 1693
           },
           "new_seconds": 9.718
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "支持 JSON/CSV 文本直接粘贴，以及上传本地 .json、.csv 或 .txt 文件；内容会合并到当前评测集，不会覆盖已有数据。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S2",
+                "relative_path": "datasets.md",
+                "version_no": 2,
+                "start_line": 329,
+                "end_line": 338,
+                "heading": "评测数据集 / 批量导入数据项 / 页面功能",
+                "content_sha256": "8e141d1c3b4afcb2"
+              },
+              {
+                "label": "S3",
+                "relative_path": "datasets.md",
+                "version_no": 2,
+                "start_line": 243,
+                "end_line": 245,
+                "heading": "评测数据集 / 批量导入数据项",
+                "content_sha256": "cba0237626540ef4"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 167,
+            "prompt_tokens": 912,
+            "total_tokens": 1079
+          },
+          "new_seconds": 5.242
         }
       }
     },
@@ -5731,6 +5733,55 @@
           },
           "new_seconds": 5.75
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "不是必须。新建评测数据集默认会使用标准字段 input、reference_output、trajectory，但这些字段均可删除、重命名或更改类型；数据集至少保留一个字段，但不强制存在 input 或 reference_output。reference_output 也是可选字段。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 355,
+                "end_line": 358,
+                "heading": "评测数据集 / 从 Trace 回流数据项",
+                "content_sha256": "ec79931015e593b3"
+              },
+              {
+                "label": "S3",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 358,
+                "end_line": 360,
+                "heading": "评测数据集 / 从 Trace 回流数据项",
+                "content_sha256": "b7498a68a1843a4c"
+              },
+              {
+                "label": "S4",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 184,
+                "end_line": 190,
+                "heading": "评测数据集 / 新建评测集 / 页面功能",
+                "content_sha256": "88867249605689a0"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 371,
+            "prompt_tokens": 1362,
+            "total_tokens": 1733
+          },
+          "new_seconds": 6.894
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -5792,55 +5843,6 @@
             "total_tokens": 1577
           },
           "new_seconds": 4.751
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "不是必须。新建评测数据集默认会使用标准字段 input、reference_output、trajectory，但这些字段均可删除、重命名或更改类型；数据集至少保留一个字段，但不强制存在 input 或 reference_output。reference_output 也是可选字段。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 355,
-                "end_line": 358,
-                "heading": "评测数据集 / 从 Trace 回流数据项",
-                "content_sha256": "ec79931015e593b3"
-              },
-              {
-                "label": "S3",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 358,
-                "end_line": 360,
-                "heading": "评测数据集 / 从 Trace 回流数据项",
-                "content_sha256": "b7498a68a1843a4c"
-              },
-              {
-                "label": "S4",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 184,
-                "end_line": 190,
-                "heading": "评测数据集 / 新建评测集 / 页面功能",
-                "content_sha256": "88867249605689a0"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 371,
-            "prompt_tokens": 1362,
-            "total_tokens": 1733
-          },
-          "new_seconds": 6.894
         }
       }
     },
@@ -5907,6 +5909,37 @@
           },
           "new_seconds": 5.752
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "系统默认选择最近更新的一条数据集。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "datasets.md",
+                "version_no": 1,
+                "start_line": 340,
+                "end_line": 356,
+                "heading": "评测数据集 / 从 Trace 回流数据项",
+                "content_sha256": "51da71546a94d455"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 113,
+            "prompt_tokens": 1354,
+            "total_tokens": 1467
+          },
+          "new_seconds": 4.237
+        },
         "R2": {
           "expected_impact": true,
           "impact": {
@@ -5947,37 +5980,6 @@
             "total_tokens": 1479
           },
           "new_seconds": 3.437
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "系统默认选择最近更新的一条数据集。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "datasets.md",
-                "version_no": 1,
-                "start_line": 340,
-                "end_line": 356,
-                "heading": "评测数据集 / 从 Trace 回流数据项",
-                "content_sha256": "51da71546a94d455"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 113,
-            "prompt_tokens": 1354,
-            "total_tokens": 1467
-          },
-          "new_seconds": 4.237
         }
       }
     },
@@ -6062,6 +6064,43 @@
           },
           "new_seconds": 3.597
         },
+        "R3": {
+          "expected_impact": true,
+          "impact": {
+            "status": "needs_review",
+            "priority": "high",
+            "reasons": [
+              "document_removed",
+              "retrieval_changed"
+            ],
+            "citation_changes": [
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              },
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              }
+            ]
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 1230,
+            "prompt_tokens": 1544,
+            "total_tokens": 2774
+          },
+          "new_seconds": 14.692
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -6101,43 +6140,6 @@
             "total_tokens": 1382
           },
           "new_seconds": 3.883
-        },
-        "R3": {
-          "expected_impact": true,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "document_removed",
-              "retrieval_changed"
-            ],
-            "citation_changes": [
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              },
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              }
-            ]
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 1230,
-            "prompt_tokens": 1544,
-            "total_tokens": 2774
-          },
-          "new_seconds": 14.692
         }
       }
     },
@@ -6204,37 +6206,6 @@
           },
           "new_seconds": 3.552
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "generated",
-            "answer": "超时只表示本次等待预算已用完，不等于配置错误或模型永久不可用；可延长连接测试超时后重试，并区分鉴权失败、限流、网络异常等情况排查。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": [
-              {
-                "label": "S1",
-                "relative_path": "model-registry.md",
-                "version_no": 2,
-                "start_line": 147,
-                "end_line": 153,
-                "heading": "模型注册 / 常见异常 / 连接测试超时或失败",
-                "content_sha256": "fd160bf9ebccf75c"
-              }
-            ]
-          },
-          "new_usage": {
-            "completion_tokens": 188,
-            "prompt_tokens": 1410,
-            "total_tokens": 1598
-          },
-          "new_seconds": 4.312
-        },
         "R3": {
           "expected_impact": true,
           "impact": {
@@ -6284,6 +6255,37 @@
             "total_tokens": 2558
           },
           "new_seconds": 10.629
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "generated",
+            "answer": "超时只表示本次等待预算已用完，不等于配置错误或模型永久不可用；可延长连接测试超时后重试，并区分鉴权失败、限流、网络异常等情况排查。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": [
+              {
+                "label": "S1",
+                "relative_path": "model-registry.md",
+                "version_no": 2,
+                "start_line": 147,
+                "end_line": 153,
+                "heading": "模型注册 / 常见异常 / 连接测试超时或失败",
+                "content_sha256": "fd160bf9ebccf75c"
+              }
+            ]
+          },
+          "new_usage": {
+            "completion_tokens": 188,
+            "prompt_tokens": 1410,
+            "total_tokens": 1598
+          },
+          "new_seconds": 4.312
         }
       }
     },
@@ -6368,6 +6370,43 @@
           },
           "new_seconds": 6.093
         },
+        "R3": {
+          "expected_impact": true,
+          "impact": {
+            "status": "needs_review",
+            "priority": "high",
+            "reasons": [
+              "document_removed",
+              "retrieval_changed"
+            ],
+            "citation_changes": [
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              },
+              {
+                "reason": "document_removed",
+                "path": "model-registry.md",
+                "old_version": 1,
+                "current_version": null
+              }
+            ]
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 743,
+            "prompt_tokens": 1536,
+            "total_tokens": 2279
+          },
+          "new_seconds": 11.96
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -6407,43 +6446,6 @@
             "total_tokens": 1719
           },
           "new_seconds": 5.997
-        },
-        "R3": {
-          "expected_impact": true,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "document_removed",
-              "retrieval_changed"
-            ],
-            "citation_changes": [
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              },
-              {
-                "reason": "document_removed",
-                "path": "model-registry.md",
-                "old_version": 1,
-                "current_version": null
-              }
-            ]
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 743,
-            "prompt_tokens": 1536,
-            "total_tokens": 2279
-          },
-          "new_seconds": 11.96
         }
       }
     },
@@ -6473,10 +6475,9 @@
           "expected_impact": false,
           "impact": {
             "status": "needs_review",
-            "priority": "high",
+            "priority": "medium",
             "reasons": [
-              "retrieval_changed",
-              "new_evidence"
+              "retrieval_changed"
             ],
             "citation_changes": []
           },
@@ -6492,27 +6493,6 @@
             "total_tokens": 1622
           },
           "new_seconds": 4.574
-        },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 144,
-            "prompt_tokens": 1407,
-            "total_tokens": 1551
-          },
-          "new_seconds": 3.901
         },
         "R3": {
           "expected_impact": true,
@@ -6547,6 +6527,27 @@
             "total_tokens": 1447
           },
           "new_seconds": 3.156
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 144,
+            "prompt_tokens": 1407,
+            "total_tokens": 1551
+          },
+          "new_seconds": 3.901
         }
       }
     },
@@ -6593,27 +6594,6 @@
           },
           "new_seconds": 5.47
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 291,
-            "prompt_tokens": 1474,
-            "total_tokens": 1765
-          },
-          "new_seconds": 6.625
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -6634,6 +6614,27 @@
             "total_tokens": 1692
           },
           "new_seconds": 4.372
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 291,
+            "prompt_tokens": 1474,
+            "total_tokens": 1765
+          },
+          "new_seconds": 6.625
         }
       }
     },
@@ -6663,10 +6664,9 @@
           "expected_impact": false,
           "impact": {
             "status": "needs_review",
-            "priority": "high",
+            "priority": "medium",
             "reasons": [
-              "retrieval_changed",
-              "new_evidence"
+              "retrieval_changed"
             ],
             "citation_changes": []
           },
@@ -6682,30 +6682,6 @@
             "total_tokens": 1862
           },
           "new_seconds": 11.183
-        },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "retrieval_changed",
-              "new_evidence"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 73,
-            "prompt_tokens": 1584,
-            "total_tokens": 1657
-          },
-          "new_seconds": 5.236
         },
         "R3": {
           "expected_impact": true,
@@ -6740,6 +6716,29 @@
             "total_tokens": 1509
           },
           "new_seconds": 3.431
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 73,
+            "prompt_tokens": 1584,
+            "total_tokens": 1657
+          },
+          "new_seconds": 5.236
         }
       }
     },
@@ -6786,6 +6785,29 @@
           },
           "new_seconds": 8.922
         },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 373,
+            "prompt_tokens": 1356,
+            "total_tokens": 1729
+          },
+          "new_seconds": 5.788
+        },
         "R2": {
           "expected_impact": false,
           "impact": {
@@ -6806,30 +6828,6 @@
             "total_tokens": 1140
           },
           "new_seconds": 4.878
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "retrieval_changed",
-              "new_evidence"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 373,
-            "prompt_tokens": 1356,
-            "total_tokens": 1729
-          },
-          "new_seconds": 5.788
         }
       }
     },
@@ -6876,27 +6874,6 @@
           },
           "new_seconds": 7.078
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 329,
-            "prompt_tokens": 1005,
-            "total_tokens": 1334
-          },
-          "new_seconds": 5.904
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -6917,6 +6894,27 @@
             "total_tokens": 1289
           },
           "new_seconds": 5.17
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 329,
+            "prompt_tokens": 1005,
+            "total_tokens": 1334
+          },
+          "new_seconds": 5.904
         }
       }
     },
@@ -6963,30 +6961,6 @@
           },
           "new_seconds": 7.748
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "retrieval_changed",
-              "new_evidence"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 355,
-            "prompt_tokens": 1681,
-            "total_tokens": 2036
-          },
-          "new_seconds": 6.137
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -7007,6 +6981,29 @@
             "total_tokens": 1928
           },
           "new_seconds": 4.868
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 355,
+            "prompt_tokens": 1681,
+            "total_tokens": 2036
+          },
+          "new_seconds": 6.137
         }
       }
     },
@@ -7053,27 +7050,6 @@
           },
           "new_seconds": 5.428
         },
-        "R2": {
-          "expected_impact": false,
-          "impact": {
-            "status": "same_evidence",
-            "priority": "none",
-            "reasons": [],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 240,
-            "prompt_tokens": 1255,
-            "total_tokens": 1495
-          },
-          "new_seconds": 4.334
-        },
         "R3": {
           "expected_impact": false,
           "impact": {
@@ -7094,6 +7070,27 @@
             "total_tokens": 1576
           },
           "new_seconds": 5.58
+        },
+        "R2": {
+          "expected_impact": false,
+          "impact": {
+            "status": "same_evidence",
+            "priority": "none",
+            "reasons": [],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 240,
+            "prompt_tokens": 1255,
+            "total_tokens": 1495
+          },
+          "new_seconds": 4.334
         }
       }
     },
@@ -7123,10 +7120,9 @@
           "expected_impact": false,
           "impact": {
             "status": "needs_review",
-            "priority": "high",
+            "priority": "medium",
             "reasons": [
-              "retrieval_changed",
-              "new_evidence"
+              "retrieval_changed"
             ],
             "citation_changes": []
           },
@@ -7142,6 +7138,29 @@
             "total_tokens": 1448
           },
           "new_seconds": 4.832
+        },
+        "R3": {
+          "expected_impact": false,
+          "impact": {
+            "status": "needs_review",
+            "priority": "medium",
+            "reasons": [
+              "retrieval_changed"
+            ],
+            "citation_changes": []
+          },
+          "new_response": {
+            "answer_status": "insufficient_evidence",
+            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
+            "model": "agentplan/deepseek-v4-flash",
+            "citations": []
+          },
+          "new_usage": {
+            "completion_tokens": 377,
+            "prompt_tokens": 1224,
+            "total_tokens": 1601
+          },
+          "new_seconds": 5.893
         },
         "R2": {
           "expected_impact": false,
@@ -7163,30 +7182,6 @@
             "total_tokens": 1431
           },
           "new_seconds": 4.607
-        },
-        "R3": {
-          "expected_impact": false,
-          "impact": {
-            "status": "needs_review",
-            "priority": "high",
-            "reasons": [
-              "retrieval_changed",
-              "new_evidence"
-            ],
-            "citation_changes": []
-          },
-          "new_response": {
-            "answer_status": "insufficient_evidence",
-            "answer": "当前知识库中没有找到足够的资料来回答这个问题。",
-            "model": "agentplan/deepseek-v4-flash",
-            "citations": []
-          },
-          "new_usage": {
-            "completion_tokens": 377,
-            "prompt_tokens": 1224,
-            "total_tokens": 1601
-          },
-          "new_seconds": 5.893
         }
       }
     }
@@ -7205,21 +7200,27 @@
         "scenario": "R3",
         "note": "删除 model-registry.md 后未正确拒答；错误拼接 experiments.md 中“生成 Trace”的超时说明，并直接带出 S1/S3 引用标记。"
       }
-    ]
+    ],
+    "raw_label_guard": {
+      "matches_retained_outputs": [
+        "X17@R3"
+      ],
+      "note": "新增答案校验会拒绝裸露的 S1/S2 等内部片段编号，并已在提示词中补强拒答约束。上述 X17@R3 是修复前已保存的输出，本轮未重新调用模型；不计为已纠正或正确答案。"
+    }
   },
   "overall": {
     "pairs": 150,
     "expected_affected": 31,
     "true_positive": 31,
-    "false_positive": 12,
+    "false_positive": 2,
     "false_negative": 0,
-    "true_negative": 107,
-    "high_flagged": 43,
-    "precision": 0.7209,
+    "true_negative": 117,
+    "high_flagged": 33,
+    "precision": 0.9394,
     "recall": 1.0,
-    "f1": 0.8378,
-    "false_positive_rate": 0.1008,
-    "high_flag_rate": 0.2867
+    "f1": 0.9688,
+    "false_positive_rate": 0.0168,
+    "high_flag_rate": 0.22
   },
   "scenarios": [
     {
@@ -7227,22 +7228,18 @@
       "name": "默认值、统计与导出规则更新",
       "questions": 50,
       "expected_affected": 11,
-      "high_flagged": 17,
+      "high_flagged": 13,
       "true_positive": 11,
-      "false_positive": 6,
+      "false_positive": 2,
       "false_negative": 0,
-      "true_negative": 33,
-      "precision": 0.6471,
+      "true_negative": 37,
+      "precision": 0.8462,
       "recall": 1.0,
-      "false_positive_rate": 0.1538,
-      "high_flag_rate": 0.34,
+      "false_positive_rate": 0.0513,
+      "high_flag_rate": 0.26,
       "false_positive_ids": [
         "T04",
-        "T05",
-        "E03",
-        "N01",
-        "N03",
-        "A08"
+        "T05"
       ],
       "high_priority_ids": [
         "T03",
@@ -7250,7 +7247,6 @@
         "T05",
         "T06",
         "E02",
-        "E03",
         "A02",
         "A03",
         "A04",
@@ -7258,37 +7254,29 @@
         "X05",
         "X06",
         "X07",
-        "X10",
-        "N01",
-        "N03",
-        "A08"
+        "X10"
       ],
       "new_tokens": 75900,
-      "high_new_tokens": 26857,
+      "high_new_tokens": 20528,
       "new_seconds": 222.45,
-      "potential_new_token_saving_pct": 64.62
+      "potential_new_token_saving_pct": 72.95
     },
     {
       "id": "R2",
       "name": "权限、字段与版本分析规则更新",
       "questions": 50,
       "expected_affected": 11,
-      "high_flagged": 14,
+      "high_flagged": 11,
       "true_positive": 11,
-      "false_positive": 3,
+      "false_positive": 0,
       "false_negative": 0,
-      "true_negative": 36,
-      "precision": 0.7857,
+      "true_negative": 39,
+      "precision": 1.0,
       "recall": 1.0,
-      "false_positive_rate": 0.0769,
-      "high_flag_rate": 0.28,
-      "false_positive_ids": [
-        "T01",
-        "N03",
-        "A06"
-      ],
+      "false_positive_rate": 0.0,
+      "high_flag_rate": 0.22,
+      "false_positive_ids": [],
       "high_priority_ids": [
-        "T01",
         "T02",
         "E04",
         "M03",
@@ -7299,36 +7287,29 @@
         "X04",
         "X11",
         "X14",
-        "X15",
-        "N03",
-        "A06"
+        "X15"
       ],
       "new_tokens": 75974,
-      "high_new_tokens": 21567,
+      "high_new_tokens": 16777,
       "new_seconds": 220.48,
-      "potential_new_token_saving_pct": 71.61
+      "potential_new_token_saving_pct": 77.92
     },
     {
       "id": "R3",
       "name": "删除模型注册文档 + 新增两项证据",
       "questions": 50,
       "expected_affected": 9,
-      "high_flagged": 12,
+      "high_flagged": 9,
       "true_positive": 9,
-      "false_positive": 3,
+      "false_positive": 0,
       "false_negative": 0,
-      "true_negative": 38,
-      "precision": 0.75,
+      "true_negative": 41,
+      "precision": 1.0,
       "recall": 1.0,
-      "false_positive_rate": 0.0732,
-      "high_flag_rate": 0.24,
-      "false_positive_ids": [
-        "T04",
-        "N04",
-        "A08"
-      ],
+      "false_positive_rate": 0.0,
+      "high_flag_rate": 0.18,
+      "false_positive_ids": [],
       "high_priority_ids": [
-        "T04",
         "M01",
         "M02",
         "M03",
@@ -7337,22 +7318,20 @@
         "X17",
         "X18",
         "N01",
-        "N03",
-        "N04",
-        "A08"
+        "N03"
       ],
       "new_tokens": 84104,
-      "high_new_tokens": 24704,
+      "high_new_tokens": 19509,
       "new_seconds": 273.14,
-      "potential_new_token_saving_pct": 70.63
+      "potential_new_token_saving_pct": 76.8
     }
   ],
   "token_usage": {
     "baseline_50_answers": 76810,
     "all_150_new_answers": 235978,
-    "all_150_high_priority_new_answers": 73128,
+    "all_150_high_priority_new_answers": 56814,
     "all_retained_tokens": 312788,
-    "potential_new_token_saving_pct": 69.01,
+    "potential_new_token_saving_pct": 75.92,
     "note": "按事后核对的高风险集合估算；实验为了得到全部参考，实际仍生成了全部150道新版回答，未发生真实节省。"
   },
   "timing_seconds": {
@@ -7362,17 +7341,18 @@
     "note": "逐次 perf_counter，包含请求、校验与保存；非严格隔离的纯网络耗时。"
   },
   "confidence_intervals_95": {
-    "method": "Wilson intervals on paired rows; recall is a conservative lower bound because 31/31 limits the estimate",
+    "method": "Wilson 95% intervals; rows are paired and repeat questions across three scenarios, so intervals are approximate",
     "precision": [
-      0.5731,
-      0.8325
+      0.8039,
+      0.9832
     ],
-    "recall_lower_wilson_bound": 0.8897
+    "recall": [
+      0.8897,
+      1.0
+    ]
   },
   "false_positive_breakdown": {
-    "retrieval_rank_only": 3,
-    "citation_changed": 2,
-    "new_evidence_on_unanswerable": 7
+    "citation_changed": 2
   },
   "call_accounting": {
     "retained_successful_calls": 200,

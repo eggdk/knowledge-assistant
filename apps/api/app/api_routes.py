@@ -23,7 +23,10 @@ from app.answer_generation import (
     stream_answer,
 )
 from app.config import get_database_path
-from app.answer_impact import CitationInspector, evidence_snapshot, impact_priority
+from app.answer_impact import (
+    CitationInspector, evidence_snapshot, impact_priority, new_document_paths_since,
+    substantive_new_evidence_indices,
+)
 from app.answer_records import count_answer_records, list_answer_records, save_answer, set_feedback
 from app.answer_revalidations import (
     RevalidationConflict, knowledge_revision, latest_review_counts, list_revalidations,
@@ -388,14 +391,20 @@ def inspect_answer_impact(
         if snapshot is None:
             status = "needs_review" if changes else "unknown"
             reasons.append("legacy_snapshot_missing")
+            substantive_new: set[int] = set()
         else:
             topic_changed = topic != snapshot["topic"] or clarify
             changed = (current_evidence != snapshot["matches"]
                        or topic_changed)
+            added_document_paths = new_document_paths_since(database_path, kb_id, record["created_at"])
+            substantive_new = substantive_new_evidence_indices(
+                record["question"], snapshot["matches"], current_evidence,
+                new_document_paths=added_document_paths,
+            )
             if changed:
                 reasons.append("retrieval_changed")
                 if (record["response"]["answer_status"] == "insufficient_evidence"
-                        and any(item not in snapshot["matches"] for item in current_evidence)):
+                        and bool(substantive_new)):
                     reasons.append("new_evidence")
             status = "needs_review" if reasons else "same_evidence"
         revalidations = list_revalidations(database_path, kb_id, record["answer_id"], limit=1, offset=0)
@@ -406,7 +415,8 @@ def inspect_answer_impact(
             latest_revalidation=RevalidationSummary.model_validate(revalidations[0]) if revalidations else None,
             priority=impact_priority(reasons, record["response"]["citations"],
                                      snapshot["matches"] if snapshot else [], current_evidence,
-                                     topic_changed=topic_changed),
+                                     topic_changed=topic_changed,
+                                     substantive_new_indices=substantive_new),
         ))
     if not inspector.ensure_current() or knowledge_revision(database_path, kb_id) != revision:
         raise HTTPException(status_code=409, detail="Knowledge base changed during inspection; retry")

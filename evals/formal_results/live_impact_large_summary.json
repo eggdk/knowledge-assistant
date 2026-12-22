@@ -16,22 +16,18 @@
       "name": "默认值、统计与导出规则更新",
       "questions": 50,
       "expected_affected": 11,
-      "high_flagged": 17,
+      "high_flagged": 13,
       "true_positive": 11,
-      "false_positive": 6,
+      "false_positive": 2,
       "false_negative": 0,
-      "true_negative": 33,
-      "precision": 0.6471,
+      "true_negative": 37,
+      "precision": 0.8462,
       "recall": 1.0,
-      "false_positive_rate": 0.1538,
-      "high_flag_rate": 0.34,
+      "false_positive_rate": 0.0513,
+      "high_flag_rate": 0.26,
       "false_positive_ids": [
         "T04",
-        "T05",
-        "E03",
-        "N01",
-        "N03",
-        "A08"
+        "T05"
       ],
       "high_priority_ids": [
         "T03",
@@ -39,7 +35,6 @@
         "T05",
         "T06",
         "E02",
-        "E03",
         "A02",
         "A03",
         "A04",
@@ -47,37 +42,29 @@
         "X05",
         "X06",
         "X07",
-        "X10",
-        "N01",
-        "N03",
-        "A08"
+        "X10"
       ],
       "new_tokens": 75900,
-      "high_new_tokens": 26857,
+      "high_new_tokens": 20528,
       "new_seconds": 222.45,
-      "potential_new_token_saving_pct": 64.62
+      "potential_new_token_saving_pct": 72.95
     },
     {
       "id": "R2",
       "name": "权限、字段与版本分析规则更新",
       "questions": 50,
       "expected_affected": 11,
-      "high_flagged": 14,
+      "high_flagged": 11,
       "true_positive": 11,
-      "false_positive": 3,
+      "false_positive": 0,
       "false_negative": 0,
-      "true_negative": 36,
-      "precision": 0.7857,
+      "true_negative": 39,
+      "precision": 1.0,
       "recall": 1.0,
-      "false_positive_rate": 0.0769,
-      "high_flag_rate": 0.28,
-      "false_positive_ids": [
-        "T01",
-        "N03",
-        "A06"
-      ],
+      "false_positive_rate": 0.0,
+      "high_flag_rate": 0.22,
+      "false_positive_ids": [],
       "high_priority_ids": [
-        "T01",
         "T02",
         "E04",
         "M03",
@@ -88,36 +75,29 @@
         "X04",
         "X11",
         "X14",
-        "X15",
-        "N03",
-        "A06"
+        "X15"
       ],
       "new_tokens": 75974,
-      "high_new_tokens": 21567,
+      "high_new_tokens": 16777,
       "new_seconds": 220.48,
-      "potential_new_token_saving_pct": 71.61
+      "potential_new_token_saving_pct": 77.92
     },
     {
       "id": "R3",
       "name": "删除模型注册文档 + 新增两项证据",
       "questions": 50,
       "expected_affected": 9,
-      "high_flagged": 12,
+      "high_flagged": 9,
       "true_positive": 9,
-      "false_positive": 3,
+      "false_positive": 0,
       "false_negative": 0,
-      "true_negative": 38,
-      "precision": 0.75,
+      "true_negative": 41,
+      "precision": 1.0,
       "recall": 1.0,
-      "false_positive_rate": 0.0732,
-      "high_flag_rate": 0.24,
-      "false_positive_ids": [
-        "T04",
-        "N04",
-        "A08"
-      ],
+      "false_positive_rate": 0.0,
+      "high_flag_rate": 0.18,
+      "false_positive_ids": [],
       "high_priority_ids": [
-        "T04",
         "M01",
         "M02",
         "M03",
@@ -126,49 +106,48 @@
         "X17",
         "X18",
         "N01",
-        "N03",
-        "N04",
-        "A08"
+        "N03"
       ],
       "new_tokens": 84104,
-      "high_new_tokens": 24704,
+      "high_new_tokens": 19509,
       "new_seconds": 273.14,
-      "potential_new_token_saving_pct": 70.63
+      "potential_new_token_saving_pct": 76.8
     }
   ],
   "overall": {
     "pairs": 150,
     "expected_affected": 31,
     "true_positive": 31,
-    "false_positive": 12,
+    "false_positive": 2,
     "false_negative": 0,
-    "true_negative": 107,
-    "high_flagged": 43,
-    "precision": 0.7209,
+    "true_negative": 117,
+    "high_flagged": 33,
+    "precision": 0.9394,
     "recall": 1.0,
-    "f1": 0.8378,
-    "false_positive_rate": 0.1008,
-    "high_flag_rate": 0.2867
+    "f1": 0.9688,
+    "false_positive_rate": 0.0168,
+    "high_flag_rate": 0.22
   },
   "confidence_intervals_95": {
-    "method": "Wilson intervals on paired rows; recall is a conservative lower bound because 31/31 limits the estimate",
+    "method": "Wilson 95% intervals; rows are paired and repeat questions across three scenarios, so intervals are approximate",
     "precision": [
-      0.5731,
-      0.8325
+      0.8039,
+      0.9832
     ],
-    "recall_lower_wilson_bound": 0.8897
+    "recall": [
+      0.8897,
+      1.0
+    ]
   },
   "false_positive_breakdown": {
-    "retrieval_rank_only": 3,
-    "citation_changed": 2,
-    "new_evidence_on_unanswerable": 7
+    "citation_changed": 2
   },
   "token_usage": {
     "baseline_50_answers": 76810,
     "all_150_new_answers": 235978,
-    "all_150_high_priority_new_answers": 73128,
+    "all_150_high_priority_new_answers": 56814,
     "all_retained_tokens": 312788,
-    "potential_new_token_saving_pct": 69.01,
+    "potential_new_token_saving_pct": 75.92,
     "note": "按事后核对的高风险集合估算；实验为了得到全部参考，实际仍生成了全部150道新版回答，未发生真实节省。"
   },
   "timing_seconds": {
@@ -197,6 +176,12 @@
         "scenario": "R3",
         "note": "删除 model-registry.md 后未正确拒答；错误拼接 experiments.md 中“生成 Trace”的超时说明，并直接带出 S1/S3 引用标记。"
       }
-    ]
+    ],
+    "raw_label_guard": {
+      "matches_retained_outputs": [
+        "X17@R3"
+      ],
+      "note": "新增答案校验会拒绝裸露的 S1/S2 等内部片段编号，并已在提示词中补强拒答约束。上述 X17@R3 是修复前已保存的输出，本轮未重新调用模型；不计为已纠正或正确答案。"
+    }
   }
 }

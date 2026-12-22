@@ -1,7 +1,13 @@
-﻿EXIT_CODE=0
---- STDOUT ---
+node.exe : $ vite build
+所在位置 行:1 字符: 636
++ ... de -ne 0){$out;exit $code}; $out=& $node $pnpm run build 2>&1 | Out-S ...
++                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ vite build:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
 vite v8.3.5 building client environment for production...
 transforming...
+<script src="./embed.js"> in "/index.html" can't be bundled without type="module" attribute
 ✓ 42 modules transformed.
 rendering chunks...
 computing gzip size...
@@ -11,12 +17,7 @@ dist/index.html                         3.02 kB │ gzip:  1.73 kB
 dist/assets/widget-BQVRRjUT.css         4.77 kB │ gzip:  1.55 kB
 dist/assets/files-CnQ2zszD.css         21.27 kB │ gzip:  5.41 kB
 dist/assets/widget-Dp1i601n.js         13.87 kB │ gzip:  5.64 kB
-dist/assets/files-B4Rj8j_9.js         108.60 kB │ gzip: 30.96 kB
+dist/assets/files-CLyaF9BF.js         219.53 kB │ gzip: 43.53 kB
 dist/assets/page-context-BDjPWSJR.js  219.59 kB │ gzip: 68.66 kB
 
-✓ built in 117ms
-
---- STDERR ---
-$ vite build
-<script src="./embed.js"> in "/index.html" can't be bundled without type="module" attribute
-
+✓ built in 130ms

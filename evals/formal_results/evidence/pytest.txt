@@ -1,11 +1,11 @@
-..............................................................s......... [ 61%]
-..............................................                           [100%]
+................................................................s....... [ 60%]
+................................................                         [100%]
 ============================== warnings summary ===============================
 ..\..\.venv\Lib\site-packages\fastapi\testclient.py:1
-  D:\AAA课程文件\knowledge-assistant\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  D:\AAA�γ��ļ�\knowledge-assistant\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
 SKIPPED [1] tests\test_directory_scan.py:33: Symlinks are unavailable on this Windows account
-117 passed, 1 skipped, 1 warning in 10.05s
+119 passed, 1 skipped, 1 warning in 9.91s

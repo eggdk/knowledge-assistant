@@ -37,6 +37,8 @@ export function ExperimentDialog({ onClose }: { onClose: () => void }) {
         <p>在四篇 Agent Insight 公开文档上设计 50 道题（42 道有答案、8 道无答案），得到 {live.pair_count} 组新旧配对；
           使用 {live.model} 完成 {live.successful_model_calls} 次有效调用，共 {number(tokens.all_retained_tokens)} Token。
           另有 {live.call_accounting.discarded_successful_calls} 次修订重跑未计入，节省为按实测新版用量推算。</p>
+        <p><strong>口径：</strong>这是看到初版错误后只改本地规则、在同一批 150 组上重分类的结果，不是独立留出验证。
+          初版高风险 43 个（TP 31 / FP 12），查准率 72.09%；降噪后高风险 33 个、误报 2 个，剩余误报来自引用段落被修订但旧答案仍对。</p>
         <table className="fm-table">
           <thead><tr>{['修订场景', '预期受影响', '高风险候选', '命中 TP', '误报 FP', '查准率', '查全率'].map(label =>
             <th scope="col" key={label}>{label}</th>)}</tr></thead>
@@ -56,7 +58,8 @@ export function ExperimentDialog({ onClose }: { onClose: () => void }) {
           若只生成高风险候选，按实测新版用量可少 {number(tokens.all_150_new_answers - tokens.all_150_high_priority_new_answers)} Token（{percent(1 - tokens.all_150_high_priority_new_answers / tokens.all_150_new_answers)}）；
           实验实际仍生成全部 150 道新版，这是推算，不是实际账单下降。</p>
         <p>质量边界：31 道受影响题的新版回答中 30 道正确；X17@R3 在删除 model-registry 文档后错误拼接无关超时内容。
-          基线 42/42 道有答案题正确、8/8 道无答案题拒答。扩展验证为单模型、单轮、模拟修订，结果仍受作者标签限制。</p>
+          新增格式校验会拒绝 X17 那种裸露 S1/S3 编号的输出，提示词也补了直接证据约束；但本轮未重新调用模型，所以仍记为 30/31，不改写成已纠正。
+          基线 42/42 道有答案题正确、8/8 道无答案题拒答。扩展验证为单模型、单轮、模拟修订、同集降噪，结果仍受作者标签限制。</p>
         <p>旧 8 题 qwen3.7-plus pilot 的原始数据保留在 live_impact_results_qwen_pilot.json，不与扩展验证混算。
           下方不再逐条展开 150 行；逐题新旧回答、引用、Token 与耗时保存在 evals/agent_insight/live_impact_results.json，完整表格见正式测试与实验结果工作簿。</p>
       </div>

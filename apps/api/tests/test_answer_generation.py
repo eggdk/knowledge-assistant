@@ -92,6 +92,18 @@ def test_inline_citation_must_be_in_the_returned_citation_list(monkeypatch) -> N
         generate_answer("Trace 在哪里看？", [_hit()])
 
 
+def test_raw_internal_passage_labels_are_rejected(monkeypatch) -> None:
+    monkeypatch.setenv("DASHSCOPE_API_KEY", "test-only-key")
+    monkeypatch.setattr(
+        "app.answer_generation.httpx.post",
+        lambda *args, **kwargs: _provider_response(
+            '{"status":"generated","answer":"S1 指出可以在 Trace 页面查看。","citation_ids":["S1"]}'
+        ),
+    )
+    with pytest.raises(ModelAnswerError, match="internal passage label"):
+        generate_answer("Trace 在哪里看？", [_hit()])
+
+
 def test_no_hits_never_calls_provider(monkeypatch) -> None:
     monkeypatch.delenv("DASHSCOPE_API_KEY", raising=False)
     monkeypatch.setattr(

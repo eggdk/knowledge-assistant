@@ -2,9 +2,10 @@
 
 from collections import defaultdict
 from pathlib import Path
+import sqlite3
 
 from app.knowledge_store import get_document_version, list_active_chunks, list_document_records
-from app.retrieval import SearchHit
+from app.retrieval import SearchHit, tokenize
 
 
 def evidence_snapshot(hits: list[SearchHit]) -> list[dict]:
@@ -16,8 +17,56 @@ def evidence_snapshot(hits: list[SearchHit]) -> list[dict]:
     ]
 
 
+def new_document_paths_since(database_path: Path, kb_id: str, created_at: str) -> set[str]:
+    """Return source paths first added after the historical answer was saved."""
+    with sqlite3.connect(database_path) as connection:
+        rows = connection.execute(
+            "SELECT source_path FROM documents WHERE kb_id = ? AND created_at > ?",
+            (kb_id, created_at),
+        ).fetchall()
+    return {row[0] for row in rows}
+
+
+def substantive_new_evidence_indices(
+    question: str, previous: list[dict], current: list[dict], *,
+    new_document_paths: set[str] | None = None,
+) -> set[int]:
+    """Find *new* evidence that actually carries question-specific wording.
+
+    A top-5 list changes for two very different reasons: a genuinely new or
+    revised passage arrives, or a purely lexical re-ranking promotes text that
+    already existed at answer time. A candidate from a document added after the
+    answer is substantive. Otherwise, with no verifier model available, require
+    at least two content-bearing question terms (Chinese bigrams / Latin words)
+    that were absent from the entire previous snapshot and occur together in
+    one newly visible candidate. Ranking drift of old, unrelated text then
+    remains "retrieval_changed" (常规复核) rather than becoming a red alert.
+    """
+    if not current:
+        return set()
+    if not previous:
+        # There was no candidate at answer time, so the first retrieved passage
+        # is necessarily new evidence (the legacy insufficient-answer path).
+        return set(range(len(current)))
+    previous_terms = set(tokenize("\n".join(item.get("content", "") for item in previous)))
+    question_terms = {term for term in tokenize(question) if len(term) >= 2} - previous_terms
+    if not question_terms:
+        return set()
+    hits = set()
+    for index, candidate in enumerate(current):
+        if candidate in previous:
+            continue
+        if new_document_paths and candidate.get("relative_path") in new_document_paths:
+            hits.add(index)
+            continue
+        overlap = question_terms & set(tokenize(candidate.get("content", "")))
+        if len(overlap) >= 2:
+            hits.add(index)
+    return hits
+
+
 def impact_priority(reasons: list[str], citations: list[dict], previous: list[dict], current: list[dict],
-                    *, topic_changed: bool = False) -> str:
+                    *, topic_changed: bool = False, substantive_new_indices: set[int] | None = None) -> str:
     """Rank review urgency while preserving all detected risks for manual review."""
     if not reasons:
         return "none"
@@ -28,6 +77,8 @@ def impact_priority(reasons: list[str], citations: list[dict], previous: list[di
     cited_sections = {citation["heading"].strip().casefold() for citation in citations if citation["heading"].strip()}
     for index, candidate in enumerate(current):
         if candidate in previous:
+            continue
+        if substantive_new_indices is not None and index not in substantive_new_indices:
             continue
         # Changes to the first-ranked passage or an explicitly cited section
         # warrant earlier review. Changes to lower-ranked unrelated sections

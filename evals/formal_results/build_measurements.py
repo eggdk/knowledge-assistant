@@ -131,10 +131,11 @@ def build_live() -> dict:
 
 def main() -> None:
     pytest_text = (EVIDENCE / "pytest.txt").read_text(encoding="utf-8")
-    m = re.search(r"(\d+) passed, (\d+) skipped", pytest_text)
+    m = re.search(r"(\d+) passed, (\d+) skipped.*? in ([\d.]+)s", pytest_text)
     if not m:
         raise ValueError("Cannot parse pytest result")
-    passed, skipped = map(int, m.groups())
+    passed, skipped = map(int, m.groups()[:2])
+    backend_seconds = float(m.group(3))
     frontend = {
         "typecheck": "tsc --noEmit" in (EVIDENCE / "frontend-typecheck.txt").read_text(encoding="utf-8"),
         "build": "built in" in (EVIDENCE / "frontend-build.txt").read_text(encoding="utf-8"),
@@ -159,7 +160,7 @@ def main() -> None:
             "host": "Agent Insight bfdd201（已应用项目接入补丁）",
         },
         "tests": {
-            "backend": {"passed": passed, "skipped": skipped, "failed": 0, "seconds": 10.05},
+            "backend": {"passed": passed, "skipped": skipped, "failed": 0, "seconds": backend_seconds},
             "skip_reason": "Windows 账户不支持符号链接（tests/test_directory_scan.py:33）",
             "frontend": frontend,
         },

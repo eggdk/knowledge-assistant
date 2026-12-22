@@ -123,14 +123,15 @@ c.fill = fill(BLUE)
 c.alignment = Alignment(vertical="center", indent=1)
 ws.row_dimensions[9].height = 25
 
+live_agg = DATA["live_impact"]["aggregate"]
 results = [
     ("课程功能验收", "8 / 8", "在已覆盖场景与验收样本范围内通过", TEAL),
-    ("后端 pytest", "117 通过 · 1 跳过 · 0 失败", "约 10.05 秒；跳过项：Windows 账户不支持符号链接，未计为通过", BLUE),
+    ("后端 pytest", "119 通过 · 1 跳过 · 0 失败", "约 9.91 秒；跳过项：Windows 账户不支持符号链接，未计为通过", BLUE),
     ("前端检查", "类型检查 + 构建 + 4 组脚本 全通过", "Vite 对独立 embed.js 的提示为预期加载方式", TEAL),
     ("检索 Top-5（固定开发集 18 道有答案题）", "17 / 18 = 94.4%", "独立验收集 5/5；无答案题均非零候选，需模型拒答", BLUE),
     ("40 题离线：引用+检索快照保守清单", "Recall 100% · Precision 75.76%", "选中 33、命中 25、误报 8、漏检 0；预计少调用 7 次", TEAL),
     ("40 题离线：仅高优先级", "Recall 100% · Precision 100%", "开发集内结果，规则看过该数据，需独立验证；预计少调用 15 次（37.5%）", AMBER),
-    ("150 组真实模型对照", "零漏检 31/31 · 高优先级查准率 72.1%", "50 题 × 3 场景；200 次有效调用；预计新版 Token 省 69.01%，实际全量生成", AMBER),
+    ("150 组真实模型对照", f'零漏检 {live_agg["high_true_positive"]}/31 · 高优先级查准率 {live_agg["high_precision"] * 100:.1f}%', f'50 题 × 3 场景；200 次有效调用；仅高风险新版预计省 {live_agg["estimated_new_token_reduction_if_only_high"] * 100:.2f}%，实际全量生成', AMBER),
 ]
 for i, (label, value, note, accent) in enumerate(results, start=10):
     data_cell(ws.cell(i, 1, label), fill_color=PALE, bold=True, color=NAVY, size=10)
@@ -147,7 +148,7 @@ c.fill = fill(PALE_BLUE)
 c.alignment = Alignment(vertical="center", indent=1)
 ws.row_dimensions[19].height = 25
 nav = [
-    ("02 自动化测试", "117/1/0 后端结果、前端六项与未覆盖边界"),
+    ("02 自动化测试", "119/1/0 后端结果、前端六项与未覆盖边界"),
     ("03 功能验收", "课程八项功能的验收结论与关键依据"),
     ("04 检索评测", "四组固定题的 Top-1、Top-5 与负例候选情况"),
     ("05 离线影响实验", "四方法对照、八场景误差来源与开发集说明"),
@@ -171,7 +172,7 @@ ws.freeze_panes = "A5"
 title(ws, "自动化回归与前端检查", 5, "重跑日期 2026-12-22；后端与前端均在本地原始环境中执行")
 header_row(ws, 4, ["类别", "检查项", "命令 / 范围", "结果", "备注"])
 rows = [
-    ("后端", "pytest 完整回归", "python -X utf8 -m pytest -q -rs -p no:cacheprovider", "117 passed, 1 skipped, 0 failed (10.05s)",
+    ("后端", "pytest 完整回归", "python -X utf8 -m pytest -q -rs -p no:cacheprovider", "119 passed, 1 skipped, 0 failed (9.91s)",
      "跳过：test_directory_scan.py:33，Windows 账户不支持符号链接；Starlette/httpx 弃用警告不影响结果"),
     ("前端", "TypeScript 类型检查", "pnpm typecheck  (tsc --noEmit)", "通过，退出码 0", "无类型错误"),
     ("前端", "Vite 生产构建", "pnpm build", "通过，42 个模块，约 517ms", "独立 embed.js 非 module 提示符合预期；dist 含管理/演示/插件页"),
@@ -182,7 +183,7 @@ rows = [
 ]
 for ri, row in enumerate(rows, start=5):
     for ci, val in enumerate(row, start=1):
-        data_cell(ws.cell(ri, ci, val), fill_color=WHITE if ri % 2 else PALE, bold=(ci in (1, 4)), color=(TEAL if ci == 4 and val.startswith(("通过", "117")) else INK))
+        data_cell(ws.cell(ri, ci, val), fill_color=WHITE if ri % 2 else PALE, bold=(ci in (1, 4)), color=(TEAL if ci == 4 and val.startswith(("通过", "119")) else INK))
     ws.row_dimensions[ri].height = 35 if ri in (5, 9, 10) else 29
 widths(ws, {"A": 11, "B": 21, "C": 52, "D": 28, "E": 68})
 ws.cell(14, 1, "未计为通过").font = Font(name=FONT_CN, size=10, bold=True, color=ROSE)
@@ -362,7 +363,7 @@ summary = [
     ("实际受影响题 / 高优先级候选", f'{agg["expected_affected"]}  /  {agg["high_priority"]}'),
     ("高优先级 TP / FP / FN", f'{agg["high_true_positive"]}  /  {agg["high_false_positive"]}  /  {agg["high_false_negative"]}'),
     ("高优先级 Precision / Recall", f'{agg["high_precision"] * 100:.1f}%  /  {agg["high_recall"] * 100:.1f}%'),
-    ("新版全量 Token（150 题）/ 仅高风险 Token（43 题）", f'{agg["new_tokens_total"]}  /  {agg["high_new_tokens_total"]}'),
+    ("新版全量 Token（150 题）/ 仅高风险 Token（33 题）", f'{agg["new_tokens_total"]}  /  {agg["high_new_tokens_total"]}'),
     ("预计少用 Token（占比）", f'{agg["estimated_new_token_saving"]}（{agg["estimated_new_token_reduction_if_only_high"] * 100:.2f}%）'),
     ("新版逐次耗时合计", f'{agg["new_seconds_sum"]:.2f} 秒'),
     ("新版回答质量（31 道受影响题）", "30/31 正确；R3 的 X17 在删除模型注册文档后错误拼入无关超时内容"),
@@ -377,7 +378,7 @@ for i, (label, value) in enumerate(summary, start=summary_start + 1):
     ws.merge_cells(start_row=i, start_column=4, end_row=i, end_column=9)
     ws.row_dimensions[i].height = 25
 note_row = summary_start + len(summary) + 2
-ws.cell(note_row, 1, "口径：200 次为保留结果的有效调用，另有 150 次因修订测试脚本/场景文字而弃用的成功调用，不计入任何指标。69.01% 是按实测量推算的潜在节省，不是本轮实际账单下降；实验实际仍生成全部 150 次新版。模型为 agentplan/deepseek-v4-flash（用户提供网关）。31/31 召回是样本内结果；12 个高优先级误报已逐题列出。")
+ws.cell(note_row, 1, "口径：200 次为保留结果的有效调用，另有 150 次因修订测试脚本/场景文字而弃用的成功调用，不计入任何指标。75.92% 是按实测量推算的潜在节省，不是本轮实际账单下降；实验实际仍生成全部 150 次新版。模型为 agentplan/deepseek-v4-flash（用户提供网关）。31/31 召回是样本内结果；仅余 2 个高优先级误报（引用段落被修订但旧答案仍对）。改进规则是看到本轮错误后在同一数据上重分类，不是独立留出验证；原 72.09% 结果保存在提交 f5fdf99。")
 ws.merge_cells(start_row=note_row, start_column=1, end_row=note_row, end_column=16)
 c = ws.cell(note_row, 1)
 c.fill = fill(PALE_AMBER); c.font = Font(name=FONT_CN, size=10, bold=True, color="9A5D0F")
@@ -398,14 +399,14 @@ title(ws, "来源、公式与不可外推的边界", 4, "所有数字都能回�
 header_row(ws, 4, ["主题", "内容", "来源 / 文件", "备注"])
 sources = [
     ("版本与环境", "main@2182868；Windows 11；Python 3.12.16；Node 24.22.3；FastAPI 0.156.8；扩展验证 agentplan/deepseek-v4-flash；前期 pilot qwen3.7-plus", "docs/正式测试报告.md 第 3 节", "分析时本地 main 领先 origin/main 2 个提交"),
-    ("后端测试", "117 passed, 1 skipped, 0 failed，约 10.05 秒", "evals/formal_results/evidence/pytest.txt", "跳过：symlink，Windows 账户限制；Starlette/httpx 弃用警告"),
+    ("后端测试", "119 passed, 1 skipped, 0 failed，约 9.91 秒", "evals/formal_results/evidence/pytest.txt", "跳过：symlink，Windows 账户限制；Starlette/httpx 弃用警告"),
     ("前端检查", "tsc --noEmit、Vite build、4 组脚本全部通过", "evals/formal_results/evidence/frontend-*.txt、check-*.txt", "embed.js 独立脚本提示为预期"),
     ("检索评测", "开发集 18 正 / 5 负：Top-1 13、Top-5 17；验收 5 正 / 3 负：Top-1/Top-5 5/5", "evals/formal_results/evidence/retrieval-*.txt", "无答案题零候选均为 0；需模型判断拒答"),
     ("40 题离线", "40 题，预期受影响 25；全量 40、文件版本 25、快照保守 33、高优先 25", "evals/formal_results/evidence/offline-impact-rerun.json", "规则看过开发集；高优先双百不代表泛化"),
     ("指标公式", "Precision = TP/(TP+FP)；Recall = TP/(TP+FN)；预计少调用 = 1 − 选中/40", "docs/课程报告.md 第 6.3 节", "TP 真阳、FP 误报、FN 漏检"),
-    ("真实模型（扩展）", "50 题 × 3 个独立修订场景 = 150 组；200 次有效调用；31/31 受影响题列为高风险，43 个高风险候选、12 误报（查准率 72.1%）", "evals/agent_insight/live_impact_results.json", "agentplan/deepseek-v4-flash；模拟变更；另有 150 次修订重跑被弃用"),
+    ("真实模型（扩展·规则改进后）", "50 题 × 3 个独立修订场景 = 150 组；200 次有效调用；31/31 受影响题列为高风险，33 个高风险候选、2 误报（查准率 93.9%）", "evals/agent_insight/live_impact_results.json", "同集错误分析后仅重跑本地检测，无新增模型调用；非独立留出验证"),
     ("真实模型（前期 pilot）", "8 题、16 次调用、22,350 Token、33.72 秒；4/4 高风险命中", "evals/agent_insight/live_impact_results_qwen_pilot.json", "qwen3.7-plus；已不作为扩展验证主结论"),
-    ("Token 节省口径（扩展）", "仅高风险新版 73,128 / 全量新版 235,978 → 预计少 69.01%（162,850 Token）", "evals/formal_results/live_impact_large_summary.json", "实验实际生成全部 150 次新版；这是推算，不是实际节省"),
+    ("Token 节省口径（扩展）", "仅高风险新版 56,814 / 全量新版 235,978 → 预计少 75.92%（179,164 Token）", "evals/formal_results/live_impact_large_summary.json", "实验实际生成全部 150 次新版；这是推算，不是实际节省"),
     ("证据审计流", "3 条历史记录（2 高 1 未变），批量生成 2 条，471 Token，审核通过 2 条，复用 2 条无新增调用", "docs/最终功能验收记录.md；storage/final-acceptance/live-reviewed.json", "真实前后端闭环；原始运行库在本机忽略目录"),
     ("已知边界", "无向量语义；扫描 PDF OCR、旧 DOC/XLS 未实现；手动同步；无多租户鉴权；另一台电脑完全复现待做", "docs/课程报告.md 第 8 节；docs/正式测试报告.md 第 8 节", "不能把样本内通过说成任意场景保证"),
     ("聚合与制图", "build_measurements.py → make_figures.py → build_docx.py / build_ppt.py / build_workbook.py", "evals/formal_results/", "仅在重新跑真实模型时会产生费用；建议写新输出文件"),

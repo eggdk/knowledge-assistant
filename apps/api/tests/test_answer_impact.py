@@ -4,11 +4,31 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.answer_generation import GeneratedAnswer
+from app.answer_impact import impact_priority, substantive_new_evidence_indices
 from app.answer_records import save_answer
 from app.answer_revalidations import knowledge_revision, load_impact_summary
 from app.config import get_database_path
 from app.knowledge_store import import_document
 from app.main import app
+
+
+def test_rank_drift_of_existing_material_is_not_high_but_new_document_is():
+    question = "导出的 Trace Bundle 会自动设置什么加密密码？"
+    previous = [{"relative_path": "view-traces.md", "heading": "导出", "content": "导出设置说明。"}]
+    current = [
+        {"relative_path": "view-traces.md", "heading": "导出", "content": "导出时按筛选范围导出，不涉及加密设置。"},
+        {"relative_path": "view-traces.md", "heading": "导出", "content": "导出设置说明。"},
+    ]
+    assert substantive_new_evidence_indices(question, previous, current) == set()
+    old_style_high = impact_priority(["retrieval_changed"], [], previous, current)
+    assert old_style_high == "high"  # the former rank-only promotion
+    assert impact_priority(["retrieval_changed"], [], previous, current,
+                           substantive_new_indices=set()) == "medium"
+    # A document introduced after the saved answer is substantive even when it
+    # reuses the old wording, so genuine new conflicts still get urgent review.
+    assert substantive_new_evidence_indices(
+        question, previous, current, new_document_paths={"view-traces.md"},
+    ) == {0}
 
 
 @pytest.fixture
