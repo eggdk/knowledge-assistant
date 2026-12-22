@@ -302,8 +302,8 @@ add_text(s, 9.55, 2.30, 3.0, 0.22, "只在生成 / 重核验时调用", 9.8, MUT
 card(s, 9.55, 3.06, 3.0, 2.74, rgb("F3F7FF"), BLUE_BORDER, 0.08, 0.9)
 add_text(s, 9.55, 3.30, 3.0, 0.3, "SQLite 本地存储", 14.0, INK, True, align=PP_ALIGN.CENTER)
 add_text(s, 9.78, 3.92, 2.55, 1.48, "原件 · 版本 · 文本块\n回答 · 快照\n核验 · 审核记录", 12.0, MUTED, align=PP_ALIGN.CENTER, line_spacing=1.42)
-right_arrow(s, 9.18, 2.12, 0.28, 0.25, rgb("AAB8CD"))
-right_arrow(s, 9.18, 4.24, 0.28, 0.25, rgb("AAB8CD"))
+right_arrow(s, 9.22, 2.145, 0.28, 0.25, rgb("AAB8CD"))
+right_arrow(s, 9.22, 4.305, 0.28, 0.25, rgb("AAB8CD"))
 add_text(s, M, 6.14, 11.8, 0.3, "模型可以替换；资料、引用和审核都留在本地。", 12.0, MUTED, align=PP_ALIGN.CENTER)
 notes(s, "架构上，三种入口共用一套 FastAPI 后端：管理员和 CLI、网页插件、真实 Agent Insight 宿主。后端做三件事：文档与版本、检索与回答、质量核验。底层 SQLite 保存原件、版本、回答、快照和审核。千问只在生成和重核验时调用，密钥只在后端，所以没配模型时，管理、检索、历史检测仍然可用。")
 
@@ -312,22 +312,22 @@ notes(s, "架构上，三种入口共用一套 FastAPI 后端：管理员和 CLI
 # =====================================================================
 s = new_slide()
 header(s, "04  /  知识入库", "文档更新，不是覆盖", 5)
-# old card
+# A symmetrical two-card composition spans the same content width as the title.
 card(s, M, 1.60, 4.62, 3.46, rgb("F8FAFC"), rgb("E1E7F0"), 0.055, 0.9)
 add_text(s, M + 0.32, 1.89, 3.7, 0.27, "旧版 v1", 11.5, MUTED, True, spacing=0.6)
 add_text(s, M + 0.27, 2.42, 3.8, 0.97, "20 条", 50, INK, True, line_spacing=1.0)
 add_text(s, M + 0.32, 4.30, 3.7, 0.28, "旧原文仍可查阅", 12.7, MUTED)
-# arrow and caption
-right_arrow(s, 5.67, 3.05, 0.85, 0.45, BLUE)
-add_text(s, 5.26, 2.50, 1.66, 0.28, "同名文件再上传", 10.8, BLUE_D, True, align=PP_ALIGN.CENTER)
+# arrow and caption: centred exactly in the gap between the cards
+right_arrow(s, 6.2415, 3.05, 0.85, 0.45, BLUE)
+add_text(s, 5.8365, 2.50, 1.66, 0.28, "同名文件再上传", 10.8, BLUE_D, True, align=PP_ALIGN.CENTER)
 # new card
-card(s, 6.72, 1.60, 4.62, 3.46, rgb("EEF4FF"), BLUE_BORDER, 0.055, 1.0)
-add_text(s, 7.05, 1.89, 3.7, 0.27, "当前 v2", 11.5, BLUE_D, True, spacing=0.6)
-add_text(s, 6.98, 2.42, 3.8, 0.97, "50 条", 50, BLUE_D, True, line_spacing=1.0)
-add_text(s, 7.05, 4.30, 3.7, 0.28, "新引用指向新版", 12.7, BLUE_D)
+card(s, 7.953, 1.60, 4.62, 3.46, rgb("EEF4FF"), BLUE_BORDER, 0.055, 1.0)
+add_text(s, 8.283, 1.89, 3.7, 0.27, "当前 v2", 11.5, BLUE_D, True, spacing=0.6)
+add_text(s, 8.213, 2.42, 3.8, 0.97, "50 条", 50, BLUE_D, True, line_spacing=1.0)
+add_text(s, 8.283, 4.30, 3.7, 0.28, "新引用指向新版", 12.7, BLUE_D)
 # format pills and bottom rule
 for i, label in enumerate(["MD", "TXT", "DOCX", "XLSX", "PDF"]):
-    x = 2.66 + i * 1.42
+    x = 3.251 + i * 1.42
     card(s, x, 5.57, 1.15, 0.46, WHITE, rgb("D7E0ED"), 0.5, 0.8)
     add_text(s, x, 5.575, 1.15, 0.44, label, 10.2, MUTED, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 add_text(s, M, 6.34, 11.82, 0.3, "自动判重  ·  内容变化才升版本  ·  旧版本一直保留", 12.8, MUTED, align=PP_ALIGN.CENTER)
@@ -352,9 +352,9 @@ for i, (num, text) in enumerate(steps):
 card(s, M, 5.15, 6.67, 0.83, NAVY, NAVY, 0.12, 0.8)
 add_text(s, M + 0.15, 5.17, 6.37, 0.79, "没有依据，就回答「资料不足」", 17.4, WHITE, True,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-image(s, SHOT / "local-chat-feedback.jpg", 8.15, 1.46, 3.92, None,
+image(s, SHOT / "local-chat-feedback.jpg", 8.653, 1.46, 3.92, None,
       alt="问答界面实拍：资料不足提示、有用/无用评价与添加备注")
-add_text(s, 8.16, 6.04, 3.95, 0.25, "实拍：资料不足与反馈入口", 9.5, MUTED, align=PP_ALIGN.CENTER)
+add_text(s, 8.653, 6.04, 3.92, 0.25, "实拍：资料不足与反馈入口", 9.5, MUTED, align=PP_ALIGN.CENTER)
 notes(s, "回答是怎么来的？第一步，从知识库找最相关的 Top-5 原文。第二步，把这几段原文交给 qwen3.7-plus，要求只依据它们作答。第三步，回答里的引用编号必须来自这次检索，校验通过才流式返回。找不到依据或者资料不够，就明确回答资料不足，而不是编。")
 
 # =====================================================================
@@ -386,15 +386,15 @@ header(s, "07  /  创新", "旧回答，也会过时", 8)
 labels = ["留快照", "查变化", "排风险", "重核验", "人审核"]
 centers = [1.92 + i * 2.36 for i in range(5)]
 for i, (cx, label) in enumerate(zip(centers, labels)):
-    circle = shape(s, MSO_SHAPE.OVAL, cx - 0.36, 1.92, 0.72, 0.72, NAVY if i == 4 else BLUE, None)
-    add_text(s, cx - 0.36, 1.92, 0.72, 0.72, str(i + 1), 16, WHITE, True,
+    circle = shape(s, MSO_SHAPE.OVAL, cx - 0.36, 2.40, 0.72, 0.72, NAVY if i == 4 else BLUE, None)
+    add_text(s, cx - 0.36, 2.40, 0.72, 0.72, str(i + 1), 16, WHITE, True,
              align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, latin=LAT)
-    add_text(s, cx - 1.0, 2.85, 2.0, 0.4, label, 20.5, INK, True, align=PP_ALIGN.CENTER)
+    add_text(s, cx - 1.0, 3.33, 2.0, 0.4, label, 20.5, INK, True, align=PP_ALIGN.CENTER)
     if i < 4:
-        right_arrow(s, cx + 1.10, 2.15, 0.38, 0.26, rgb("AAB8CD"))
-card(s, M, 3.63, 11.83, 1.65, rgb("F5F8FE"), BLUE_BORDER, 0.055, 0.8)
-add_text(s, M + 0.26, 3.89, 11.32, 0.34, "贡献：把提问、引用证据、文档版本，连成可复核的闭环。", 17.3, BLUE_D, True)
-add_text(s, M + 0.26, 4.43, 11.32, 0.5,
+        right_arrow(s, cx + 0.99, 2.63, 0.38, 0.26, rgb("AAB8CD"))
+card(s, M, 4.11, 11.83, 1.65, rgb("F5F8FE"), BLUE_BORDER, 0.055, 0.8)
+add_text(s, M + 0.26, 4.37, 11.32, 0.34, "贡献：把提问、引用证据、文档版本，连成可复核的闭环。", 17.3, BLUE_D, True)
+add_text(s, M + 0.26, 4.91, 11.32, 0.5,
          "本地检测不调用模型；点击「重新核验」后才生成，最后由人决定是否采纳。", 13.4, MUTED)
 notes(s, "这是我们最有特色的创新：旧回答也会过时。每次回答留下问题和检索快照。文档更新后，先本地比较旧引用、当前正文和重新检索的候选，得到有原因、有风险等级的清单。这一步不调用模型。管理员选中后才点击重新核验，生成候选，再由人审核。我们把提问、证据、文档版本连成了一个可复核的闭环。")
 
@@ -479,7 +479,7 @@ for i, (old, new) in enumerate(pairs):
     y = 1.72 + i * 0.91
     card(s, M, y, 4.10, 0.62, rgb("F3F5F8"), rgb("E4E8EF"), 0.14, 0.8)
     add_text(s, M, y + 0.015, 4.10, 0.58, old, 15.6, MUTED, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    right_arrow(s, 5.0, y + 0.2, 0.48, 0.24, BLUE)
+    right_arrow(s, 5.08, y + 0.2, 0.48, 0.24, BLUE)
     add_text(s, 5.78, y + 0.06, 6.8, 0.48, new, 22.3, INK, True, line_spacing=1.0)
     if i < 2:
         line(s, M, y + 0.80, SW - M, y + 0.80, LINE, 0.7)
