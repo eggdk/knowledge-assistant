@@ -1,20 +1,22 @@
-"""Build the tightened 12-minute defense deck (15 slides, minimal visual system).
+"""Rebuild the defense deck on the user-provided Blue/Pink Geometric template.
 
-Design constraints from the course rubric:
-- consistent, uncluttered slides; screenshots and diagrams carry the visual weight;
-- no slide is a wall of bullet points (at most a handful of short lines);
-- target 11:30–12:00 delivery, prepared in the rehearsal notes;
-- no use of speaker notes or paper as on-stage prompts (notes are for rehearsal only).
+The template is the visual source of truth:
+- keep its cover and closing slides, including their geometric artwork;
+- keep its light phone-illustration slide as the problem page;
+- rebuild the 12 interior pages with the template's exact navy / lavender / blue
+  / coral palette, geometric vocabulary, and embedded Libre Franklin fonts.
+The content stays the approved 15-slide, 11:40 story.
 """
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import nsdecls, qn
@@ -25,47 +27,40 @@ DOCS = ROOT / "docs"
 FIG = DOCS / "report-assets" / "figures"
 SHOT = DOCS / "report-assets" / "screenshots"
 MANUAL = DOCS / "report-assets" / "manual"
+TEMPLATE = Path(r"D:\PPT模板\Blue and Pink Geometric Technology Keynote Presentation.pptx")
 OUT = DOCS / "答辩演示.pptx"
 
-SW, SH = 13.333, 7.5
-M = 0.76
+SW, SH = 20.0, 11.25
+M = 1.12
 TOTAL = 15
 
-CN = "Microsoft YaHei"
-LAT = "Segoe UI"
-MONO = "Consolas"
-SYM = "Segoe UI Symbol"
+# exact palette sampled from the supplied template
+NAVY = rgb_color = RGBColor.from_string("002364")
+LIGHT = RGBColor.from_string("ECEDF8")
+WHITE = RGBColor.from_string("FFFFFF")
+BLUE = RGBColor.from_string("2165C6")
+BLUE_BRIGHT = RGBColor.from_string("2D77E3")
+BLUE_DEEP = RGBColor.from_string("164C9B")
+SKY = RGBColor.from_string("8FBAFF")
+CORAL = RGBColor.from_string("EB7E76")
+CORAL_DEEP = RGBColor.from_string("D9606D")
+MUTED_LIGHT = RGBColor.from_string("536197")
+MUTED_DARK = RGBColor.from_string("A9BBDF")
+DOT_DARK = RGBColor.from_string("FFFFFF")
+DOT_LIGHT = RGBColor.from_string("002364")
+
+CN_TITLE = "Microsoft YaHei Light"
+CN_BODY = "Microsoft YaHei"
+LATIN = "Libre Franklin Light"
+LATIN_MED = "Libre Franklin Medium"
 
 
 def rgb(value: str) -> RGBColor:
     return RGBColor.from_string(value)
 
 
-# restrained palette: ink, one blue, one teal support, warm gray
-BG = rgb("FCFDFE")
-NAVY = rgb("0B1220")
-INK = rgb("172033")
-MUTED = rgb("667085")
-FAINT = rgb("98A2B3")
-LINE = rgb("E4E7EC")
-BLUE = rgb("155EEF")
-BLUE_D = rgb("1245B5")
-BLUE_SOFT = rgb("EFF4FF")
-BLUE_BORDER = rgb("C7D7FE")
-TEAL = rgb("0F9D8A")
-TEAL_SOFT = rgb("E7F8F5")
-AMBER = rgb("B54708")
-AMBER_SOFT = rgb("FFF5E8")
-WHITE = rgb("FFFFFF")
-DARK_BLUE = rgb("162D52")
-
-prs = Presentation()
-prs.slide_width = Inches(SW)
-prs.slide_height = Inches(SH)
-BLANK = prs.slide_layouts[6]
-
-
-def style_run(run, size=14, color=INK, bold=False, italic=False, font=CN, latin=LAT, spacing=None):
+def style_run(run, size=24, color=LIGHT, bold=False, italic=False, font=CN_BODY,
+              latin=LATIN, spacing=None):
     run.font.size = Pt(size)
     run.font.bold = bold
     run.font.italic = italic
@@ -86,14 +81,14 @@ def style_run(run, size=14, color=INK, bold=False, italic=False, font=CN, latin=
         rpr.set("spc", str(int(spacing * 100)))
 
 
-def add_text(slide, x, y, w, h, text, size=16, color=INK, bold=False, italic=False,
-             font=CN, latin=LAT, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
+def add_text(slide, x, y, w, h, text, size=24, color=NAVY, bold=False, italic=False,
+             font=CN_BODY, latin=LATIN, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP,
              line_spacing=1.1, space_after=0, margin=0.0, spacing=None):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = Inches(margin)
-    tf.margin_top = tf.margin_bottom = Inches(0)
+    tf.margin_top = tf.margin_bottom = Inches(margin)
     tf.vertical_anchor = anchor
     for i, line in enumerate(text.split("\n")):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
@@ -103,29 +98,30 @@ def add_text(slide, x, y, w, h, text, size=16, color=INK, bold=False, italic=Fal
         p.space_after = Pt(space_after)
         r = p.add_run()
         r.text = line
-        style_run(r, size=size, color=color, bold=bold, italic=italic, font=font, latin=latin, spacing=spacing)
+        style_run(r, size=size, color=color, bold=bold, italic=italic, font=font,
+                  latin=latin, spacing=spacing)
     return box
 
 
-def add_rich(slide, x, y, w, h, runs, size=25, color=INK, bold=True, align=PP_ALIGN.LEFT,
-             anchor=MSO_ANCHOR.TOP, line_spacing=1.08):
-    """One line made from differently coloured runs."""
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
-    tf = box.text_frame
-    tf.word_wrap = True
-    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-    tf.vertical_anchor = anchor
-    p = tf.paragraphs[0]
-    p.alignment = align
-    p.line_spacing = line_spacing
-    for text, kw in runs:
-        r = p.add_run()
-        r.text = text
-        style_run(r, **{"size": size, "color": color, "bold": bold, **kw})
-    return box
+def set_paragraphs(tf, paragraphs, align=PP_ALIGN.LEFT, line_spacing=1.1,
+                   space_after=0, anchor=None):
+    """Replace a template text frame with styled paragraphs."""
+    tf.clear()
+    if anchor is not None:
+        tf.vertical_anchor = anchor
+    for i, spec in enumerate(paragraphs):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = spec.get("align", align)
+        p.line_spacing = spec.get("line_spacing", line_spacing)
+        p.space_before = Pt(spec.get("space_before", 0))
+        p.space_after = Pt(spec.get("space_after", space_after))
+        for text, kw in spec["runs"]:
+            r = p.add_run()
+            r.text = text
+            style_run(r, **kw)
 
 
-def shape(slide, kind, x, y, w, h, fill, line=None, line_width=1.0, radius=None):
+def shape(slide, kind, x, y, w, h, fill, line=None, line_width=1.2, radius=None):
     s = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
     s.fill.solid()
     s.fill.fore_color.rgb = fill
@@ -143,44 +139,40 @@ def shape(slide, kind, x, y, w, h, fill, line=None, line_width=1.0, radius=None)
         s.shadow.inherit = False
     except Exception:
         pass
+    # python-pptx copies the theme shape style, whose effectRef adds a drop
+    # shadow that LibreOffice renders even with an explicit empty effectLst.
+    # Fill and line are already explicit, so drop the style reference entirely.
+    style = s._element.find(qn("p:style"))
+    if style is not None:
+        s._element.remove(style)
     return s
 
 
-def card(slide, x, y, w, h, fill=WHITE, line=LINE, radius=0.08, line_width=0.8):
+def card(slide, x, y, w, h, fill=WHITE, line=BLUE_DEEP, radius=0.09, line_width=1.2):
     return shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h, fill, line, line_width, radius)
 
 
-def line(slide, x1, y1, x2, y2, color=LINE, width=1.0):
+def line(slide, x1, y1, x2, y2, color, width=1.5):
     s = slide.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
     s.line.color.rgb = color
     s.line.width = Pt(width)
+    style = s._element.find(qn("p:style"))
+    if style is not None:
+        s._element.remove(style)
     return s
 
 
-def right_arrow(slide, x, y, w=0.34, h=0.27, color=FAINT):
+def right_arrow(slide, x, y, w=0.5, h=0.34, color=BLUE):
     return shape(slide, MSO_SHAPE.RIGHT_ARROW, x, y, w, h, color)
 
 
-def new_slide(bg=BG):
-    s = prs.slides.add_slide(BLANK)
-    s.background.fill.solid()
-    s.background.fill.fore_color.rgb = bg
-    return s
+def dot_grid(slide, x, y, cols=4, rows=4, gap=0.19, d=0.085, color=DOT_DARK):
+    for i in range(cols):
+        for j in range(rows):
+            shape(slide, MSO_SHAPE.OVAL, x + i * gap - d / 2, y + j * gap - d / 2, d, d, color)
 
 
-def header(slide, kicker, title, idx):
-    # small blue marker, kicker, title; one quiet rule
-    shape(slide, MSO_SHAPE.RECTANGLE, M, 0.43, 0.065, 0.24, BLUE)
-    add_text(slide, M + 0.15, 0.405, 10.8, 0.24, kicker, 10.5, BLUE, True, spacing=0.6)
-    add_text(slide, M, 0.70, 11.9, 0.58, title, 29.5, INK, True, line_spacing=1.0)
-    line(slide, M, 1.245, SW - M, 1.245, LINE, 0.7)
-    # quiet footer
-    line(slide, M, 7.10, SW - M, 7.10, LINE, 0.7)
-    add_text(slide, M, 7.17, 8.6, 0.18, "Knowledge Assistant  ·  开源社区实践课程任务三", 8.2, FAINT)
-    add_text(slide, SW - 1.78, 7.17, 1.03, 0.18, f"{idx:02d} / {TOTAL:02d}", 8.2, FAINT, align=PP_ALIGN.RIGHT)
-
-
-def image(slide, path: Path, x, y, w=None, h=None, border=True, border_color=LINE, radius=0.035, alt=""):
+def image(slide, path: Path, x, y, w=None, h=None, border=True, border_color=LIGHT, radius=0.045, alt=""):
     with Image.open(path) as im:
         iw, ih = im.size
     if w is not None and h is None:
@@ -188,333 +180,400 @@ def image(slide, path: Path, x, y, w=None, h=None, border=True, border_color=LIN
     elif h is not None and w is None:
         w = h * iw / ih
     if border:
-        card(slide, x - 0.035, y - 0.035, w + 0.07, h + 0.07, WHITE, border_color, radius, 0.8)
+        card(slide, x - 0.06, y - 0.06, w + 0.12, h + 0.12, WHITE, border_color, radius, 1.4)
     pic = slide.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w), Inches(h))
     if alt:
         pic._element.nvPicPr.cNvPr.set("descr", alt)
     return pic
 
 
-def notes(slide, text: str):
-    slide.notes_slide.notes_text_frame.text = text
+def footer(slide, idx, dark=False, page_x=17.30, page_w=1.58,
+           page_align=PP_ALIGN.RIGHT, page_color=None, left_w=10.2):
+    muted = MUTED_DARK if dark else MUTED_LIGHT
+    add_text(slide, M, 10.72, left_w, 0.22, "Knowledge Assistant  ·  开源社区实践课程任务三",
+             10.2, muted, font=CN_BODY, latin=LATIN)
+    add_text(slide, page_x, 10.72, page_w, 0.22, f"{idx:02d} / {TOTAL:02d}", 10.2,
+             page_color or muted, font=CN_BODY, latin=LATIN, align=page_align)
 
 
-# =====================================================================
-# 01 · Cover
-# =====================================================================
-s = new_slide(NAVY)
-# two restrained geometric accents, no clutter
-shape(s, MSO_SHAPE.OVAL, 11.25, -1.55, 3.65, 3.65, rgb("12213A"))
-shape(s, MSO_SHAPE.RECTANGLE, 0, 0, 2.35, 0.055, BLUE)
+def header(slide, section, title, idx, dark=False):
+    fg = LIGHT if dark else NAVY
+    accent = BLUE if dark else CORAL
+    kicker_color = SKY if dark else BLUE
+    # the same compact geometric corner on every page: coral square + dot grid
+    shape(slide, MSO_SHAPE.RECTANGLE, 18.22, 0.78, 0.42, 0.42, CORAL)
+    dot_grid(slide, 17.96, 1.36, 4, 4, gap=0.17, d=0.075, color=DOT_DARK if dark else DOT_LIGHT)
+    # kicker + title
+    shape(slide, MSO_SHAPE.RECTANGLE, M, 0.72, 0.2, 0.2, accent)
+    add_text(slide, M + 0.38, 0.62, 11.6, 0.36, section, 15, kicker_color,
+             font=CN_BODY, latin=LATIN, bold=False, spacing=0.9)
+    add_text(slide, M, 1.04, 17.0, 0.86, title, 52, fg, font=CN_TITLE, latin=LATIN,
+             line_spacing=1.0)
+    footer(slide, idx, dark)
 
-shape(s, MSO_SHAPE.RECTANGLE, 0.82, 0.67, 0.06, 0.52, BLUE)
-add_text(s, 1.02, 0.69, 6.2, 0.25, "开源社区实践课程  ·  任务三", 11.5, rgb("8FB0E8"), True, spacing=0.8)
-add_text(s, 0.92, 1.77, 6.9, 0.91, "知而有据，", 50, WHITE, True, line_spacing=1.0)
-add_rich(s, 0.92, 2.64, 6.9, 0.91,
-         [("随知而", {"color": WHITE, "size": 50, "bold": True}),
-          ("新", {"color": rgb("8FB4FF"), "size": 50, "bold": True}),
-          ("。", {"color": WHITE, "size": 50, "bold": True})], line_spacing=1.0)
-add_text(s, 0.97, 3.79, 6.55, 0.42, "面向 Agent Insight 的知识库问答插件", 19.5, rgb("C5D1E3"))
-shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 0.98, 4.44, 1.18, 0.055, BLUE, radius=0.5)
-add_text(s, 0.98, 5.67, 6.8, 0.28, "季鼎凯 · A 岗后端       hamile2 · B 岗前端", 11.8, rgb("B8C6DA"))
-add_text(s, 0.98, 6.09, 6.8, 0.24, "main@2182868   ·   2026.12.22", 9.8, rgb("6D84A2"))
-# cover evidence screenshot
-image(s, SHOT / "impact-detail-crop.png", 7.16, 1.50, 5.43, None, border=True,
-      border_color=rgb("273957"), alt="历史回答核验详情：原始回答与当前候选资料并排")
-add_text(s, 7.18, 4.99, 5.42, 0.28, "旧回答  ·  旧引用  ·  当前证据  ·  人工决定", 10.2, rgb("9BB0CD"), align=PP_ALIGN.CENTER)
-notes(s, "开场：老师同学好。我们的课题是知识库问答插件。今天不只演示‘能回答’，更想讲清三个问题：它解决什么痛点，做了什么，以及我们怎样证明它有效。右边是历史回答核验的实景截图。")
 
-# =====================================================================
-# 02 · Problem
-# =====================================================================
-s = new_slide()
-header(s, "01  /  问题", "文档问答，难在可信", 2)
-problems = [
-    ("01", "资料散，找得慢"),
-    ("02", "模型会说，但未必有据"),
-    ("03", "文档更新，旧答案不提醒"),
-]
-for i, (num, text) in enumerate(problems):
-    y = 1.69 + i * 1.35
-    add_text(s, M, y + 0.04, 0.55, 0.3, num, 13, BLUE, True, latin=LAT)
-    add_text(s, M + 0.7, y - 0.02, 5.85, 0.5, text, 22.5, INK, True, line_spacing=1.0)
-    if i < 2:
-        line(s, M, y + 0.97, 6.55, y + 0.97, LINE, 0.8)
-card(s, 7.03, 1.56, 5.54, 5.26, NAVY, NAVY, 0.055, 0.8)
-add_text(s, 7.36, 2.20, 4.8, 0.66, "可信回答", 34, WHITE, True, line_spacing=1.0)
-add_text(s, 7.36, 3.17, 4.8, 0.66, "持续维护", 34, rgb("78DDD1"), True, line_spacing=1.0)
-shape(s, MSO_SHAPE.RECTANGLE, 7.39, 4.35, 4.62, 0.015, rgb("334760"))
-add_text(s, 7.39, 4.68, 4.7, 0.34, "有据可依  ·  随知而新", 14.5, rgb("C7D3E5"))
-notes(s, "为什么不是接一个通用大模型就结束？第一，资料散，找起来慢。第二，模型会流畅作答，但不一定有依据。第三，也是我们额外关注的一点：文档更新以后，旧回答不会自动提醒你。所以我们的产品目标只有两个词：可信回答、持续维护。")
+def clear_shapes(slide):
+    for sh in list(slide.shapes):
+        el = sh._element
+        el.getparent().remove(el)
+
+
+def iter_shapes(shapes):
+    for sh in shapes:
+        if sh.shape_type == MSO_SHAPE_TYPE.GROUP:
+            yield from iter_shapes(sh.shapes)
+        else:
+            yield sh
+
+
+def find_text_shape(slide, contains: str):
+    for sh in iter_shapes(slide.shapes):
+        if sh.has_text_frame and contains in sh.text:
+            return sh
+    raise KeyError(contains)
+
+
+def set_background(slide, color):
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = color
+
+
+prs = Presentation(TEMPLATE)
+assert len(prs.slides) == 15
+slides = list(prs.slides)
 
 # =====================================================================
-# 03 · Product at a glance
+# 01 · Cover — edit the template's own geometric cover
 # =====================================================================
-s = new_slide()
-header(s, "02  /  产品", "一套系统，覆盖问答全流程", 3)
-three = [
-    ("01", "资料：5 种格式，版本可追溯"),
-    ("02", "回答：先检索，再给引用"),
-    ("03", "更新：旧回答有风险会提醒"),
-]
-for i, (num, text) in enumerate(three):
-    y = 1.78 + i * 0.88
-    add_text(s, M, y + 0.04, 0.45, 0.3, num, 12, BLUE, True, latin=LAT)
-    add_text(s, M + 0.55, y - 0.01, 4.95, 0.45, text, 18.2, INK, True, line_spacing=1.0)
-add_text(s, M, 4.69, 4.86, 0.55, "本地运行  ·  可嵌网页  ·  已接入真实宿主", 11.8, MUTED)
-shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, M, 5.29, 1.2, 0.055, BLUE, radius=0.5)
-add_text(s, M, 5.63, 4.78, 0.34, "管得住资料，也回答得了问题。", 13.2, BLUE_D, True)
-image(s, MANUAL / "01-files-home.png", 5.84, 1.44, 6.74, None, alt="知识库管理页真实截图：文件、版本入口和检索状态")
-add_text(s, 5.85, 6.24, 6.72, 0.24, "管理页实景：上传、版本、问答对、历史核验", 9.8, MUTED, align=PP_ALIGN.CENTER)
-notes(s, "从产品全貌看，它覆盖三个动作：资料进来后有版本；访客提问时先检索再给引用；文档更新后能提醒哪些旧回答有风险。右边是真实管理页。我们希望它既有工程实用性，也能让普通用户轻松上手。")
+s = slides[0]
+title_shape = find_text_shape(s, "The Future of Communication")
+set_paragraphs(
+    title_shape.text_frame,
+    [
+        {"runs": [("知而有据，", {"size": 80, "color": LIGHT, "font": CN_TITLE, "latin": LATIN_MED})]},
+        {"runs": [("随知而新。", {"size": 80, "color": LIGHT, "font": CN_TITLE, "latin": LATIN_MED})]},
+    ],
+    align=PP_ALIGN.LEFT,
+    line_spacing=1.06,
+)
+sub_shape = find_text_shape(s, "WHAT'S IN STORE FOR US?")
+set_paragraphs(
+    sub_shape.text_frame,
+    [{"runs": [("面向 Agent Insight 的知识库问答插件", {"size": 24, "color": LIGHT,
+                                                       "font": CN_TITLE, "latin": LATIN})]}],
+    align=PP_ALIGN.LEFT,
+)
+add_text(s, 1.12, 2.73, 9.2, 0.4, "开源社区实践课程  ·  任务三", 20, SKY,
+         font=CN_BODY, latin=LATIN, spacing=0.8)
+add_text(s, 1.12, 9.52, 11.0, 0.36, "季鼎凯  ·  A 岗后端          郑宇轩  ·  B 岗前端", 18, LIGHT,
+         font=CN_BODY, latin=LATIN)
+add_text(s, 1.12, 10.06, 8.4, 0.28, "main@2182868   ·   2026.12.22", 14.5, MUTED_DARK,
+         font=CN_BODY, latin=LATIN)
 
 # =====================================================================
-# 04 · Architecture (native, large labels)
+# 02 · Problem — keep the template's phone line-art composition
 # =====================================================================
-s = new_slide()
-header(s, "03  /  架构", "同一后端，三种入口", 4)
-# entrance column
-entries = [("管理员 / CLI", 1.79), ("网页插件", 2.88), ("Agent Insight", 3.97)]
-for label, y in entries:
-    card(s, M, y, 2.22, 0.7, WHITE, LINE, 0.12, 0.9)
-    add_text(s, M, y + 0.015, 2.22, 0.67, label, 13.2, INK, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    right_arrow(s, 3.10, y + 0.22, 0.3, 0.26, rgb("AAB8CD"))
+s = slides[1]
+old_story = find_text_shape(s, "Communication\nis central")
+set_paragraphs(
+    old_story.text_frame,
+    [
+        {"runs": [("01   ", {"size": 24, "color": BLUE, "font": CN_BODY, "latin": LATIN}),
+                   ("资料散，找得慢", {"size": 44, "color": NAVY, "font": CN_TITLE, "latin": LATIN})],
+         "space_after": 12},
+        {"runs": [("02   ", {"size": 24, "color": BLUE, "font": CN_BODY, "latin": LATIN}),
+                   ("模型会说，却未必有据", {"size": 44, "color": NAVY, "font": CN_TITLE, "latin": LATIN})],
+         "space_after": 12},
+        {"runs": [("03   ", {"size": 24, "color": BLUE, "font": CN_BODY, "latin": LATIN}),
+                   ("文档更新，旧答案不提醒", {"size": 44, "color": NAVY, "font": CN_TITLE, "latin": LATIN})]},
+    ],
+    align=PP_ALIGN.LEFT,
+    line_spacing=1.13,
+)
+shape(s, MSO_SHAPE.RECTANGLE, M, 0.72, 0.2, 0.2, CORAL)
+add_text(s, M + 0.38, 0.62, 11.6, 0.36, "01  /  问题", 15, BLUE, font=CN_BODY, latin=LATIN, spacing=0.9)
+add_text(s, M, 1.04, 9.2, 0.88, "文档问答，难在可信", 52, NAVY, font=CN_TITLE, latin=LATIN, line_spacing=1.0)
+# No extra page furniture on this preserved illustration page; the title block is the header.
+# Add a small coral square at far left-bottom to echo the template geometry, outside the phone art.
+shape(s, MSO_SHAPE.RECTANGLE, 1.12, 8.85, 0.38, 0.38, CORAL)
+add_text(s, 1.62, 8.84, 7.2, 0.38, "可信回答  ·  持续维护", 20, NAVY, font=CN_TITLE, latin=LATIN)
+# The original phone illustration fills the lower-right corner with coral, so
+# keep the page number on the plain lavender footer area instead of on artwork.
+footer(s, 2, dark=False, page_x=5.15, page_w=1.2, page_align=PP_ALIGN.LEFT, left_w=3.68)
+
+# =====================================================================
+# 03 · Product at a glance (dark)
+# =====================================================================
+s = slides[2]
+clear_shapes(s)
+set_background(s, NAVY)
+header(s, "02  /  产品", "一套系统，覆盖问答全流程", 3, dark=True)
+items = [("01", "资料：5 种格式，版本可追溯"), ("02", "回答：先检索，再给引用"), ("03", "更新：旧回答有风险会提醒")]
+for i, (num, text) in enumerate(items):
+    y = 3.12 + i * 1.18
+    add_text(s, M, y + 0.05, 0.72, 0.36, num, 20, SKY, font=CN_BODY, latin=LATIN)
+    add_text(s, M + 0.82, y - 0.035, 7.1, 0.6, text, 29, LIGHT, font=CN_TITLE, latin=LATIN, line_spacing=1.0)
+add_text(s, M, 7.22, 7.7, 0.4, "本地运行  ·  可嵌网页  ·  已接入真实宿主", 20, MUTED_DARK, font=CN_BODY, latin=LATIN)
+add_text(s, M, 8.35, 7.6, 0.5, "管得住资料，也回答得了问题。", 29, CORAL, font=CN_TITLE, latin=LATIN)
+image(s, MANUAL / "01-files-home.png", 9.35, 2.05, 9.33, None, border=True, border_color=rgb("6A86BB"),
+      alt="知识库管理页真实截图：文件、版本入口和检索状态")
+add_text(s, 9.35, 8.69, 9.33, 0.3, "管理页实景：上传、版本、问答对、历史核验", 15.5, MUTED_DARK,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
+
+# =====================================================================
+# 04 · Architecture (light, native diagram)
+# =====================================================================
+s = slides[3]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "03  /  架构", "同一后端，三种入口", 4, dark=False)
+# left entrances
+for label, y in [("管理员 / CLI", 3.12), ("网页插件", 4.66), ("Agent Insight", 6.20)]:
+    card(s, M, y, 3.15, 1.02, WHITE, rgb("BFC9E8"), 0.13, 1.2)
+    add_text(s, M, y + 0.03, 3.15, 0.96, label, 22.5, NAVY, font=CN_BODY, latin=LATIN,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    right_arrow(s, 4.40, y + 0.35, 0.44, 0.32, rgb("8295C4"))
 # central backend
-card(s, 3.54, 1.56, 5.62, 4.24, rgb("F3F7FF"), BLUE_BORDER, 0.055, 1.0)
-add_text(s, 3.82, 1.78, 4.9, 0.3, "FastAPI 后端", 16.5, BLUE_D, True)
-mods = [("文档与版本", 4.58), ("检索与回答", 6.19), ("质量核验", 7.80)]
-for title, x in mods:
-    card(s, x, 2.27, 1.43, 2.23, WHITE, rgb("D7E3FA"), 0.1, 0.8)
-    add_text(s, x + 0.02, 3.06, 1.39, 0.64, title, 15.0, INK, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-add_text(s, 3.83, 4.96, 4.9, 0.27, "FastAPI  ·  本地运行  ·  密钥只在后端", 11.6, BLUE_D)
+card(s, 5.25, 2.10, 7.40, 6.24, rgb("F7F8FE"), rgb("C2CEEE"), 0.045, 1.5)
+add_text(s, 5.65, 2.37, 6.4, 0.45, "FastAPI 后端", 27, NAVY, font=CN_TITLE, latin=LATIN)
+mods = [("01", "文档与版本", 5.67), ("02", "检索与回答", 8.02), ("03", "质量核验", 10.37)]
+for num, title, x in mods:
+    card(s, x, 3.16, 2.10, 2.84, WHITE, rgb("CFD9F1"), 0.08, 1.1)
+    add_text(s, x, 3.58, 2.10, 0.36, num, 18, BLUE, font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
+    add_text(s, x, 4.37, 2.10, 0.55, title, 23, NAVY, font=CN_BODY, latin=LATIN,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, 5.66, 6.55, 6.6, 0.4, "资料、引用、快照与审核都在本地。", 20, MUTED_LIGHT, font=CN_BODY, latin=LATIN)
 # right-hand systems
-card(s, 9.55, 1.78, 3.0, 0.98, rgb("F2FAFF"), rgb("B9D9F1"), 0.12, 0.9)
-add_text(s, 9.55, 1.91, 3.0, 0.28, "千问 3.7-plus（可选）", 13.6, INK, True, align=PP_ALIGN.CENTER)
-add_text(s, 9.55, 2.30, 3.0, 0.22, "只在生成 / 重核验时调用", 9.8, MUTED, align=PP_ALIGN.CENTER)
-card(s, 9.55, 3.06, 3.0, 2.74, rgb("F3F7FF"), BLUE_BORDER, 0.08, 0.9)
-add_text(s, 9.55, 3.30, 3.0, 0.3, "SQLite 本地存储", 14.0, INK, True, align=PP_ALIGN.CENTER)
-add_text(s, 9.78, 3.92, 2.55, 1.48, "原件 · 版本 · 文本块\n回答 · 快照\n核验 · 审核记录", 12.0, MUTED, align=PP_ALIGN.CENTER, line_spacing=1.42)
-right_arrow(s, 9.18, 2.12, 0.28, 0.25, rgb("AAB8CD"))
-right_arrow(s, 9.18, 4.24, 0.28, 0.25, rgb("AAB8CD"))
-add_text(s, M, 6.14, 11.8, 0.3, "模型可以替换；资料、引用和审核都留在本地。", 12.0, MUTED, align=PP_ALIGN.CENTER)
-notes(s, "架构上，三种入口共用一套 FastAPI 后端：管理员和 CLI、网页插件、真实 Agent Insight 宿主。后端做三件事：文档与版本、检索与回答、质量核验。底层 SQLite 保存原件、版本、回答、快照和审核。千问只在生成和重核验时调用，密钥只在后端，所以没配模型时，管理、检索、历史检测仍然可用。")
+card(s, 13.40, 2.30, 5.20, 1.56, rgb("F7F8FE"), rgb("C2CEEE"), 0.08, 1.3)
+add_text(s, 13.40, 2.55, 5.2, 0.4, "千问 3.7-plus（可选）", 24, NAVY, font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
+add_text(s, 13.40, 3.10, 5.2, 0.32, "只在生成 / 重核验时调用", 17.5, MUTED_LIGHT, font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
+card(s, 13.40, 4.22, 5.20, 3.84, rgb("F7F8FE"), rgb("C2CEEE"), 0.07, 1.3)
+add_text(s, 13.40, 4.52, 5.2, 0.42, "SQLite 本地存储", 24, NAVY, font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
+add_text(s, 13.70, 5.23, 4.6, 2.1, "原件 · 版本 · 文本块\n回答 · 快照\n核验 · 审核记录", 19.5, MUTED_LIGHT,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER, line_spacing=1.35)
+right_arrow(s, 12.69, 2.86, 0.64, 0.32, BLUE)
+right_arrow(s, 12.69, 5.83, 0.64, 0.32, BLUE)
+add_text(s, M, 9.06, 17.76, 0.42, "模型可以替换；资料、引用和审核都留在本地。", 21.5, MUTED_LIGHT,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # =====================================================================
-# 05 · Versioning
+# 05 · Versioning (dark)
 # =====================================================================
-s = new_slide()
-header(s, "04  /  知识入库", "文档更新，不是覆盖", 5)
-# old card
-card(s, M + 0.06, 1.60, 4.62, 3.46, rgb("F8FAFC"), rgb("E1E7F0"), 0.055, 0.9)
-add_text(s, M + 0.38, 1.89, 3.7, 0.27, "旧版 v1", 11.5, MUTED, True, spacing=0.6)
-add_text(s, M + 0.33, 2.42, 3.8, 0.97, "20 条", 50, INK, True, line_spacing=1.0)
-add_text(s, M + 0.38, 4.30, 3.7, 0.28, "旧原文仍可查阅", 12.7, MUTED)
-# arrow and caption
-right_arrow(s, 5.67, 3.05, 0.85, 0.45, BLUE)
-add_text(s, 5.26, 2.50, 1.66, 0.28, "同名文件再上传", 10.8, BLUE_D, True, align=PP_ALIGN.CENTER)
-# new card
-card(s, 6.72, 1.60, 4.62, 3.46, rgb("EEF4FF"), BLUE_BORDER, 0.055, 1.0)
-add_text(s, 7.05, 1.89, 3.7, 0.27, "当前 v2", 11.5, BLUE_D, True, spacing=0.6)
-add_text(s, 6.98, 2.42, 3.8, 0.97, "50 条", 50, BLUE_D, True, line_spacing=1.0)
-add_text(s, 7.05, 4.30, 3.7, 0.28, "新引用指向新版", 12.7, BLUE_D)
-# format pills and bottom rule
+s = slides[4]
+clear_shapes(s)
+set_background(s, NAVY)
+header(s, "04  /  知识入库", "文档更新，不是覆盖", 5, dark=True)
+card(s, 1.30, 2.64, 6.06, 4.34, rgb("0C2E6F"), rgb("446DBD"), 0.06, 1.4)
+add_text(s, 1.62, 2.94, 4.4, 0.36, "旧版 v1", 20, rgb("9BB7E7"), font=CN_BODY, latin=LATIN, spacing=0.6)
+add_text(s, 1.55, 3.32, 4.5, 1.25, "20 条", 74, LIGHT, font=CN_TITLE, latin=LATIN_MED)
+add_text(s, 1.62, 5.94, 4.8, 0.42, "旧原文仍可查阅", 22, rgb("B8C9E9"), font=CN_BODY, latin=LATIN)
+add_text(s, 7.03, 3.96, 1.84, 0.34, "同名文件再上传", 15.5, rgb("B8CAEB"), font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
+right_arrow(s, 7.65, 4.58, 1.20, 0.60, CORAL)
+card(s, 9.02, 2.64, 6.06, 4.34, BLUE_BRIGHT, None, 0.06, 1.2)
+add_text(s, 9.34, 2.94, 4.4, 0.36, "当前 v2", 20, LIGHT, font=CN_BODY, latin=LATIN, spacing=0.6)
+add_text(s, 9.27, 3.32, 4.5, 1.25, "50 条", 74, WHITE, font=CN_TITLE, latin=LATIN_MED)
+add_text(s, 9.34, 5.94, 4.8, 0.42, "新引用指向新版", 22, LIGHT, font=CN_BODY, latin=LATIN)
 for i, label in enumerate(["MD", "TXT", "DOCX", "XLSX", "PDF"]):
-    x = 2.10 + i * 1.42
-    card(s, x, 5.57, 1.15, 0.46, WHITE, rgb("D7E0ED"), 0.5, 0.8)
-    add_text(s, x, 5.575, 1.15, 0.44, label, 10.2, MUTED, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-add_text(s, M, 6.34, 11.82, 0.3, "自动判重  ·  内容变化才升版本  ·  旧版本一直保留", 12.8, MUTED, align=PP_ALIGN.CENTER)
-notes(s, "入库不是每次都重灌全库。看这张图：旧版写着 20 条，同名文件再上传，内容变了才会出现 v2，也就是 50 条；旧版本还留着。我们支持 MD、TXT、DOCX、XLSX 和文本型 PDF。每块文本还有版本和行号，所以之后每条引用都能回到原文。")
+    x = 5.45 + i * 1.86
+    card(s, x, 7.55, 1.62, 0.62, rgb("0C2E6F"), rgb("456DB8"), 0.5, 1.2)
+    add_text(s, x, 7.57, 1.62, 0.58, label, 17.5, rgb("D4E1F9"), font=CN_BODY, latin=LATIN,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, M, 8.61, 17.76, 0.42, "自动判重  ·  内容变化才升版本  ·  旧版本一直保留", 24, rgb("B8C9E9"),
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # =====================================================================
-# 06 · Grounded answer
+# 06 · Grounded answer (light)
 # =====================================================================
-s = new_slide()
-header(s, "05  /  可信回答", "先找证据，再回答", 6)
-steps = [
-    ("01", "先找 Top-5 原文"),
-    ("02", "千问只依据这些原文"),
-    ("03", "引用必须来自本次检索"),
-]
-for i, (num, text) in enumerate(steps):
-    y = 1.82 + i * 1.03
-    add_text(s, M, y + 0.05, 0.48, 0.28, num, 12, BLUE, True, latin=LAT)
-    add_text(s, M + 0.58, y - 0.02, 6.1, 0.47, text, 21.5, INK, True, line_spacing=1.0)
+s = slides[5]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "05  /  可信回答", "先找证据，再回答", 6, dark=False)
+# template-like large geometric circles on the right, kept clear of the screenshot
+shape(s, MSO_SHAPE.OVAL, 15.85, 3.35, 4.15, 4.15, BLUE_BRIGHT)
+shape(s, MSO_SHAPE.OVAL, 17.75, 5.50, 2.15, 2.15, CORAL)
+dot_grid(s, 16.25, 8.55, 4, 3, gap=0.23, d=0.085, color=NAVY)
+for i, (num, text) in enumerate([("01", "先找 Top-5 原文"), ("02", "千问只依据这些原文"), ("03", "引用必须来自本次检索")]):
+    y = 3.00 + i * 1.18
+    add_text(s, M, y + 0.04, 0.76, 0.38, num, 21, BLUE, font=CN_BODY, latin=LATIN)
+    add_text(s, M + 0.85, y - 0.03, 7.3, 0.6, text, 36, NAVY, font=CN_TITLE, latin=LATIN, line_spacing=1.0)
     if i < 2:
-        line(s, M, y + 0.78, 7.38, y + 0.78, LINE, 0.8)
-card(s, M, 5.15, 6.67, 0.83, NAVY, NAVY, 0.12, 0.8)
-add_text(s, M + 0.15, 5.17, 6.37, 0.79, "没有依据，就回答「资料不足」", 17.4, WHITE, True,
-         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-image(s, SHOT / "local-chat-feedback.jpg", 8.15, 1.46, 3.92, None,
+        line(s, M, y + 0.80, 8.20, y + 0.80, rgb("C4CDE9"), 1.1)
+card(s, M, 6.97, 7.08, 1.10, NAVY, None, 0.13, 1.0)
+add_text(s, M + 0.18, 6.99, 6.72, 1.06, "没有依据，就回答「资料不足」", 27, LIGHT, font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+image(s, SHOT / "local-chat-feedback.jpg", 8.92, 2.09, 5.24, None, border=True, border_color=rgb("B9C4E2"),
       alt="问答界面实拍：资料不足提示、有用/无用评价与添加备注")
-add_text(s, 8.16, 6.04, 3.95, 0.25, "实拍：资料不足与反馈入口", 9.5, MUTED, align=PP_ALIGN.CENTER)
-notes(s, "回答是怎么来的？第一步，从知识库找最相关的 Top-5 原文。第二步，把这几段原文交给 qwen3.7-plus，要求只依据它们作答。第三步，回答里的引用编号必须来自这次检索，校验通过才流式返回。找不到依据或者资料不够，就明确回答资料不足，而不是编。")
+add_text(s, 8.92, 8.11, 5.24, 0.32, "实拍：资料不足与反馈入口", 16, MUTED_LIGHT, font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # =====================================================================
-# 07 · Embedded plugin + real host
+# 07 · Plugin + real Agent Insight host (dark)
 # =====================================================================
-s = new_slide()
-header(s, "06  /  插件", "一行脚本，接入真实宿主", 7)
-plugin_lines = [
-    ("01", "任意网页，一个悬浮入口"),
-    ("02", "连续对话，记得最近 3 条提问"),
-    ("03", "真实宿主，感知当前业务页面"),
-]
-for i, (num, text) in enumerate(plugin_lines):
-    y = 1.82 + i * 0.99
-    add_text(s, M, y + 0.02, 0.5, 0.28, num, 12, BLUE, True, latin=LAT)
-    add_text(s, M + 0.58, y - 0.03, 5.8, 0.43, text, 18.0, INK, True, line_spacing=1.0)
-add_text(s, M, 4.89, 5.9, 0.29, "接入只需：embed.js  +  data-kb-id", 12.8, BLUE_D, True)
-add_text(s, M, 5.38, 5.95, 0.55, "Shadow DOM 隔离  ·  重复加载只保留一个实例", 11.7, MUTED)
-image(s, SHOT / "agent-insight-host.jpg", 7.02, 1.46, 5.55, None,
+s = slides[6]
+clear_shapes(s)
+set_background(s, NAVY)
+header(s, "06  /  插件", "一行脚本，接入真实宿主", 7, dark=True)
+plugin = [("01", "任意网页，一个悬浮入口"), ("02", "连续对话，记得最近 3 条提问"), ("03", "真实宿主，感知当前业务页面")]
+for i, (num, text) in enumerate(plugin):
+    y = 3.00 + i * 1.16
+    add_text(s, M, y + 0.04, 0.68, 0.36, num, 20, SKY, font=CN_BODY, latin=LATIN)
+    add_text(s, M + 0.79, y - 0.03, 8.35, 0.56, text, 32, LIGHT, font=CN_TITLE, latin=LATIN, line_spacing=1.0)
+line(s, M, 6.63, 8.95, 6.63, rgb("31568F"), 1.2)
+add_text(s, M, 6.86, 8.55, 0.4, "接入只需：embed.js  +  data-kb-id", 23, SKY, font=CN_BODY, latin=LATIN)
+add_text(s, M, 7.55, 8.75, 0.36, "Shadow DOM 隔离  ·  重复加载只保留一个实例", 19.5, MUTED_DARK, font=CN_BODY, latin=LATIN)
+image(s, SHOT / "agent-insight-host.jpg", 11.12, 2.09, 7.48, None, border=True, border_color=rgb("6B89BF"),
       alt="真实 Agent Insight 宿主中的知识助手：悬浮入口、回答与引用展开")
-add_text(s, 7.03, 6.41, 5.55, 0.25, "真实宿主验收：Agent Insight bfdd201", 9.5, MUTED, align=PP_ALIGN.CENTER)
-notes(s, "嵌入普通网站，只需要放一段 embed.js，并指定知识库 ID。插件会在右下角出现一个悬浮入口；支持最近三条用户问题的简单多轮。右边是真正接入 Agent Insight 之后的界面。宿主还会告诉插件当前在 trace 还是 experiments 页面，所以像‘超时了就是失败吗’这种问题，在不同页面会引用不同原文。")
+add_text(s, 11.12, 8.86, 7.48, 0.32, "真实宿主验收：Agent Insight bfdd201", 16, MUTED_DARK,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # =====================================================================
-# 08 · Innovation workflow
+# 08 · Innovation workflow (light)
 # =====================================================================
-s = new_slide()
-header(s, "07  /  创新", "旧回答，也会过时", 8)
+s = slides[7]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "07  /  创新", "旧回答，也会过时", 8, dark=False)
 labels = ["留快照", "查变化", "排风险", "重核验", "人审核"]
-centers = [1.58 + i * 2.36 for i in range(5)]
+centers = [3.60, 6.80, 10.00, 13.20, 16.40]
 for i, (cx, label) in enumerate(zip(centers, labels)):
-    circle = shape(s, MSO_SHAPE.OVAL, cx - 0.36, 1.92, 0.72, 0.72, NAVY if i == 4 else BLUE, None)
-    add_text(s, cx - 0.36, 1.92, 0.72, 0.72, str(i + 1), 16, WHITE, True,
-             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, latin=LAT)
-    add_text(s, cx - 1.0, 2.85, 2.0, 0.4, label, 20.5, INK, True, align=PP_ALIGN.CENTER)
+    shape(s, MSO_SHAPE.OVAL, cx - 0.53, 2.98, 1.06, 1.06, CORAL if i == 4 else BLUE)
+    add_text(s, cx - 0.53, 2.99, 1.06, 1.04, str(i + 1), 27, WHITE, font=CN_BODY, latin=LATIN,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    add_text(s, cx - 1.6, 4.28, 3.2, 0.54, label, 33, NAVY, font=CN_TITLE, latin=LATIN, align=PP_ALIGN.CENTER)
     if i < 4:
-        right_arrow(s, cx + 1.10, 2.15, 0.38, 0.26, rgb("AAB8CD"))
-card(s, M, 3.63, 11.83, 1.65, rgb("F5F8FE"), BLUE_BORDER, 0.055, 0.8)
-add_text(s, M + 0.26, 3.89, 11.32, 0.34, "贡献：把提问、引用证据、文档版本，连成可复核的闭环。", 17.3, BLUE_D, True)
-add_text(s, M + 0.26, 4.43, 11.32, 0.5,
-         "本地检测不调用模型；点击「重新核验」后才生成，最后由人决定是否采纳。", 13.4, MUTED)
-notes(s, "这是我们最有特色的创新：旧回答也会过时。每次回答留下问题和检索快照。文档更新后，先本地比较旧引用、当前正文和重新检索的候选，得到有原因、有风险等级的清单。这一步不调用模型。管理员选中后才点击重新核验，生成候选，再由人审核。我们把提问、证据、文档版本连成了一个可复核的闭环。")
+        right_arrow(s, cx + 0.78, 3.39, 0.72, 0.28, rgb("93A3CB"))
+card(s, M, 6.03, 17.76, 2.48, NAVY, None, 0.045, 1.0)
+shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 1.48, 6.43, 0.09, 1.68, CORAL, None, radius=0.5)
+add_text(s, 1.78, 6.36, 16.4, 0.56, "贡献：把提问、引用证据、文档版本，连成可复核的闭环。", 27, LIGHT,
+         font=CN_TITLE, latin=LATIN, line_spacing=1.0)
+add_text(s, 1.78, 7.18, 16.35, 0.52, "本地检测不调用模型；点击「重新核验」后才生成；最后由人决定。", 22, rgb("C7D6EC"),
+         font=CN_BODY, latin=LATIN, line_spacing=1.0)
 
 # =====================================================================
-# 09 · Product evidence screenshot
+# 09 · Verification UI GIF (dark)
 # =====================================================================
-s = new_slide()
-header(s, "08  /  界面", "旧回答与当前证据，一屏对照", 9)
-image(s, MANUAL / "impact-walkthrough.gif", 1.978, 1.44, 9.377, None,
+s = slides[8]
+clear_shapes(s)
+set_background(s, NAVY)
+header(s, "08  /  界面", "旧回答与当前证据，一屏对照", 9, dark=True)
+image(s, MANUAL / "impact-walkthrough.gif", 3.60, 2.10, 12.80, None, border=True, border_color=rgb("7E9CCF"),
       alt="历史回答核验界面微动图：循环高亮原始回答、当前候选资料和重新核验按钮")
-notes(s, "这是一个会循环高亮的界面动图，依次标出旧回答、当前候选资料和重新核验按钮。左边是原来的回答和引用，能看到引用的是 v1；右边是当前重新检索到的候选资料，来自 v2。中间明确提醒重新核验可能产生费用。看清楚证据后，管理员点重新核验，才会生成候选新回答；之前保留的旧回答不会被悄悄覆盖。")
+add_text(s, 3.60, 9.98, 12.80, 0.34, "循环动图：旧回答  →  当前证据  →  重新核验", 17.5, MUTED_DARK,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # =====================================================================
-# 10 · Guardrails
+# 10 · Guardrails (light)
 # =====================================================================
-s = new_slide()
-header(s, "09  /  护栏", "三条护栏，不把模型当事实", 10)
+s = slides[9]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "09  /  护栏", "三条护栏，不把模型当事实", 10, dark=False)
 rules = ["版本一变，旧审核自动失效", "重复核验默认复用，不重复付费", "审核通过，不会自动写进知识库"]
 for i, rule in enumerate(rules):
-    y = 1.67 + i * 1.19
-    add_text(s, M, y - 0.11, 0.92, 0.58, f"0{i + 1}", 27, rgb("B7C9E8"), True, latin=LAT)
-    add_text(s, M + 1.02, y - 0.045, 10.6, 0.47, rule, 23.5, INK, True, line_spacing=1.0)
+    y = 2.78 + i * 1.72
+    add_text(s, M, y - 0.03, 1.15, 0.68, f"0{i + 1}", 39, BLUE, font=CN_BODY, latin=LATIN)
+    add_text(s, M + 1.24, y - 0.035, 16.2, 0.64, rule, 35, NAVY, font=CN_TITLE, latin=LATIN, line_spacing=1.0)
     if i < 2:
-        line(s, M, y + 0.73, SW - M, y + 0.73, LINE, 0.8)
-card(s, M, 5.67, 11.83, 0.73, NAVY, NAVY, 0.12, 0.8)
-add_text(s, M, 5.68, 11.83, 0.71, "模型只给候选，最后一步由人确认。", 16.2, WHITE, True,
+        line(s, M, y + 0.97, 18.88, y + 0.97, rgb("C4CDE6"), 1.1)
+card(s, M, 8.32, 17.76, 1.16, NAVY, None, 0.12, 1.0)
+add_text(s, M, 8.34, 17.76, 1.12, "模型只给候选，最后一步由人确认。", 29, LIGHT, font=CN_BODY, latin=LATIN,
          align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "创新机制还要回答‘凭什么信它’。这里有三个护栏：第一，知识库版本一变，旧审核自动过期，不能继续当当前结论；第二，重复核验默认复用当前待审核或已通过的结果，不重复产生费用；第三，审核通过只保存人的决定和备注，不会自动写回知识库，补录问答对还要管理员再确认一次。模型只给候选，最后一步由人决定。")
 
 # =====================================================================
-# 11 · Offline experiment
+# 11 · Offline experiment (light)
 # =====================================================================
-s = new_slide()
-header(s, "10  /  离线对照", "40 题：少复核，仍然不漏", 11)
-image(s, FIG / "offline-charts.png", 0.67, 1.32, 12.0, None,
+s = slides[10]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "10  /  离线对照", "40 题：少复核，仍然不漏", 11, dark=False)
+image(s, FIG / "offline-charts.png", 1.72, 2.13, 16.56, None, border=True, border_color=rgb("C4CDE6"),
       alt="40题离线对照图表：四种方法的查准率查全率、复核数与漏检数")
-notes(s, "这一页回答两个问题：我们的筛选有没有漏掉真正受影响的题？能不能少做无用功？40 道离线题中有 25 道真的需要复核。只按文件版本筛选，会漏 10 道；我们的引用加检索快照方法查出全部 25 道，0 漏检，代价是 8 个常规误报，查准率 75.76%。只看高优先级正好 25 题，开发集上全中。但规则看过这组开发集，不能当成泛化承诺。")
 
 # =====================================================================
-# 12 · Live model validation
+# 12 · Live-model validation (dark)
 # =====================================================================
-s = new_slide()
-header(s, "11  /  真实验证", "8 题真实对照：高风险 4/4", 12)
-image(s, FIG / "live-tokens.png", 0.68, 1.34, 11.97, None,
+s = slides[11]
+clear_shapes(s)
+set_background(s, NAVY)
+header(s, "11  /  真实验证", "8 题真实对照：高风险 4/4", 12, dark=True)
+image(s, FIG / "live-tokens.png", 1.72, 2.12, 16.56, None, border=True, border_color=rgb("8AA7D8"),
       alt="8题真实模型对照图：16次调用、22,350 Token、33.72秒，高风险4/4，预计节省50.89%")
-add_text(s, M, 6.82, 11.83, 0.24, "模拟变更  ·  单次运行  ·  50.89% 为按实测用量推算，不是本轮实际节省", 10.5, AMBER, align=PP_ALIGN.CENTER)
-notes(s, "为了不只停在自己出的离线题，我们在固定公开文档上模拟修改、删档和新增资料，用 qwen3.7-plus 对 8 道题做了新旧两轮、共 16 次真实调用，22,350 Token，33.7 秒。4 道真正受影响的题都被列为高优先级，4 道没受影响的题没有进入高风险。如果只生成高优先级，按实测单题用量推算能省 50.89% 的 Token；但为了做对照，本轮实际仍全量生成，所以这是推算的潜在节省，样本也只运行一次。")
+add_text(s, M, 9.64, 17.76, 0.32, "模拟变更  ·  单次运行  ·  50.89% 为按实测用量推算，不是本轮实际节省", 18,
+         rgb("FFB5AE"), font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # =====================================================================
-# 13 · Tests
+# 13 · Tests (light)
 # =====================================================================
-s = new_slide()
-header(s, "12  /  测试", "通过、跳过、边界，一起交代", 13)
-metrics = [
-    ("117", "后端测试通过", BLUE),
-    ("1", "符号链接测试跳过", MUTED),
-    ("8 / 8", "课程功能通过（样本内）", BLUE),
-]
+s = slides[12]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "12  /  测试", "通过、跳过、边界，一起交代", 13, dark=False)
+metrics = [("117", "后端测试通过", BLUE), ("1", "符号链接测试跳过", CORAL_DEEP), ("8 / 8", "课程功能通过（样本内）", BLUE)]
 for i, (num, label, color) in enumerate(metrics):
-    x = 0.92 + i * 4.03
-    shape(s, MSO_SHAPE.RECTANGLE, x, 1.74, 0.64, 0.06, color)
-    add_text(s, x, 2.15, 3.38, 1.08, num, 58, color, True, line_spacing=1.0, latin=LAT)
-    add_text(s, x, 3.33, 3.35, 0.31, label, 14.2, INK, True)
-for x in (4.50, 8.15):
-    line(s, x, 1.86, x, 3.69, LINE, 1.0)
-card(s, M, 4.94, 11.83, 0.88, NAVY, NAVY, 0.12, 0.8)
-add_text(s, M, 4.96, 11.83, 0.84, "样本内 8/8 通过；类型检查、构建与 4 组前端脚本同样通过。", 16.4, WHITE, True,
-         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "正式测试里三个数字最值得说：后端 117 项通过、0 失败；有 1 项因为当前 Windows 账户不支持符号链接跳过，我们老实写出来，不算通过；八项课程功能在验收样本内通过。类型检查、生产构建和四组前端脚本同样通过。真实宿主、真实模型、人工审核，我们都有可追溯证据；也不把样本内通过说成对所有语料都保证。")
+    x = 1.12 + i * 6.20
+    card(s, x, 2.46, 5.36, 4.66, WHITE, rgb("C6D0EB"), 0.05, 1.2)
+    shape(s, MSO_SHAPE.RECTANGLE, x + 0.36, 2.86, 1.15, 0.08, color)
+    add_text(s, x + 0.32, 3.12, 4.7, 1.24, num, 76, color, font=CN_TITLE, latin=LATIN_MED)
+    add_text(s, x + 0.34, 4.74, 4.68, 0.45, label, 23, NAVY, font=CN_BODY, latin=LATIN)
+card(s, M, 7.72, 17.76, 1.16, NAVY, None, 0.12, 1.0)
+add_text(s, M, 7.74, 17.76, 1.12, "样本内 8/8 通过；类型检查、构建与 4 组前端脚本同样通过。", 25.5, LIGHT,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 # =====================================================================
-# 14 · Boundary + next step
+# 14 · Limits and next steps (light)
 # =====================================================================
-s = new_slide()
-header(s, "13  /  边界与下一步", "边界清楚，下一步才有方向", 14)
-pairs = [
-    ("开发集规则", "独立重复评测"),
-    ("8 题、单次运行", "更大样本与置信区间"),
-    ("关键词检索", "混合检索 + 拒答校准"),
-]
+s = slides[13]
+clear_shapes(s)
+set_background(s, LIGHT)
+header(s, "13  /  边界与下一步", "边界清楚，下一步才有方向", 14, dark=False)
+pairs = [("开发集规则", "独立重复评测"), ("8 题、单次运行", "更大样本与置信区间"), ("关键词检索", "混合检索 + 拒答校准")]
 for i, (old, new) in enumerate(pairs):
-    y = 1.72 + i * 0.91
-    card(s, M, y, 4.10, 0.62, rgb("F3F5F8"), rgb("E4E8EF"), 0.14, 0.8)
-    add_text(s, M, y + 0.015, 4.10, 0.58, old, 15.6, MUTED, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-    right_arrow(s, 5.0, y + 0.2, 0.48, 0.24, BLUE)
-    add_text(s, 5.78, y + 0.06, 6.8, 0.48, new, 22.3, INK, True, line_spacing=1.0)
-    if i < 2:
-        line(s, M, y + 0.80, SW - M, y + 0.80, LINE, 0.7)
-card(s, M, 5.03, 11.83, 0.84, BLUE_SOFT, BLUE_BORDER, 0.12, 0.8)
-add_text(s, M, 5.04, 11.83, 0.82, "不把开发集当泛化，不把推算当节省，不把样本内通过当保证。", 16.8, BLUE_D, True,
-         align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
-notes(s, "我们也把限制讲清楚：高优先级规则在开发集上设计过，需要独立重复评测；真实模型只有 8 题、单次运行，需要更大样本和置信区间；关键词检索没有语义通道，下一步做带评估的混合检索和拒答校准。工程后续还有 OCR、自动同步、多租户鉴权和跨机复现。不把开发集当泛化，不把推算当节省，不把样本内通过当保证。")
+    y = 2.76 + i * 1.43
+    card(s, M, y, 6.22, 0.92, WHITE, rgb("C6D0EB"), 0.13, 1.2)
+    add_text(s, M, y + 0.025, 6.22, 0.86, old, 27, MUTED_LIGHT, font=CN_BODY, latin=LATIN,
+             align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+    right_arrow(s, 7.79, y + 0.29, 0.74, 0.36, BLUE)
+    add_text(s, 9.22, y + 0.09, 9.4, 0.68, new, 35, NAVY, font=CN_TITLE, latin=LATIN, line_spacing=1.0)
+card(s, M, 7.56, 17.76, 1.16, rgb("DCE5FA"), rgb("B1C2EA"), 0.12, 1.2)
+add_text(s, M, 7.58, 17.76, 1.12, "不把开发集当泛化，不把推算当节省，不把样本内通过当保证。", 27, BLUE_DEEP,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
 # =====================================================================
-# 15 · Closing
+# 15 · Closing — edit the template's own quote slide
 # =====================================================================
-s = new_slide(NAVY)
-shape(s, MSO_SHAPE.OVAL, 10.55, -1.80, 5.2, 5.2, rgb("12213A"))
-shape(s, MSO_SHAPE.RECTANGLE, 0.84, 0.67, 0.06, 0.52, TEAL)
-add_text(s, 1.04, 0.69, 6.2, 0.25, "14  /  结语", 10.5, rgb("7FE1D5"), True, spacing=0.8)
-add_text(s, 0.84, 1.64, 11.4, 0.88, "让回答有据可依，", 38, WHITE, True, line_spacing=1.0)
-add_rich(s, 0.84, 2.55, 11.4, 0.88,
-         [("让知识随知而", {"color": WHITE, "size": 38, "bold": True}),
-          ("新", {"color": rgb("86B3FF"), "size": 38, "bold": True}),
-          ("。", {"color": WHITE, "size": 38, "bold": True})], line_spacing=1.0)
-shape(s, MSO_SHAPE.ROUNDED_RECTANGLE, 0.88, 3.97, 1.16, 0.055, BLUE, radius=0.5)
-add_text(s, 0.86, 4.57, 7.8, 0.52, "谢谢，欢迎提问", 24, rgb("78DDD1"), True)
-add_text(s, 0.87, 6.74, 9.5, 0.25, "Knowledge Assistant  ·  开源社区实践课程任务三  ·  main@2182868", 9.0, rgb("6C84A3"))
-notes(s, "最后收束成一句：让回答有据可依，让知识随知而新。我们做了一个在验收样本内跑通、能接入真实宿主的问答插件，也做了文档更新后的历史回答核验闭环。我们对结果和边界都如实交代。谢谢大家，欢迎提问。")
+s = slides[14]
+closing_shape = find_text_shape(s, "Electric communication")
+set_paragraphs(
+    closing_shape.text_frame,
+    [
+        {"runs": [("让回答有据可依，", {"size": 58, "color": LIGHT, "font": CN_TITLE, "latin": LATIN})]},
+        {"runs": [("让知识随知而新。", {"size": 58, "color": LIGHT, "font": CN_TITLE, "latin": LATIN})]},
+    ],
+    align=PP_ALIGN.CENTER,
+    line_spacing=1.16,
+)
+add_text(s, 2.14, 7.75, 15.72, 0.6, "谢谢，欢迎提问", 29, CORAL, font=CN_TITLE, latin=LATIN, align=PP_ALIGN.CENTER)
+add_text(s, 2.14, 9.90, 15.72, 0.28, "Knowledge Assistant  ·  开源社区实践课程任务三", 12.5, MUTED_DARK,
+         font=CN_BODY, latin=LATIN, align=PP_ALIGN.CENTER)
 
 # ---------------------------------------------------------------------
-# Replace the short in-code prompts with the rehearsed 11:40 script.
-# Notes are for rehearsal only; the on-stage delivery should not open presenter view.
+# Timed rehearsal notes from the single source of truth.
 script = json.loads((Path(__file__).resolve().parent / "slides_notes.json").read_text(encoding="utf-8"))
 cumulative = 0
 for slide, item in zip(prs.slides, script["slides"]):
     cumulative += item["time_seconds"]
-    notes(
-        slide,
+    slide.notes_slide.notes_text_frame.text = (
         f"目标用时 {item['time_seconds']} 秒（累计 {cumulative // 60}:{cumulative % 60:02d}）\n"
-        + item["text"],
+        + item["text"]
     )
 
-prs.core_properties.title = "知而有据，随知而新 — 知识问答插件答辩（12 分钟简洁版）"
+prs.core_properties.title = "知而有据，随知而新 — 知识问答插件答辩（模板版）"
 prs.core_properties.subject = "开源社区实践课程任务三课堂报告"
-prs.core_properties.author = "季鼎凯（A 岗） · hamile2（B 岗）"
+prs.core_properties.author = "季鼎凯（A 岗） · 郑宇轩（B 岗）"
+prs.core_properties.last_modified_by = "季鼎凯"
 prs.core_properties.keywords = "知识库问答, RAG, Agent Insight, 引用溯源, 历史回答核验"
-prs.core_properties.comments = "Rebuilt to meet the course rubric: <=7 short lines per slide, large screenshots, 11:30-12:00 script, rehearsal notes only."
+prs.core_properties.comments = "依据所给 Blue and Pink Geometric Technology Keynote 模板重制；15 页；11:40 排练稿；备注只用于排练。"
+prs.core_properties.created = datetime(2026, 12, 22, 19, 23)
+prs.core_properties.modified = datetime(2026, 12, 22, 19, 30)
+prs.core_properties.revision = 2
 OUT.parent.mkdir(parents=True, exist_ok=True)
 prs.save(OUT)
-print("saved", OUT, "slides", len(prs.slides))
+print("saved", OUT, "slides", len(prs.slides), "bytes", OUT.stat().st_size)

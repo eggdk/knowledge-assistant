@@ -97,7 +97,7 @@ ws = wb.active
 ws.title = "01 概览"
 ws.sheet_view.showGridLines = False
 title(ws, "Knowledge Assistant｜正式测试与实验结果", 5,
-      "被测版本 main@2182868  ·  2026-12-22  ·  开源社区实践课程任务三  ·  季鼎凯（A 岗） / hamile2（B 岗）")
+      "被测版本 main@2182868  ·  2026-12-22  ·  开源社区实践课程任务三  ·  季鼎凯（A 岗） / 郑宇轩（B 岗）")
 ws.freeze_panes = "A8"
 widths(ws, {"A": 29, "B": 49, "C": 62, "D": 3, "E": 3})
 
@@ -431,6 +431,6 @@ widths(ws, {"A": 21, "B": 75, "C": 55, "D": 46})
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 wb.properties.title = "Knowledge Assistant｜正式测试与实验结果"
-wb.properties.creator = "季鼎凯（A 岗） / hamile2（B 岗）"
+wb.properties.creator = "季鼎凯（A 岗） / 郑宇轩（B 岗）"
 wb.save(OUT)
 print("saved", OUT)
