@@ -32,7 +32,7 @@ M = 0.76
 TOTAL = 19
 
 CN = "Microsoft YaHei"
-LAT = "Segoe UI"
+LAT = CN  # one family for Chinese, Latin and numerals across the whole deck
 MONO = "Consolas"
 SYM = "Segoe UI Symbol"
 
@@ -494,14 +494,39 @@ card(s, M, 5.63, 11.83, 0.61, NAVY, NAVY, 0.12, 0.8)
 add_text(s, M + 0.16, 5.64, 11.51, 0.59, "标注口径：受影响 = 修订后正确回答必须改变，不是检索分变了。计分：高风险 TP / FP / FN + Wilson + 题簇 bootstrap。", 12.2, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 add_text(s, M, 6.44, 11.83, 0.24, "四篇文档：view-traces.md · experiments.md · datasets.md · model-registry.md；所有答案以原文为金标准。", 9.5, MUTED, align=PP_ALIGN.CENTER)
 # =====================================================================
-# 12 · Live model validation
+# 12 · H1 development result (native editable shapes)
 # =====================================================================
 s = new_slide()
 header(s, "11  /  实验·H1 开发集", "H1：150 组先暴露误报，再同集降噪", 12)
-image(s, FIG / "live-tokens.png", 0.8365, 1.34, 11.66, None,
-      alt="真实模型扩展验证图：50题×3个修订场景=150组配对，200次有效调用；降噪后高风险33个、命中31个、误报2个，查准率93.9%；预计新版Token省75.92%。同集错误分析后重分类，非独立留出验证")
-add_text(s, M, 6.82, 11.83, 0.24, "同集错误分析后重分类 · 非独立留出验证 · 75.92% 为推算，非实际节省", 10.5, AMBER, align=PP_ALIGN.CENTER)
-notes(s, "这一轮先把上一轮的八题十六次，扩成五十题、三个独立修订场景，共一百五十组对照、二百次有效调用。随后针对误报只改本地检测规则，没有新增模型调用：高风险候选从四十三个降到三十三个，仍命中全部三十一道受影响题，查准率从百分之七十二点一升到百分之九十三点九，只剩两个误报。这是在同一个数据上做完错误分析后的重分类，还不是独立留出验证。按新的三十三个候选推算，新版 Token 可省百分之七十五点九二；实际仍全量生成，所以是推算。模型是 deepseek-v4-flash。")
+add_text(s, M, 1.30, 11.83, 0.22,
+         "H1 开发集：50 题 × 3 个修订 = 150 对 · 200 次有效调用（50 基线 + 150 新版）· 规则在看完同批误报后迭代",
+         10.4, BLUE_D, True)
+card(s, M, 1.66, 5.35, 2.56, AMBER_SOFT, rgb("F0D4B7"), 0.055, 0.9)
+add_text(s, M + 0.26, 1.84, 4.8, 0.28, "v1 初版：宁可多报", 14.2, AMBER, True)
+add_text(s, M + 0.26, 2.19, 4.9, 0.55, "43 个高风险", 30.0, AMBER, True)
+add_text(s, M + 0.27, 2.80, 4.9, 0.25, "TP 31  ·  FP 12  ·  FN 0", 12.8, INK, True)
+add_text(s, M + 0.27, 3.19, 4.9, 0.27, "Precision 72.09%   ·   F1 83.78%", 15.7, AMBER, True)
+add_text(s, M + 0.27, 3.72, 4.9, 0.23, "召回 31/31 = 100%", 11.0, MUTED)
+RX = 7.24
+card(s, RX, 1.66, 5.35, 2.56, TEAL_SOFT, rgb("B7E8E0"), 0.055, 0.95)
+add_text(s, RX + 0.26, 1.84, 4.8, 0.28, "v2 降噪后：同集重分类", 14.2, TEAL, True)
+add_text(s, RX + 0.26, 2.19, 4.9, 0.55, "33 个高风险", 30.0, TEAL, True)
+add_text(s, RX + 0.27, 2.80, 4.9, 0.25, "TP 31  ·  FP 2  ·  FN 0", 12.8, INK, True)
+add_text(s, RX + 0.27, 3.19, 4.9, 0.27, "Precision 93.94%   ·   F1 96.88%", 15.7, TEAL, True)
+add_text(s, RX + 0.27, 3.72, 4.9, 0.23, "召回 31/31 = 100%", 11.0, MUTED)
+right_arrow(s, 6.37, 2.77, 0.62, 0.34, rgb("AAB8CD"))
+card(s, M, 4.40, 11.83, 0.80, WHITE, LINE, 0.055, 0.9)
+add_text(s, M + 0.24, 4.51, 1.85, 0.28, "v2 改了什么", 13.5, BLUE_D, True)
+add_text(s, M + 2.22, 4.50, 9.28, 0.55,
+         "new_evidence 只认“新文档”或“≥2 个旧快照没有的问句实词”；纯排序漂移降 medium；citation_changed / document_removed 仍 high。",
+         11.8, INK, anchor=MSO_ANCHOR.MIDDLE)
+card(s, M, 5.39, 11.83, 0.61, NAVY, NAVY, 0.12, 0.8)
+add_text(s, M + 0.16, 5.40, 11.51, 0.59,
+         "新版全量 235,978 Token；高风险新版 73,128→56,814，预计省 75.92%（实际仍全量生成，是推算）。",
+         13.4, WHITE, True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+add_text(s, M, 6.24, 11.83, 0.26,
+         "注意：H1 是看过同批 12 个误报后改规则、再在同一批数据上重分类；它只说明错误分析有效，不是独立留出验证。",
+         10.7, AMBER, align=PP_ALIGN.CENTER)
 # =====================================================================
 # 16 · H2 independent holdout result
 # =====================================================================
@@ -682,6 +707,48 @@ prs.core_properties.subject = "开源社区实践课程任务三课堂报告"
 prs.core_properties.author = "季鼎凯（A 岗） · 郑宇轩（B 岗）"
 prs.core_properties.keywords = "知识库问答, RAG, Agent Insight, 引用溯源, 历史回答核验"
 prs.core_properties.comments = "Rebuilt to meet the course rubric: <=7 short lines per slide, large screenshots, 11:30-12:00 script, rehearsal notes only."
+
+# One deliberate typographic scale for the whole deck. Earlier slides accumulated
+# many near-duplicate sizes (67 values); snapping each run to the nearest role
+# keeps titles/body/labels/footnotes visually consistent without changing layout.
+def normalize_typography() -> None:
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if not getattr(shape, "has_text_frame", False):
+                continue
+            for paragraph in shape.text_frame.paragraphs:
+                for run in paragraph.runs:
+                    if run.font.size is None:
+                        continue
+                    size = run.font.size.pt
+                    if size < 9.2:
+                        target = 8.5
+                    elif size < 10.6:
+                        target = 10
+                    elif size < 11.8:
+                        target = 11
+                    elif size < 13.2:
+                        target = 12
+                    elif size < 14.8:
+                        target = 14
+                    elif size < 17.0:
+                        target = 16
+                    elif size < 20.5:
+                        target = 19
+                    elif size < 26.0:
+                        target = 22
+                    elif size < 32.0:
+                        target = 28
+                    elif size < 44.0:
+                        target = 36
+                    elif size < 54.0:
+                        target = 50
+                    else:
+                        target = 58
+                    run.font.size = Pt(target)
+
+
+normalize_typography()
 OUT.parent.mkdir(parents=True, exist_ok=True)
 prs.save(OUT)
 print("saved", OUT, "slides", len(prs.slides))
